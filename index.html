@@ -50,7 +50,9 @@ svg{display:block;width:100%;height:auto}
 .tabs{position:fixed;left:0;right:0;bottom:0;background:rgba(11,11,12,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
 .tabs div{display:flex;width:100%;max-width:520px}
 .tabs button{flex:1;border:0;border-radius:0;background:none;padding:12px 4px 10px;color:var(--mu);font-size:12px}
-.tabs button b{display:block;font-size:20px;margin-bottom:1px}
+.tabs button{position:relative}
+.tabs button svg{width:24px;height:24px;display:block;margin:0 auto 3px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs button.has::after{content:"";position:absolute;top:9px;left:calc(50% + 9px);width:9px;height:9px;border-radius:50%;background:var(--or);border:2px solid var(--bg)}
 .tabs button.on{color:var(--or)}
 .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px;margin:0 6px 6px 0;cursor:pointer}
 .chip i{width:9px;height:9px;border-radius:50%;display:inline-block}
@@ -68,6 +70,9 @@ svg{display:block;width:100%;height:auto}
 .mos div.e{background:#17171a}
 .mos img{width:100%;height:100%;object-fit:cover;display:block}
 .chip.in{border-color:var(--or);color:var(--or);background:var(--or2)}
+details.card summary{cursor:pointer;list-style:none}
+details.card summary::-webkit-details-marker{display:none}
+.syncst{font-size:12px;color:var(--mu)}
 .ln{fill:none;stroke:var(--or);stroke-linejoin:round;stroke-linecap:round}
 .ar{fill:var(--or2)}
 .selr{fill:var(--or2);opacity:.6}
@@ -84,10 +89,11 @@ svg{display:block;width:100%;height:auto}
 <div id="app"></div>
 <div id="toast"></div>
 <nav class="tabs"><div>
-  <button data-act="tab" data-v="col"><b>◉</b>Collection</button>
-  <button data-act="tab" data-v="search"><b>⌕</b>Add album</button>
-  <button data-act="tab" data-v="friends"><b>☺</b>Friends</button>
+  <button data-act="tab" data-v="col"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.6"/></svg>Collection</button>
+  <button data-act="tab" data-v="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Add album</button>
+  <button data-act="tab" data-v="friends"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M2.8 20c0-3.4 2.8-5.6 6.2-5.6s6.2 2.2 6.2 5.6"/><path d="M16 4.9a3.4 3.4 0 0 1 0 6.4M18.6 14.8c1.6.7 2.6 2.4 2.6 5.2"/></svg>Friends</button>
 </div></nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s);
@@ -103,7 +109,21 @@ function parseT(s){s=String(s).trim();if(!s)return NaN;if(s.includes(':')){const
 /* ---------- state ---------- */
 let db=load();
 function load(){for(const k of [KEY,OLDKEY]){try{const d=JSON.parse(localStorage.getItem(k));if(d&&d.albums){d.folders=d.folders||[];d.friends=d.friends||[];return d}}catch(e){}}return{albums:{},friends:[],folders:[],me:'',weighted:true}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
+function rawSave(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
+function save(){stamp();rawSave();schedSync()}
+const djb=str=>{let h=5381;for(let i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))|0;return h};
+const aSig=a=>djb(JSON.stringify(Object.assign({},a,{u:0})));
+const pSig=()=>djb(JSON.stringify([db.folders,db.weighted]));
+// notes which albums changed since last look and stamps them, so sync knows which copy is newer
+function stamp(){
+  const S=db.sync=db.sync||{};S.sig=S.sig||{};S.pushed=S.pushed||{};
+  for(const a of Object.values(db.albums)){
+    const g=aSig(a);
+    if(S.sig[a.id]===undefined)S.sig[a.id]=g;
+    else if(S.sig[a.id]!==g){S.sig[a.id]=g;a.u=Date.now()}
+  }
+  const ps=pSig();if(S.psig===undefined)S.psig=ps;else if(S.psig!==ps){S.psig=ps;S.pu=Date.now()}
+}
 let view='col',curId=null,openTrack=null,results=[],msg='',hidden=new Set(),shareCode='',audio=null,playing=null;
 let sub='albums',curFolder=null,prevView='col',fmsg='';
 const newId=()=>'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
@@ -389,6 +409,156 @@ function folderChips(a){
   return `<h2>Folders</h2><div class="card">${db.folders.map(f=>`<span class="chip ${f.albumIds.includes(a.id)?'in':''}" data-act="togglefolder" data-fid="${esc(f.id)}">${esc(f.name)}</span>`).join('')}<div class="row" style="margin-top:${db.folders.length?4:0}px"><input type="text" id="nfa" placeholder="New folder…"><button class="sm" data-act="newfolderalbum">+ Add</button></div></div>`;
 }
 
+/* ---------- cloud (Supabase) ---------- */
+// Fill these in from Supabase > Project Settings > API (the URL and the public "anon" key).
+// Leave them empty to run Hearworm without accounts; sharing by code still works.
+const SUPABASE_URL='';
+const SUPABASE_KEY='';
+
+let sb=null,me=null,cf={list:[],inc:[],out:[]},cmsg='',authStep='email',authEmail='',syncing=false,syncAgain=false,syncT=null,lastTouch=0,syncState='',codeOpen=false;
+const cloudOn=()=>!!(SUPABASE_URL&&SUPABASE_KEY);
+function initCloud(){
+  if(!cloudOn()||!window.supabase)return;
+  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  sb.auth.onAuthStateChange((ev,session)=>{setTimeout(()=>onSession(session),0)});
+}
+async function onSession(session){
+  if(!session){
+    if(me){me=null;db.friends=db.friends.filter(f=>!f.cloud);cf={list:[],inc:[],out:[]};syncState='';rawSave()}
+    render();return;
+  }
+  if(me&&me.id===session.user.id)return;
+  me={id:session.user.id,email:session.user.email,username:null};
+  const {data}=await sb.from('profiles').select('username').eq('id',me.id).maybeSingle();
+  me.username=data?data.username:null;render();
+  if(me.username)syncAll();
+}
+async function sendCode(email){
+  const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true}});
+  if(error)cmsg=error.message;else{authStep='code';authEmail=email;cmsg='We emailed you a 6-digit code.'}
+  render();
+}
+async function verifyCode(code){
+  const {error}=await sb.auth.verifyOtp({email:authEmail,token:String(code).trim(),type:'email'});
+  if(error){cmsg=error.message;render()}else{authStep='email';cmsg=''}
+}
+async function saveUsername(raw){
+  const u=raw.trim().toLowerCase().replace(/^@/,'');
+  if(!/^[a-z0-9_]{3,20}$/.test(u)){cmsg='Use 3 to 20 letters, numbers or underscores.';render();return}
+  const {error}=await sb.from('profiles').insert({id:me.id,username:u});
+  if(error){cmsg=error.code==='23505'?'That username is taken.':error.message;render()}
+  else{me.username=u;cmsg='';render();syncAll()}
+}
+function schedSync(){if(!sb||!me||!me.username)return;clearTimeout(syncT);syncT=setTimeout(syncAll,2000)}
+const paintSync=()=>{const el=$('#syncst');if(el)el.textContent=syncState};
+function softRender(){if(Date.now()-lastTouch<2500)setTimeout(softRender,2600);else render()}
+['pointerdown','input','keydown'].forEach(ev=>document.addEventListener(ev,()=>{lastTouch=Date.now()},true));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncAll()});
+
+// Last edit wins, album by album. Anything synced before and now missing on one side was deleted there.
+async function syncAll(){
+  if(!sb||!me||!me.username)return;
+  if(syncing){syncAgain=true;return}
+  syncing=true;syncAgain=false;syncState='Syncing…';paintSync();let changed=false;
+  try{
+    stamp();const S=db.sync;
+    const {data:rows,error}=await sb.from('user_albums').select('album_id,u,doc').eq('user_id',me.id);
+    if(error)throw error;
+    const cloud=new Map(rows.map(r=>[r.album_id,r])),up=[],del=[];
+    const take=(id,r)=>{db.albums[id]=Object.assign({},r.doc,{u:r.u});S.pushed[id]=r.u;S.sig[id]=aSig(db.albums[id]);changed=true};
+    for(const [id,r] of cloud){
+      const a=db.albums[id];
+      if(!a){if(S.pushed[id]!==undefined)del.push(id);else take(id,r)}
+      else if(r.u>(a.u||0))take(id,r);
+      else if((a.u||0)>r.u)up.push(a);
+      else S.pushed[id]=r.u;
+    }
+    for(const a of Object.values(db.albums)){
+      if(cloud.has(a.id))continue;
+      if(S.pushed[a.id]!==undefined&&(a.u||0)<=S.pushed[a.id]){delete db.albums[a.id];delete S.pushed[a.id];delete S.sig[a.id];changed=true}
+      else up.push(a);
+    }
+    for(const id of Object.keys(S.pushed))if(!db.albums[id]&&!cloud.has(id))delete S.pushed[id];
+    up.forEach(a=>{if(!a.u)a.u=Date.now()});
+    if(up.length){
+      const {error:e}=await sb.from('user_albums').upsert(up.map(a=>({user_id:me.id,album_id:a.id,u:a.u,doc:a})),{onConflict:'user_id,album_id'});
+      if(e)throw e;up.forEach(a=>{S.pushed[a.id]=a.u;S.sig[a.id]=aSig(a)});
+    }
+    if(del.length){
+      const {error:e}=await sb.from('user_albums').delete().eq('user_id',me.id).in('album_id',del);
+      if(e)throw e;del.forEach(id=>delete S.pushed[id]);
+    }
+    const {data:pr,error:pe}=await sb.from('user_prefs').select('u,folders,weighted').eq('user_id',me.id).maybeSingle();
+    if(pe)throw pe;
+    if(pr&&pr.u>(S.pu||0)){db.folders=pr.folders||[];db.weighted=pr.weighted!==false;S.pu=pr.u;S.psig=pSig();changed=true}
+    else if(!pr||(S.pu||0)>pr.u){
+      if(!S.pu)S.pu=Date.now();
+      const {error:e}=await sb.from('user_prefs').upsert({user_id:me.id,u:S.pu,folders:db.folders,weighted:db.weighted},{onConflict:'user_id'});
+      if(e)throw e;S.psig=pSig();
+    }
+    await loadFriends();
+    syncState='Synced '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+  }catch(e){syncState='Couldn’t sync. Will retry.'}
+  syncing=false;rawSave();paintSync();
+  if(syncAgain){syncAgain=false;schedSync()}
+  if(changed)softRender();else if(view==='friends')softRender();
+  document.querySelector('.tabs button[data-v=friends]').classList.toggle('has',cf.inc.length>0);
+}
+async function loadFriends(){
+  const cols='id,requester,addressee,status';
+  const [a,b]=await Promise.all([sb.from('friendships').select(cols).eq('requester',me.id),sb.from('friendships').select(cols).eq('addressee',me.id)]);
+  if(a.error)throw a.error;if(b.error)throw b.error;
+  const rows=a.data.concat(b.data),ids=[...new Set(rows.map(r=>r.requester===me.id?r.addressee:r.requester))],names={};
+  if(ids.length){const {data,error}=await sb.from('profiles').select('id,username').in('id',ids);if(error)throw error;data.forEach(p=>{names[p.id]=p.username})}
+  const next={list:[],inc:[],out:[]};
+  rows.forEach(r=>{
+    const other=r.requester===me.id?r.addressee:r.requester,e={fid:r.id,uid:other,name:names[other]||'unknown'};
+    if(r.status==='accepted')next.list.push(e);else if(r.addressee===me.id)next.inc.push(e);else next.out.push(e);
+  });
+  let albums=[];
+  if(next.list.length){const {data,error}=await sb.from('user_albums').select('user_id,album_id,doc').in('user_id',next.list.map(f=>f.uid));if(error)throw error;albums=data}
+  cf=next;
+  db.friends=db.friends.filter(f=>!f.cloud).concat(cf.list.map(f=>({name:f.name,cloud:true,uid:f.uid,fid:f.fid,
+    albums:Object.fromEntries(albums.filter(r=>r.user_id===f.uid).map(r=>[r.album_id,r.doc]))})));
+}
+async function addFriendByName(raw){
+  const u=raw.trim().toLowerCase().replace(/^@/,'');if(!u)return;
+  const {data:p,error}=await sb.from('profiles').select('id,username').eq('username',u).maybeSingle();
+  if(error)cmsg=error.message;
+  else if(!p)cmsg='No one has that username.';
+  else if(p.id===me.id)cmsg='That’s you.';
+  else if(cf.list.some(f=>f.uid===p.id))cmsg='You’re already friends.';
+  else if(cf.out.some(f=>f.uid===p.id))cmsg='Request already sent.';
+  else if(cf.inc.some(f=>f.uid===p.id)){cmsg='You’re now friends with '+p.username+'.';return respond(cf.inc.find(f=>f.uid===p.id).fid,true)}
+  else{const {error:e}=await sb.from('friendships').insert({requester:me.id,addressee:p.id});cmsg=e?e.message:'Request sent to '+p.username+'.';if(!e)await loadFriends().catch(()=>{})}
+  render();
+}
+async function respond(fid,accept){
+  const {error}=await(accept?sb.from('friendships').update({status:'accepted'}).eq('id',fid):sb.from('friendships').delete().eq('id',fid));
+  if(error)cmsg=error.message;else await loadFriends().catch(()=>{});
+  rawSave();render();
+  document.querySelector('.tabs button[data-v=friends]').classList.toggle('has',cf.inc.length>0);
+}
+
+function accountCard(){
+  if(!cloudOn())return `<div class="card"><b>Accounts</b><div class="mu small" style="margin-top:4px">Cloud sync isn’t switched on yet. Add your Supabase details at the top of this file to get accounts, sync and live friend ratings. You can still share by code below.</div></div>`;
+  if(!sb)return `<div class="card"><b>Accounts</b><div class="mu small" style="margin-top:4px">Couldn’t load the sign-in library. Check your connection and reload.</div></div>`;
+  const m=cmsg?`<div class="msg">${esc(cmsg)}</div>`:'';
+  if(!me)return `<div class="card"><b>Sign in</b><div class="mu small" style="margin:4px 0 10px">Sync your collection across devices and see your friends’ ratings live.</div>`+
+    (authStep==='email'
+      ?`<div class="row"><input type="text" id="em" inputmode="email" autocapitalize="none" autocomplete="email" placeholder="you@email.com" value="${esc(authEmail)}"><button class="pri" data-act="sendcode">Send code</button></div>`
+      :`<div class="row"><input type="text" id="cd" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code"><button class="pri" data-act="verify">Verify</button></div><button class="sm ghost" data-act="changeemail" style="margin-top:8px">Use a different email</button>`)+m+'</div>';
+  if(!me.username)return `<div class="card"><b>Pick a username</b><div class="mu small" style="margin:4px 0 10px">Friends find you by this. Letters, numbers and underscores.</div><div class="row"><input type="text" id="un" autocapitalize="none" placeholder="username"><button class="pri" data-act="saveuser">Save</button></div>${m}</div>`;
+  return `<div class="card"><div class="row"><div class="sp"><b>@${esc(me.username)}</b><div class="mu small ell">${esc(me.email||'')}</div></div><button class="sm" data-act="syncnow">Sync now</button><button class="sm ghost" data-act="signout">Sign out</button></div><div class="syncst" id="syncst" style="margin-top:6px">${esc(syncState)}</div></div>`;
+}
+function cloudFriendsUI(){
+  if(!me||!me.username)return '';
+  let s=`<h2>Add a friend</h2><div class="card"><div class="row"><input type="text" id="fu" autocapitalize="none" placeholder="their username"><button class="pri" data-act="addfriendu">Add</button></div>${cmsg?`<div class="msg">${esc(cmsg)}</div>`:''}</div>`;
+  if(cf.inc.length)s+='<h2>Requests</h2>'+cf.inc.map(r=>`<div class="card"><div class="row"><b class="sp">@${esc(r.name)}</b><button class="pri sm" data-act="accept" data-fid="${r.fid}">Accept</button><button class="sm ghost" data-act="decline" data-fid="${r.fid}">Decline</button></div></div>`).join('');
+  if(cf.out.length)s+=`<div class="mu small" style="margin:-4px 0 10px">Waiting on: ${cf.out.map(r=>'@'+esc(r.name)).join(', ')}</div>`;
+  return s;
+}
+
 /* ---------- views ---------- */
 const artHTML=(a,big)=>`<div class="art${big?' big':''}">${a.art?`<img src="${esc(a.art)}" alt="" onerror="this.remove()">`:''}<span style="position:absolute;opacity:${a.art?0:1}">${esc((a.title||'?')[0])}</span></div>`;
 const artWrap=(a,big)=>`<div style="position:relative;flex:none">${artHTML(a,big)}</div>`;
@@ -444,15 +614,19 @@ function albumView(a){
 }
 
 function friendsView(){
-  let s='<h1>Friends</h1><h2>Your name</h2><input type="text" id="me" placeholder="Name your friends will see" value="'+esc(db.me)+'">';
-  s+=`<h2>Share your ratings</h2><div class="card"><div class="mu small" style="margin-bottom:8px">Generate a code and send it to a friend. They paste it below to see your ratings on their graphs.</div><button class="pri" data-act="share">Make my code</button>${shareCode?`<textarea id="code" readonly style="margin-top:10px">${esc(shareCode)}</textarea><button class="sm" data-act="copy" style="margin-top:6px">Copy</button>`:''}</div>`;
-  s+=`<h2>Add a friend</h2><div class="card"><textarea id="fcode" placeholder="Paste a friend's code (starts with HW1:)"></textarea>${msg?`<div class="msg">${esc(msg)}</div>`:''}<button class="pri" data-act="addfriend" style="margin-top:8px">Add friend</button></div>`;
+  let s='<h1>Friends</h1>'+accountCard()+cloudFriendsUI();
   if(db.friends.length)s+='<h2>Your friends</h2>';
   db.friends.forEach((f,fi)=>{
-    s+=`<div class="card"><div class="row"><i style="width:10px;height:10px;border-radius:50%;background:${COL[fi%COL.length]}"></i><b class="sp">${esc(f.name)}</b><button class="sm ghost" data-act="rmfriend" data-i="${fi}">Remove</button></div>`;
-    Object.values(f.albums).forEach(fa=>{const mine=db.albums[fa.id];
+    s+=`<div class="card"><div class="row"><i style="width:10px;height:10px;border-radius:50%;background:${COL[fi%COL.length]}"></i><b class="sp">${f.cloud?'@':''}${esc(f.name)}</b>${f.cloud?`<button class="sm ghost" data-act="unfriend" data-fid="${f.fid}">Remove</button>`:`<button class="sm ghost" data-act="rmfriend" data-i="${fi}">Remove</button>`}</div>`;
+    const list=Object.values(f.albums).filter(fa=>albumScore(fa.tracks)!=null);
+    if(!list.length)s+='<div class="mu small" style="margin-top:6px">No rated albums yet.</div>';
+    list.forEach(fa=>{const mine=db.albums[fa.id];
       s+=`<div class="row" style="margin-top:8px">${artWrap(fa)}<div class="sp"><div class="ell">${esc(fa.title)}</div><div class="ell mu small">${esc(fa.artist)}</div></div><span class="pill">${sc(albumScore(fa.tracks))}</span>${mine?`<button class="sm" data-act="album" data-id="${esc(fa.id)}">Compare</button>`:''}</div>`});
     s+='</div>'});
+  s+=`<details class="card" ${codeOpen?'open':''} ontoggle="codeOpen=this.open"><summary class="mu">Share by code (no account needed)</summary><div style="margin-top:10px">
+  <div class="mu small" style="margin-bottom:6px">Your name on shared codes</div><input type="text" id="me" placeholder="Name your friends will see" value="${esc(db.me)}">
+  <div class="mu small" style="margin:12px 0 8px">Make a code and send it to a friend. They paste it below to see your ratings.</div><button class="pri" data-act="share">Make my code</button>${shareCode?`<textarea id="code" readonly style="margin-top:10px">${esc(shareCode)}</textarea><button class="sm" data-act="copy" style="margin-top:6px">Copy</button>`:''}
+  <div class="mu small" style="margin:16px 0 8px">Add a friend’s code</div><textarea id="fcode" placeholder="Paste a friend's code (starts with HW1:)"></textarea>${msg?`<div class="msg">${esc(msg)}</div>`:''}<button class="pri" data-act="addfriend" style="margin-top:8px">Add friend</button></div></details>`;
   return s;
 }
 
@@ -464,6 +638,7 @@ function render(){
   $('#app').innerHTML=h;
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===(view==='album'||view==='folder'?'col':view)));
   bindSong();window.scrollTo(0,y);
+  document.querySelector('.tabs button[data-v=friends]').classList.toggle('has',cf.inc.length>0);
   setTheme(view==='album'&&a?a:null);
   if(view==='album'&&a)ensureAccent(a);
   else if(view==='col'){Object.values(db.albums).forEach(ensureAccent);bindSwipe()}
@@ -508,8 +683,17 @@ document.addEventListener('click',async e=>{
   const el=e.target.closest('[data-act]');if(!el)return;
   const act=el.dataset.act,a=db.albums[curId];
   if(act==='weighted')return;
-  if(act==='tab'){stopAudio();view=el.dataset.v;msg='';openTrack=null;render()}
+  if(act==='tab'){stopAudio();view=el.dataset.v;msg='';cmsg='';openTrack=null;render()}
   else if(act==='demo'){loadDemo();render()}
+  else if(act==='sendcode'){const v=($('#em').value||'').trim();if(!/.+@.+\..+/.test(v)){cmsg='Enter a valid email.';render();return}cmsg='Sending…';render();await sendCode(v)}
+  else if(act==='verify'){const v=($('#cd').value||'').trim();if(!v)return;cmsg='Checking…';render();await verifyCode(v)}
+  else if(act==='changeemail'){authStep='email';cmsg='';render()}
+  else if(act==='signout'){await sb.auth.signOut()}
+  else if(act==='saveuser'){await saveUsername($('#un').value||'')}
+  else if(act==='syncnow'){syncAll()}
+  else if(act==='addfriendu'){const v=$('#fu').value;cmsg='';await addFriendByName(v)}
+  else if(act==='accept'){await respond(+el.dataset.fid,true)}
+  else if(act==='decline'||act==='unfriend'){await respond(+el.dataset.fid,false)}
   else if(act==='sub'){sub=el.dataset.v;render()}
   else if(act==='newfolder'){const n=$('#nf').value.trim();if(!n){$('#nf').focus();return}db.folders.push({id:newId(),name:n,albumIds:[]});save();render()}
   else if(act==='newfolderalbum'){const n=$('#nfa').value.trim();if(!n||!a){$('#nfa').focus();return}db.folders.push({id:newId(),name:n,albumIds:[a.id]});save();render()}
@@ -558,7 +742,8 @@ document.addEventListener('change',e=>{
   else if(el.dataset&&el.dataset.f==='t'&&a){const t=a.tracks[openTrack],p=t.pts[+el.dataset.k],n=parseT(el.value);if(p&&!isNaN(n)){p.t=clamp(Math.round(n),0,t.len)}sortPts(t);save();$('#pl').innerHTML=pointList(t);refresh()}
   else if(el.dataset&&el.dataset.f==='step'&&a){const t=a.tracks[openTrack],p=t.pts[+el.dataset.k];if(p){p.step=el.checked;save();refresh()}}
 });
-document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const m={q:'search',nf:'newfolder',nfa:'newfolderalbum'}[e.target.id];if(m)document.querySelector('[data-act='+m+']').click()});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const m={q:'search',nf:'newfolder',nfa:'newfolderalbum',em:'sendcode',cd:'verify',un:'saveuser',fu:'addfriendu'}[e.target.id];if(m)document.querySelector('[data-act='+m+']').click()});
+initCloud();
 render();
 </script>
 </body>
