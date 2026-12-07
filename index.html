@@ -126,6 +126,8 @@ function stamp(){
 }
 let view='col',curId=null,openTrack=null,results=[],msg='',hidden=new Set(),shareCode='',audio=null,playing=null;
 let sub='albums',curFolder=null,prevView='col',fmsg='';
+let smode='artist',curArtist=null,disco=[],dfilter='albums';
+const isLP=r=>!/ - (Single|EP)$/.test(r.collectionName||'');
 const newId=()=>'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const curFolderObj=()=>db.folders.find(f=>f.id===curFolder);
 
@@ -572,11 +574,26 @@ function collectionView(){
   return s;
 }
 
-function searchView(){
-  let s='<h1>Add album</h1><div class="row"><input type="text" id="q" placeholder="Album or artist" autocomplete="off"><button class="pri" data-act="search">Search</button></div>';
+function albumRow(r,i){
+  const have=db.albums[String(r.collectionId)],year=(r.releaseDate||'').slice(0,4);
+  return `<div class="card"><div class="row">${artWrap({art:(r.artworkUrl100||'').replace('100x100bb','200x200bb'),title:r.collectionName})}<div class="sp"><div class="ell"><b>${esc(r.collectionName)}</b></div><div class="ell mu small">${curArtist?(year||'—'):esc(r.artistName)} · ${r.trackCount||'?'} songs</div></div><button class="${have?'':'pri'} sm" data-act="pick" data-i="${i}">${have?'Open':'Add'}</button></div></div>`;
+}
+function artistView(){
+  const list=disco.filter(r=>dfilter==='all'||isLP(r));
+  let s=`<div class="row" style="margin-bottom:6px"><button class="sm ghost" data-act="artistback">‹ Artists</button></div><h1 style="margin-bottom:10px">${esc(curArtist.name)}</h1><div class="seg"><button data-act="dfilter" data-v="albums" class="${dfilter==='albums'?'on':''}">Albums</button><button data-act="dfilter" data-v="all" class="${dfilter==='all'?'on':''}">Everything</button></div>`;
   if(msg)s+=`<div class="msg">${esc(msg)}</div>`;
-  results.forEach((r,i)=>{const have=db.albums[String(r.collectionId)];
-    s+=`<div class="card"><div class="row">${artWrap({art:(r.artworkUrl100||'').replace('100x100bb','200x200bb'),title:r.collectionName})}<div class="sp"><div class="ell"><b>${esc(r.collectionName)}</b></div><div class="ell mu small">${esc(r.artistName)} · ${r.trackCount||'?'} songs</div></div><button class="${have?'':'pri'} sm" data-act="pick" data-i="${i}">${have?'Open':'Add'}</button></div></div>`});
+  else if(!list.length)s+='<div class="empty" style="padding:20px">No albums here. Try “Everything” for EPs and singles.</div>';
+  list.forEach(r=>{s+=albumRow(r,disco.indexOf(r))});
+  return s;
+}
+function searchView(){
+  if(curArtist)return artistView();
+  const art=smode==='artist';
+  let s=`<h1>Add album</h1><div class="seg"><button data-act="smode" data-v="artist" class="${art?'on':''}">Artists</button><button data-act="smode" data-v="album" class="${art?'':'on'}">Albums</button></div><div class="row"><input type="text" id="q" placeholder="${art?'Search for an artist':'Search for an album'}" autocomplete="off"><button class="pri" data-act="search">Search</button></div>`;
+  if(msg)s+=`<div class="msg">${esc(msg)}</div>`;
+  if(art)results.forEach((r,i)=>{
+    s+=`<div class="card" data-act="artist" data-i="${i}" style="cursor:pointer"><div class="row"><div class="art" style="border-radius:50%">${esc((r.artistName||'?')[0])}</div><div class="sp"><div class="ell"><b>${esc(r.artistName)}</b></div><div class="ell mu small">${esc(r.primaryGenreName||'Artist')}</div></div><span class="mu" style="font-size:20px">›</span></div></div>`});
+  else results.forEach((r,i)=>{s+=albumRow(r,i)});
   return s;
 }
 
@@ -706,12 +723,22 @@ document.addEventListener('click',async e=>{
   else if(act==='back'){stopAudio();view=prevView||'col';if(view==='folder'&&!curFolderObj())view='col';openTrack=null;render()}
   else if(act==='album'){prevView=(view==='folder'||view==='friends')?view:'col';curId=el.dataset.id;view='album';openTrack=null;msg='';hidden=new Set();window.scrollTo(0,0);render()}
   else if(act==='open'){const i=+el.dataset.i;if(el.tagName==='rect'){openTrack=i}else openTrack=openTrack===i?null:i;stopAudio();render();if(openTrack!=null){const r=document.querySelectorAll('.trk')[openTrack];if(r&&el.tagName==='rect')r.scrollIntoView({block:'center',behavior:'smooth'})}}
+  else if(act==='smode'){smode=el.dataset.v;results=[];msg='';render()}
+  else if(act==='artist'){const r=results[+el.dataset.i];curArtist={id:r.artistId,name:r.artistName};disco=[];dfilter='albums';msg='Loading discography…';window.scrollTo(0,0);render();
+    try{const d=await itunes('lookup?id='+r.artistId+'&entity=album&limit=200');
+      disco=(d.results||[]).filter(x=>x.wrapperType==='collection'&&x.collectionId).sort((a,b)=>(b.releaseDate||'').localeCompare(a.releaseDate||''));
+      msg=disco.length?'':'No albums found for this artist.'}
+    catch(err){msg='Couldn’t load the discography ('+err.message+').'}
+    render()}
+  else if(act==='artistback'){curArtist=null;msg='';render()}
+  else if(act==='dfilter'){dfilter=el.dataset.v;render()}
   else if(act==='search'){const q=$('#q').value.trim();if(!q)return;msg='Searching…';render();$('#q').value=q;
-    try{const d=await itunes('search?term='+encodeURIComponent(q)+'&entity=album&limit=25');results=(d.results||[]).filter(r=>r.collectionId);msg=results.length?'':'No albums found.'}
+    try{const art=smode==='artist';const d=await itunes('search?term='+encodeURIComponent(q)+'&entity='+(art?'musicArtist':'album')+'&limit='+(art?15:25));
+      results=(d.results||[]).filter(r=>art?r.artistId:r.collectionId);msg=results.length?'':(art?'No artists found.':'No albums found.')}
     catch(err){results=[];msg='Couldn’t reach Apple’s search ('+err.message+'). Check your connection, or try the demo album from the Collection tab.'}
     render();$('#q').value=q}
-  else if(act==='pick'){const r=results[+el.dataset.i];msg='Loading tracks…';render();
-    try{curId=await addAlbum(r);view='album';openTrack=null;msg='';hidden=new Set();window.scrollTo(0,0)}catch(err){msg='Couldn’t load that album: '+err.message}
+  else if(act==='pick'){const r=(curArtist?disco:results)[+el.dataset.i];msg='Loading tracks…';render();
+    try{curId=await addAlbum(r);prevView='search';view='album';openTrack=null;msg='';hidden=new Set();window.scrollTo(0,0)}catch(err){msg='Couldn’t load that album: '+err.message}
     render()}
   else if(act==='play'&&a){const i=+el.dataset.i;if(playing===i){stopAudio();render();return}stopAudio();
     audio=new Audio(a.tracks[i].preview);playing=i;audio.onended=()=>{playing=null;render()};
