@@ -33,6 +33,7 @@ input[type=range]{width:100%;accent-color:var(--or)}
 .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .art{width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,var(--or),#1a1a1d);flex:none;display:grid;place-items:center;font-weight:700;font-size:22px;overflow:hidden}
 .art img{width:100%;height:100%;object-fit:cover;display:block}
+.art.sm{width:44px;height:44px;border-radius:9px;font-size:18px}
 .art.big{width:104px;height:104px;border-radius:14px;font-size:40px}
 .score{font-size:44px;font-weight:700;letter-spacing:-1.5px;color:var(--or);line-height:1}
 .pill{background:var(--or2);color:var(--or);border-radius:999px;padding:3px 9px;font-weight:700;font-size:13px;min-width:42px;text-align:center}
@@ -94,7 +95,7 @@ details.card summary::-webkit-details-marker{display:none}
 <div id="toast"></div>
 <nav class="tabs"><div>
   <button data-act="tab" data-v="col"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.6"/></svg>Collection</button>
-  <button data-act="tab" data-v="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Add album</button>
+  <button data-act="tab" data-v="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Add music</button>
   <button data-act="tab" data-v="friends"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M2.8 20c0-3.4 2.8-5.6 6.2-5.6s6.2 2.2 6.2 5.6"/><path d="M16 4.9a3.4 3.4 0 0 1 0 6.4M18.6 14.8c1.6.7 2.6 2.4 2.6 5.2"/></svg>Friends</button>
 </div></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -132,6 +133,7 @@ let view='col',curId=null,openTrack=null,results=[],msg='',hidden=new Set(),shar
 let sub='albums',curFolder=null,prevView='col',fmsg='';
 let smode='artist',curArtist=null,disco=[],dfilter='albums';
 const isLP=r=>!/ - (Single|EP)$/.test(r.collectionName||'');
+let pv=null,songFrom='album',csort={albums:'recent',songs:'score'},cfilter='',cgroup=false;
 const newId=()=>'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const curFolderObj=()=>db.folders.find(f=>f.id===curFolder);
 
@@ -190,7 +192,7 @@ function albumGraph(a,o){
   runs(a.tracks).forEach(r=>{
     s+=`<path d="${pathOf(r)}L${r[r.length-1][0].toFixed(1)},${y0}L${r[0][0].toFixed(1)},${y0}Z" class="ar"/>`;
     s+=`<path d="${pathOf(r)}" class="ln" stroke-width="${mini?1.6:2.4}"/>`});
-  if(!mini&&!o.noHit)a.tracks.forEach((t,i)=>{s+=`<rect data-act="open" data-i="${i}" x="${X(offs[i])}" y="0" width="${X(offs[i]+t.len)-X(offs[i])}" height="${H-pb}" fill="transparent"/>`});
+  if(!mini&&!o.noHit)a.tracks.forEach((t,i)=>{s+=`<rect data-act="opensong" data-i="${i}" x="${X(offs[i])}" y="0" width="${X(offs[i]+t.len)-X(offs[i])}" height="${H-pb}" fill="transparent"/>`});
   return s+'</svg>';
 }
 
@@ -246,16 +248,29 @@ async function itunes(path){
     s.onerror=()=>{clearTimeout(t);rej(new Error('Network error'));s.remove()};
     s.src=url+(url.includes('?')?'&':'?')+'callback='+cb;document.body.appendChild(s)})}
 }
-async function addAlbum(r){
-  const d=await itunes('lookup?id='+r.collectionId+'&entity=song');
-  const tr=d.results.filter(x=>x.wrapperType==='track'&&x.kind==='song')
+async function fetchTracks(id){
+  const d=await itunes('lookup?id='+id+'&entity=song');
+  return d.results.filter(x=>x.wrapperType==='track'&&x.kind==='song')
     .sort((a,b)=>((a.discNumber||1)-(b.discNumber||1))||((a.trackNumber||0)-(b.trackNumber||0)));
+}
+const trackFrom=x=>({id:String(x.trackId),name:x.trackName,len:Math.max(1,Math.round((x.trackTimeMillis||0)/1000)),preview:x.previewUrl||'',n:x.trackNumber||0,d:x.discNumber||1,r:null,pts:[]});
+const sortTracks=a=>a.tracks.sort((p,q)=>((p.d||1)-(q.d||1))||((p.n||0)-(q.n||0)));
+function ensureAlbum(m){
+  const id=String(m.collectionId);
+  if(!db.albums[id])db.albums[id]={id,title:m.collectionName,artist:m.artistName,art:(m.artworkUrl100||'').replace('100x100bb','600x600bb'),added:Date.now(),partial:true,total:m.trackCount||0,tracks:[]};
+  return db.albums[id];
+}
+function addTrack(m,x){
+  const a=ensureAlbum(m),t=trackFrom(x);
+  if(!a.tracks.some(q=>q.id===t.id)){a.tracks.push(t);sortTracks(a)}
+  save();return a;
+}
+async function addAlbum(r,pre){
+  const tr=pre||await fetchTracks(r.collectionId);
   if(!tr.length)throw new Error('No tracks found for that album.');
-  const id=String(r.collectionId);
-  if(!db.albums[id])db.albums[id]={id,title:r.collectionName,artist:r.artistName,
-    art:(r.artworkUrl100||'').replace('100x100bb','600x600bb'),added:Date.now(),
-    tracks:tr.map(x=>({id:String(x.trackId),name:x.trackName,len:Math.max(1,Math.round((x.trackTimeMillis||0)/1000)),preview:x.previewUrl||'',r:null,pts:[]}))};
-  save();return id;
+  const a=ensureAlbum(r),have=new Map(a.tracks.map(t=>[t.id,t])),full=tr.map(x=>have.get(String(x.trackId))||trackFrom(x));
+  a.tracks.forEach(t=>{if(!full.some(q=>q.id===t.id))full.push(t)});
+  a.tracks=full;a.partial=false;a.total=full.length;sortTracks(a);save();return a.id;
 }
 
 /* ---------- demo ---------- */
@@ -315,7 +330,7 @@ async function ensureAccent(a){
   accBusy.add(a.id);
   const c=await extractAccent(a.art.replace(/\d+x\d+bb/,'100x100bb'));
   a.acc=c||'x';save();accBusy.delete(a.id);
-  if(view==='album'&&curId===a.id)setTheme(a);
+  if((view==='album'||view==='song')&&curId===a.id)setTheme(a);
   else if(view==='col')document.querySelectorAll('.swipe[data-id="'+CSS.escape(a.id)+'"] .card').forEach(el=>applyVars(el,a,true));
 }
 
@@ -323,8 +338,8 @@ async function ensureAccent(a){
 let swipeBlock=false,toastT=null;
 function toast(text,label,fn){
   const t=$('#toast');clearTimeout(toastT);
-  t.innerHTML=`<span>${esc(text)}</span><button class="sm">${esc(label)}</button>`;t.classList.add('on');
-  t.querySelector('button').onclick=()=>{fn();t.classList.remove('on')};
+  t.innerHTML=`<span>${esc(text)}</span>${label?`<button class="sm">${esc(label)}</button>`:''}`;t.classList.add('on');
+  const bt=t.querySelector('button');if(bt)bt.onclick=()=>{fn();t.classList.remove('on')};
   toastT=setTimeout(()=>t.classList.remove('on'),6000);
 }
 function removeAlbum(id){
@@ -332,8 +347,8 @@ function removeAlbum(id){
   delete db.albums[id];save();view='col';openTrack=null;render();
   toast('Removed “'+a.title+'”','Undo',()=>{db.albums[a.id]=a;save();render()});
 }
-function bindSwipe(){
-  document.querySelectorAll('.swipe').forEach(w=>{
+function bindSwipe(root){
+  (root||document).querySelectorAll('.swipe').forEach(w=>{
     const card=w.querySelector('.sw');let x0=null,y0=0,dx=0,mode=null;
     card.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY;dx=0;mode=null;card.style.transition='none'});
     card.addEventListener('pointermove',e=>{
@@ -378,7 +393,7 @@ function autoArtist(){
   }
   save();fmsg=n?('Made '+n+' folder'+(n>1?'s':'')+'.'):'No artist has 2 or more albums yet.';render();
 }
-const segHead=()=>`<h1>Hearworm</h1><div class="seg"><button data-act="sub" data-v="albums" class="${sub==='albums'?'on':''}">Albums</button><button data-act="sub" data-v="folders" class="${sub==='folders'?'on':''}">Folders</button></div>`;
+const segHead=()=>`<h1>Hearworm</h1><div class="seg">${[['albums','Albums'],['songs','Songs'],['folders','Folders']].map(([v,l])=>`<button data-act="sub" data-v="${v}" class="${sub===v?'on':''}">${l}</button>`).join('')}</div>`;
 function mosaic(al){
   if(al.length<=1)return al[0]?artWrap(al[0]):'<div class="mos"><div class="e"></div><div class="e"></div><div class="e"></div><div class="e"></div></div>';
   let c='';for(let i=0;i<4;i++){const a=al[i];c+=a?`<div>${a.art?`<img src="${esc(a.art.replace('600x600bb','200x200bb'))}" alt="" onerror="this.remove()">`:''}</div>`:'<div class="e"></div>'}
@@ -721,18 +736,63 @@ async function exportCard(btn){
 const artHTML=(a,big)=>`<div class="art${big?' big':''}">${a.art?`<img src="${esc(a.art)}" alt="" onerror="this.remove()">`:''}<span style="position:absolute;opacity:${a.art?0:1}">${esc((a.title||'?')[0])}</span></div>`;
 const artWrap=(a,big)=>`<div style="position:relative;flex:none">${artHTML(a,big)}</div>`;
 
+const cmp={
+  recent:(a,b)=>(b.added||0)-(a.added||0),
+  score:(a,b)=>(albumScore(b.tracks)??-1)-(albumScore(a.tracks)??-1),
+  az:(a,b)=>(a.title||'').localeCompare(b.title||'')
+};
+const artSm=a=>artWrap(a).replace('class="art"','class="art sm"');
+function albumCard(a){
+  const rated=a.tracks.filter(t=>avg(t)!=null).length,sco=albumScore(a.tracks);
+  const info=a.partial?`${a.tracks.length} of ${a.total||'?'} songs · ${rated} rated`:`${rated}/${a.tracks.length} rated`;
+  return `<div class="swipe" data-id="${esc(a.id)}"><div class="swdel">Delete</div><div class="card sw" data-act="album" data-id="${esc(a.id)}" style="cursor:pointer;${themeStyle(a)}"><div class="row">${artWrap(a)}<div class="sp"><div class="ell"><b>${esc(a.title)}</b></div><div class="ell mu small">${esc(a.artist)} · ${info}</div></div><div class="pill ${rated?'':'none'}">${sc(sco)}</div></div>${rated?'<div style="margin-top:8px">'+albumGraph(a,{mini:true})+'</div>':''}</div></div>`;
+}
+const matches=(...f)=>{const q=cfilter.trim().toLowerCase();return !q||f.some(x=>String(x||'').toLowerCase().includes(q))};
+function listHtml(){
+  const all=Object.values(db.albums);
+  if(sub==='songs'){
+    const rows=[];all.forEach(a=>a.tracks.forEach((t,i)=>{if((avg(t)!=null||a.partial)&&matches(t.name,a.artist,a.title))rows.push({a,t,i})}));
+    const k=csort.songs;
+    rows.sort(k==='score'?(x,y)=>(avg(y.t)??-1)-(avg(x.t)??-1):k==='az'?(x,y)=>x.t.name.localeCompare(y.t.name):(x,y)=>(y.a.added||0)-(x.a.added||0)||x.i-y.i);
+    if(!rows.length)return `<div class="empty" style="padding:24px">${cfilter?'No matches.':'No rated songs yet. Tap a song in any album to rate it, or search for a single song.'}</div>`;
+    return '<div class="card" style="padding:4px 12px">'+rows.map(({a,t,i})=>`<div class="trk"><div class="th" data-act="song" data-id="${esc(a.id)}" data-i="${i}">${artSm(a)}<span class="sp"><div class="ell"><b>${esc(t.name)}</b></div><div class="ell mu small">${esc(a.artist)} · ${esc(a.title)}</div></span><span class="pill ${avg(t)==null?'none':''}">${sc(avg(t))}</span></div></div>`).join('')+'</div>';
+  }
+  const list=all.filter(a=>matches(a.title,a.artist)).sort(cmp[csort.albums]);
+  if(!list.length)return '<div class="empty" style="padding:24px">No matches.</div>';
+  if(!cgroup)return list.map(albumCard).join('');
+  const by=new Map();list.forEach(a=>{if(!by.has(a.artist))by.set(a.artist,[]);by.get(a.artist).push(a)});
+  const groups=[...by].map(([name,al])=>{const v=al.map(a=>albumScore(a.tracks)).filter(x=>x!=null);return{name,al,avg:v.length?v.reduce((p,q)=>p+q,0)/v.length:null,newest:Math.max(...al.map(a=>a.added||0))}});
+  const k=csort.albums;
+  groups.sort(k==='score'?(x,y)=>(y.avg??-1)-(x.avg??-1):k==='az'?(x,y)=>x.name.localeCompare(y.name):(x,y)=>y.newest-x.newest);
+  return groups.map(g=>`<div class="row" style="margin:16px 2px 8px"><b class="sp">${esc(g.name)}</b><span class="mu small">artist avg</span><span class="pill ${g.avg==null?'none':''}">${sc(g.avg)}</span></div>`+g.al.map(albumCard).join('')).join('');
+}
 function collectionView(){
-  const list=Object.values(db.albums).sort((a,b)=>(b.added||0)-(a.added||0));
   let s=segHead();if(sub==='folders')return s+foldersView();
-  if(!list.length)return s+`<div class="empty">Your collection is empty.<br><br><button class="pri" data-act="tab" data-v="search">Search for an album</button><br><br><button class="ghost" data-act="demo">Try a demo album</button></div>`;
-  list.forEach(a=>{const rated=a.tracks.filter(t=>avg(t)!=null).length;
-    s+=`<div class="swipe" data-id="${esc(a.id)}"><div class="swdel">Delete</div><div class="card sw" data-act="album" data-id="${esc(a.id)}" style="cursor:pointer;${themeStyle(a)}"><div class="row">${artWrap(a)}<div class="sp"><div class="ell"><b>${esc(a.title)}</b></div><div class="ell mu small">${esc(a.artist)} · ${rated}/${a.tracks.length} rated</div></div><div class="pill ${rated?'':'none'}">${sc(albumScore(a.tracks))}</div></div>${rated?'<div style="margin-top:8px">'+albumGraph(a,{mini:true})+'</div>':''}</div></div>`});
+  if(!Object.keys(db.albums).length)return s+`<div class="empty">Your collection is empty.<br><br><button class="pri" data-act="tab" data-v="search">Add music</button><br><br><button class="ghost" data-act="demo">Try a demo album</button></div>`;
+  const k=csort[sub]||'recent',opts=sub==='songs'?[['score','Top rated'],['recent','Newest'],['az','A–Z']]:[['recent','Newest'],['score','Top rated'],['az','A–Z']];
+  s+=`<input type="text" id="cf" placeholder="Filter ${sub}" value="${esc(cfilter)}" autocomplete="off" style="margin-bottom:10px"><div style="margin-bottom:12px">${opts.map(([v,l])=>`<span class="chip ${k===v?'in':''}" data-act="sort" data-v="${v}">${l}</span>`).join('')}${sub==='albums'?`<span class="chip ${cgroup?'in':''}" data-act="group">By artist</span>`:''}</div><div id="clist">${listHtml()}</div>`;
   return s;
 }
 
 function albumRow(r,i){
-  const have=db.albums[String(r.collectionId)],year=(r.releaseDate||'').slice(0,4);
-  return `<div class="card"><div class="row">${artWrap({art:(r.artworkUrl100||'').replace('100x100bb','200x200bb'),title:r.collectionName})}<div class="sp"><div class="ell"><b>${esc(r.collectionName)}</b></div><div class="ell mu small">${curArtist?(year||'—'):esc(r.artistName)} · ${r.trackCount||'?'} songs</div></div><button class="${have?'':'pri'} sm" data-act="pick" data-i="${i}">${have?'Open':'Add'}</button></div></div>`;
+  const have=db.albums[String(r.collectionId)],year=(r.releaseDate||'').slice(0,4),full=have&&!have.partial;
+  return `<div class="card" data-act="preview" data-i="${i}" style="cursor:pointer"><div class="row">${artWrap({art:(r.artworkUrl100||'').replace('100x100bb','200x200bb'),title:r.collectionName})}<div class="sp"><div class="ell"><b>${esc(r.collectionName)}</b></div><div class="ell mu small">${curArtist?(year||'—'):esc(r.artistName)} · ${r.trackCount||'?'} songs${have&&!full?' · some added':''}</div></div><button class="${full?'':'pri'} sm" data-act="pick" data-i="${i}">${full?'Open':'Add'}</button></div></div>`;
+}
+function songRow(r,i){
+  const a=db.albums[String(r.collectionId)],have=a&&a.tracks.some(t=>t.id===String(r.trackId));
+  return `<div class="card"><div class="row">${artWrap({art:(r.artworkUrl100||'').replace('100x100bb','200x200bb'),title:r.trackName})}<div class="sp"><div class="ell"><b>${esc(r.trackName)}</b></div><div class="ell mu small">${esc(r.artistName)} · ${esc(r.collectionName)}</div></div><button class="${have?'':'pri'} sm" data-act="addsong" data-i="${i}">${have?'Open':'Add'}</button></div></div>`;
+}
+function previewView(){
+  const m=pv.meta,a=db.albums[String(m.collectionId)],full=a&&!a.partial,year=(m.releaseDate||'').slice(0,4);
+  let s=`<div class="row" style="margin-bottom:10px"><button class="sm ghost" data-act="pvback">‹ Back</button></div>
+  <div class="row">${artWrap({art:(m.artworkUrl100||'').replace('100x100bb','400x400bb'),title:m.collectionName},true)}<div class="sp"><h1 style="font-size:22px;margin:0">${esc(m.collectionName)}</h1><div class="mu">${esc(m.artistName)}</div><div class="mu small" style="margin-top:4px">${year?year+' · ':''}${m.trackCount||'?'} songs</div></div></div>
+  <div style="margin:14px 0"><button class="pri" style="width:100%;padding:11px" data-act="pickfull">${full?'Open album':'Add full album'}</button></div>`;
+  if(msg)s+=`<div class="msg">${esc(msg)}</div>`;
+  if(!pv.tracks){if(!msg)s+='<div class="mu small">Loading songs…</div>';return s}
+  s+='<h2>Or add just a song</h2><div class="card" style="padding:4px 12px">'+pv.tracks.map((x,k)=>{
+    const have=a&&a.tracks.some(t=>t.id===String(x.trackId));
+    return `<div class="trk"><div class="th"><span class="n">${x.trackNumber||k+1}</span><span class="sp ell">${esc(x.trackName)}</span><span class="mu small">${fmt((x.trackTimeMillis||0)/1000)}</span><button class="sm ${have?'':'pri'}" data-act="${have?'openpvsong':'addtrack'}" data-k="${k}">${have?'Open':'Add'}</button></div></div>`}).join('')+'</div>';
+  return s;
 }
 function artistView(){
   const list=disco.filter(r=>dfilter==='all'||isLP(r));
@@ -743,21 +803,31 @@ function artistView(){
   return s;
 }
 function searchView(){
+  if(pv)return previewView();
   if(curArtist)return artistView();
-  const art=smode==='artist';
-  let s=`<h1>Add album</h1><div class="seg"><button data-act="smode" data-v="artist" class="${art?'on':''}">Artists</button><button data-act="smode" data-v="album" class="${art?'':'on'}">Albums</button></div><div class="row"><input type="text" id="q" placeholder="${art?'Search for an artist':'Search for an album'}" autocomplete="off"><button class="pri" data-act="search">Search</button></div>`;
+  const modes=[['artist','Artists'],['album','Albums'],['song','Songs']],ph={artist:'Search for an artist',album:'Search for an album',song:'Search for a song'}[smode];
+  let s=`<h1>Add music</h1><div class="seg">${modes.map(([v,l])=>`<button data-act="smode" data-v="${v}" class="${smode===v?'on':''}">${l}</button>`).join('')}</div><div class="row"><input type="text" id="q" placeholder="${ph}" autocomplete="off"><button class="pri" data-act="search">Search</button></div>`;
   if(msg)s+=`<div class="msg">${esc(msg)}</div>`;
-  if(art)results.forEach((r,i)=>{
+  if(smode==='artist')results.forEach((r,i)=>{
     s+=`<div class="card" data-act="artist" data-i="${i}" style="cursor:pointer"><div class="row"><div class="art" style="border-radius:50%">${esc((r.artistName||'?')[0])}</div><div class="sp"><div class="ell"><b>${esc(r.artistName)}</b></div><div class="ell mu small">${esc(r.primaryGenreName||'Artist')}</div></div><span class="mu" style="font-size:20px">›</span></div></div>`});
-  else results.forEach((r,i)=>{s+=albumRow(r,i)});
+  else if(smode==='album')results.forEach((r,i)=>{s+=albumRow(r,i)});
+  else results.forEach((r,i)=>{s+=songRow(r,i)});
   return s;
 }
 
+function songView(a,i){
+  const t=a.tracks[i],last=a.tracks.length-1;
+  return `<div class="row" style="margin-bottom:10px"><button class="sm ghost" data-act="songback">‹ Back</button><span class="sp"></span><button class="sm ghost" data-act="album" data-id="${esc(a.id)}">Open album</button></div>
+  <div class="row">${artWrap(a,true)}<div class="sp"><h1 style="margin:0;font-size:22px">${esc(t.name)}</h1><div class="mu ell">${esc(a.artist)}</div><div class="mu small ell">${esc(a.title)}${a.tracks.length>1?` · song ${i+1} of ${a.tracks.length}`:''}</div><div class="row" style="margin-top:10px;align-items:flex-end"><div class="score" id="songscore">${sc(avg(t))}</div><div class="mu small" style="padding-bottom:4px">your score</div></div></div></div>
+  <h2>Song flow</h2><div class="card">${trackEditor(a,t,i)}</div>
+  ${a.tracks.length>1?`<div class="row" style="margin-top:4px"><button class="sm" data-act="prevsong" ${i===0?'disabled style="opacity:.35"':''}>‹ Previous</button><span class="sp"></span><button class="sm" data-act="nextsong" ${i>=last?'disabled style="opacity:.35"':''}>Next ›</button></div>`:''}
+  ${a.partial?`<div style="text-align:center;margin-top:18px"><button class="sm ghost" data-act="rmsong">Remove this song</button></div>`:''}`;
+}
 function trackEditor(a,t,i){
   const fs=friendSeries(a).map(f=>({name:f.name,tr:f.tracks[i],score:f.tr?0:0}));
   const fl=fs.filter(f=>f.tr&&avg(f.tr)!=null).map(f=>`${esc(f.name)} ${sc(avg(f.tr))}`).join(' · ');
   return `<div class="ed">
-   <div class="row" style="margin-bottom:8px">${t.preview?`<button class="sm" data-act="play" data-i="${i}">${playing===i?'■ Stop':'▶ 30s preview'}</button>`:''}${avg(t)!=null?`<button class="sm" data-act="sharecard" data-kind="song" data-i="${i}">Share song</button>`:''}<span class="sp"></span><span class="mu small">length ${fmt(t.len)} · avg <b id="ea" style="color:var(--or)">${sc(avg(t))}</b></span></div>
+   <div class="row" style="margin-bottom:8px">${t.preview?`<button class="sm" data-act="play" data-i="${i}">${playing===i?'■ Stop':'▶ 30s preview'}</button>`:''}<button class="sm" id="shsong" data-act="sharecard" data-kind="song" data-i="${i}" style="${avg(t)==null?'display:none':''}">Share song</button><span class="sp"></span><span class="mu small">length ${fmt(t.len)} · avg <b id="ea" style="color:var(--or)">${sc(avg(t))}</b></span></div>
    <div class="mu small" id="rl">${t.pts.length?'Starting rating':'Rating (flat line)'}</div>
    <div class="row"><input type="range" id="rs" min="0" max="10" step="0.5" value="${t.r==null?7:t.r}" style="opacity:${t.r==null?.5:1}"><b id="rv" style="width:34px;text-align:right">${sc(t.r)}</b><button class="sm ghost" data-act="clear">Clear</button></div>
    <div class="sg" id="sg" style="margin-top:8px">${songGraph(t,activeF(a,i))}</div>
@@ -779,9 +849,9 @@ function albumView(a){
   <h2>Album flow</h2><div class="card"><div id="agraph">${albumGraph(a,{sel:openTrack,friends:shown(a)})}</div>
   <div style="margin-top:6px">${fr.map(f=>`<span class="chip ${hidden.has(f.name)?'off':''}" data-act="togglef" data-n="${esc(f.name)}"><i style="background:${f.color}"></i>${esc(f.name)} ${sc(f.score)}</span>`).join('')}</div>
   <label class="mu small row" style="margin-top:4px"><input type="checkbox" data-act="weighted" ${db.weighted?'checked':''}> Longer songs count more toward the score</label></div>
-  ${folderChips(a)}<h2>Songs</h2><div class="card" style="padding:4px 12px">`;
+  ${folderChips(a)}${a.partial?`<div class="card"><div class="row"><div class="sp small">You’ve added ${a.tracks.length} of ${a.total||'?'} songs.</div><button class="sm" data-act="addfull">Add full album</button></div></div>`:''}<h2>Songs</h2><div class="card" style="padding:4px 12px">`;
   a.tracks.forEach((t,i)=>{
-    s+=`<div class="trk ${openTrack===i?'open':''}"><div class="th" data-act="open" data-i="${i}"><span class="n">${i+1}</span><span class="sp ell">${esc(t.name)}</span><span class="mu small">${fmt(t.len)}</span><span class="pill ${avg(t)==null?'none':''}" id="b${i}">${sc(avg(t))}</span></div>${openTrack===i?trackEditor(a,t,i):''}</div>`});
+    s+=`<div class="trk"><div class="th" data-act="opensong" data-i="${i}"><span class="n">${t.n||i+1}</span><span class="sp ell">${esc(t.name)}</span><span class="mu small">${fmt(t.len)}</span><span class="pill ${avg(t)==null?'none':''}" id="b${i}">${sc(avg(t))}</span><span class="mu">›</span></div></div>`});
   s+=`</div><div style="text-align:center;margin-top:18px"><button class="sm ghost" data-act="remove" data-id="${esc(a.id)}">Remove from collection</button></div>`;
   return s;
 }
@@ -807,27 +877,29 @@ function render(){
   const y=window.scrollY;
   const a=db.albums[curId];
   let h;
-  if(view==='folder'&&curFolderObj())h=folderView(curFolderObj());else if(view==='album'&&a)h=albumView(a);else if(view==='search')h=searchView();else if(view==='friends')h=friendsView();else{view='col';h=collectionView()}
+  if(view==='folder'&&curFolderObj())h=folderView(curFolderObj());else if(view==='song'&&a&&a.tracks[openTrack])h=songView(a,openTrack);else if(view==='album'&&a)h=albumView(a);else if(view==='search')h=searchView();else if(view==='friends')h=friendsView();else{view='col';h=collectionView()}
   $('#app').innerHTML=h;
-  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===(view==='album'||view==='folder'?'col':view)));
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===(view==='album'||view==='folder'?'col':view==='song'?(songFrom==='search'?'search':'col'):view)));
   bindSong();window.scrollTo(0,y);
   document.querySelector('.tabs button[data-v=friends]').classList.toggle('has',cf.inc.length>0);
-  setTheme(view==='album'&&a?a:null);
-  if(view==='album'&&a)ensureAccent(a);
+  setTheme((view==='album'||view==='song')&&a?a:null);
+  if((view==='album'||view==='song')&&a)ensureAccent(a);
   else if(view==='col'){Object.values(db.albums).forEach(ensureAccent);bindSwipe()}
 }
 
 /* ---------- live refresh (no full re-render, keeps slider focus) ---------- */
 function refresh(){
   const a=db.albums[curId];if(!a)return;
-  $('#agraph').innerHTML=albumGraph(a,{sel:openTrack,friends:shown(a)});
-  $('#score').textContent=sc(albumScore(a.tracks));
+  const ag=$('#agraph');if(ag)ag.innerHTML=albumGraph(a,{sel:openTrack,friends:shown(a)});
+  const so=$('#score');if(so)so.textContent=sc(albumScore(a.tracks));
   a.tracks.forEach((t,i)=>{const b=$('#b'+i);if(b){b.textContent=sc(avg(t));b.classList.toggle('none',avg(t)==null)}});
-  if(openTrack!=null){const t=a.tracks[openTrack];
+  if(openTrack!=null&&$('#sg')){const t=a.tracks[openTrack];
     $('#sg').innerHTML=songGraph(t,activeF(a,openTrack));
     $('#ea').textContent=sc(avg(t));$('#rv').textContent=sc(t.r);
     $('#rl').textContent=t.pts.length?'Starting rating':'Rating (flat line)';
-    $('#rs').style.opacity=t.r==null?.5:1;}
+    $('#rs').style.opacity=t.r==null?.5:1;
+    const ss=$('#songscore');if(ss)ss.textContent=sc(avg(t));
+    const sh=$('#shsong');if(sh)sh.style.display=avg(t)==null?'none':'';}
 }
 function sortPts(t){t.pts.sort((x,y)=>x.t-y.t)}
 
@@ -856,7 +928,7 @@ document.addEventListener('click',async e=>{
   const el=e.target.closest('[data-act]');if(!el)return;
   const act=el.dataset.act,a=db.albums[curId];
   if(act==='weighted')return;
-  if(act==='tab'){stopAudio();view=el.dataset.v;msg='';cmsg='';openTrack=null;render()}
+  if(act==='tab'){stopAudio();view=el.dataset.v;msg='';pv=null;curArtist=view==='search'?curArtist:null;cmsg='';openTrack=null;render()}
   else if(act==='demo'){loadDemo();render()}
   else if(act==='sharecard'){openShare(el.dataset.kind,+el.dataset.i)}
   else if(act==='closesheet'){const sh=$('#sheet');if(sh)sh.remove();shareOpts=null}
@@ -882,8 +954,29 @@ document.addEventListener('click',async e=>{
   else if(act==='rmfromfolder'){const f=curFolderObj();if(f){f.albumIds=f.albumIds.filter(x=>x!==el.dataset.id);save();render()}}
   else if(act==='back'){stopAudio();view=prevView||'col';if(view==='folder'&&!curFolderObj())view='col';openTrack=null;render()}
   else if(act==='album'){prevView=(view==='folder'||view==='friends')?view:'col';curId=el.dataset.id;view='album';openTrack=null;msg='';hidden=new Set();window.scrollTo(0,0);render()}
-  else if(act==='open'){const i=+el.dataset.i;if(el.tagName==='rect'){openTrack=i}else openTrack=openTrack===i?null:i;stopAudio();render();if(openTrack!=null){const r=document.querySelectorAll('.trk')[openTrack];if(r&&el.tagName==='rect')r.scrollIntoView({block:'center',behavior:'smooth'})}}
-  else if(act==='smode'){smode=el.dataset.v;results=[];msg='';render()}
+  else if(act==='opensong'){const i=+el.dataset.i;stopAudio();openTrack=i;songFrom='album';view='song';window.scrollTo(0,0);render()}
+  else if(act==='song'){curId=el.dataset.id;openTrack=+el.dataset.i;songFrom='songs';view='song';stopAudio();window.scrollTo(0,0);render()}
+  else if(act==='songback'){stopAudio();const f=songFrom;openTrack=null;if(f==='album'){view='album'}else if(f==='search'){view='search'}else{view='col';sub='songs'}render()}
+  else if(act==='prevsong'||act==='nextsong'){const n=openTrack+(act==='nextsong'?1:-1);if(a&&n>=0&&n<a.tracks.length){stopAudio();openTrack=n;window.scrollTo(0,0);render()}}
+  else if(act==='rmsong'&&a){const t=a.tracks[openTrack],snap=JSON.parse(JSON.stringify(a)),from=songFrom;stopAudio();a.tracks.splice(openTrack,1);let gone=false;if(!a.tracks.length){delete db.albums[a.id];db.folders.forEach(f=>f.albumIds=f.albumIds.filter(x=>x!==a.id));gone=true}save();openTrack=null;
+    if(from==='search')view='search';else if(from==='album'&&!gone)view='album';else{view='col';sub='songs'}render();
+    toast('Removed '+t.name,'Undo',()=>{db.albums[snap.id]=snap;save();render()})}
+  else if(act==='addfull'&&a){msg='Loading tracks...';render();try{await addAlbum({collectionId:a.id,collectionName:a.title,artistName:a.artist,artworkUrl100:a.art});msg=''}catch(err){msg='Couldn\’t load that album: '+err.message}render()}
+  else if(act==='preview'){const r=(curArtist?disco:results)[+el.dataset.i];pv={meta:r,tracks:null};msg='';window.scrollTo(0,0);render();
+    try{pv.tracks=await fetchTracks(r.collectionId);if(!pv.tracks.length)msg='No tracks found for that album.'}catch(err){msg='Couldn\’t load songs ('+err.message+').'}
+    render()}
+  else if(act==='pvback'){pv=null;msg='';render()}
+  else if(act==='pickfull'&&pv){const m=pv.meta;msg='Loading tracks...';render();
+    try{curId=await addAlbum(m,pv.tracks);pv=null;prevView='search';view='album';openTrack=null;msg='';hidden=new Set();window.scrollTo(0,0)}catch(err){msg='Couldn\’t load that album: '+err.message}
+    render()}
+  else if(act==='addtrack'&&pv){const x=pv.tracks[+el.dataset.k];addTrack(pv.meta,x);toast('Added '+x.trackName+' \— tap Open to rate it');render()}
+  else if(act==='openpvsong'&&pv){const x=pv.tracks[+el.dataset.k],al=db.albums[String(pv.meta.collectionId)],i=al?al.tracks.findIndex(t=>t.id===String(x.trackId)):-1;if(i>=0){curId=al.id;openTrack=i;songFrom='search';view='song';stopAudio();window.scrollTo(0,0);render()}}
+  else if(act==='addsong'){const x=results[+el.dataset.i],al=db.albums[String(x.collectionId)];let i=al?al.tracks.findIndex(t=>t.id===String(x.trackId)):-1;
+    if(i<0){const a2=addTrack(x,x);i=a2.tracks.findIndex(t=>t.id===String(x.trackId))}
+    curId=String(x.collectionId);openTrack=i;songFrom='search';view='song';stopAudio();window.scrollTo(0,0);render()}
+  else if(act==='sort'){csort[sub]=el.dataset.v;render()}
+  else if(act==='group'){cgroup=!cgroup;render()}
+  else if(act==='smode'){smode=el.dataset.v;results=[];msg='';pv=null;render()}
   else if(act==='artist'){const r=results[+el.dataset.i];curArtist={id:r.artistId,name:r.artistName};disco=[];dfilter='albums';msg='Loading discography…';window.scrollTo(0,0);render();
     try{const d=await itunes('lookup?id='+r.artistId+'&entity=album&limit=200');
       disco=(d.results||[]).filter(x=>x.wrapperType==='collection'&&x.collectionId).sort((a,b)=>(b.releaseDate||'').localeCompare(a.releaseDate||''));
@@ -893,8 +986,8 @@ document.addEventListener('click',async e=>{
   else if(act==='artistback'){curArtist=null;msg='';render()}
   else if(act==='dfilter'){dfilter=el.dataset.v;render()}
   else if(act==='search'){const q=$('#q').value.trim();if(!q)return;msg='Searching…';render();$('#q').value=q;
-    try{const art=smode==='artist';const d=await itunes('search?term='+encodeURIComponent(q)+'&entity='+(art?'musicArtist':'album')+'&limit='+(art?15:25));
-      results=(d.results||[]).filter(r=>art?r.artistId:r.collectionId);msg=results.length?'':(art?'No artists found.':'No albums found.')}
+    try{const art=smode==='artist';const ent={artist:'musicArtist',album:'album',song:'song'}[smode];const d=await itunes('search?term='+encodeURIComponent(q)+'&entity='+ent+'&limit='+(art?15:25));
+      results=(d.results||[]).filter(r=>art?r.artistId:smode==='song'?(r.trackId&&r.collectionId&&r.kind==='song'):r.collectionId);msg=results.length?'':'No '+{artist:'artists',album:'albums',song:'songs'}[smode]+' found.'}
     catch(err){results=[];msg='Couldn’t reach Apple’s search ('+err.message+'). Check your connection, or try the demo album from the Collection tab.'}
     render();$('#q').value=q}
   else if(act==='pick'){const r=(curArtist?disco:results)[+el.dataset.i];msg='Loading tracks…';render();
@@ -917,6 +1010,7 @@ document.addEventListener('click',async e=>{
   else if(act==='rmfriend'){db.friends.splice(+el.dataset.i,1);save();render()}
 });
 document.addEventListener('input',e=>{
+  if(e.target.id==='cf'){cfilter=e.target.value;const l=$('#clist');if(l){l.innerHTML=listHtml();bindSwipe(l)}return}
   const el=e.target,a=db.albums[curId];
   if(el.id==='rs'&&a){const t=a.tracks[openTrack];t.r=+el.value;save();refresh()}
   else if(el.id==='me'){db.me=el.value;save()}
