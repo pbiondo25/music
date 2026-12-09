@@ -73,6 +73,10 @@ svg{display:block;width:100%;height:auto}
 details.card summary{cursor:pointer;list-style:none}
 details.card summary::-webkit-details-marker{display:none}
 .syncst{font-size:12px;color:var(--mu)}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:20;overflow:auto;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 20px);-webkit-overflow-scrolling:touch}
+.sheet-in{max-width:520px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px}
+#cardbox{margin:12px 0;text-align:center;min-height:120px}
+#cardbox canvas,#cardbox img{max-width:100%;max-height:58vh;width:auto;height:auto;border-radius:14px;display:block;margin:0 auto;box-shadow:0 10px 40px rgba(0,0,0,.5)}
 .ln{fill:none;stroke:var(--or);stroke-linejoin:round;stroke-linecap:round}
 .ar{fill:var(--or2)}
 .selr{fill:var(--or2);opacity:.6}
@@ -561,6 +565,158 @@ function cloudFriendsUI(){
   return s;
 }
 
+/* ---------- share card ---------- */
+const FONT='-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif';
+const loadCover=url=>new Promise(res=>{if(!url)return res(null);const im=new Image();im.crossOrigin='anonymous';im.onload=()=>res(im);im.onerror=()=>res(null);im.src=url});
+function rr(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()}
+function wrapText(x,text,maxW,maxLines){
+  const words=String(text).split(/\s+/),lines=[];let cur='';
+  for(const w of words){const t=cur?cur+' '+w:w;if(!cur||x.measureText(t).width<=maxW)cur=t;else{lines.push(cur);cur=w}}
+  if(cur)lines.push(cur);
+  if(lines.length>maxLines){lines.length=maxLines;let l=lines[maxLines-1];while(x.measureText(l+'…').width>maxW&&l.length>1)l=l.slice(0,-1);lines[maxLines-1]=l+'…'}
+  return lines.map(l=>{while(x.measureText(l).width>maxW&&l.length>1)l=l.slice(0,-1);return l});
+}
+function spaced(x,t,X,Y,sp,align){
+  let w=-sp;for(const ch of t)w+=x.measureText(ch).width+sp;
+  let cx=align==='center'?X-w/2:align==='right'?X-w:X;const al=x.textAlign;x.textAlign='left';
+  for(const ch of t){x.fillText(ch,cx,Y);cx+=x.measureText(ch).width+sp}x.textAlign=al;return w;
+}
+function brandMark(x,cx,cy,acc,sc2){
+  x.save();x.translate(cx,cy);x.scale(sc2,sc2);x.strokeStyle=acc;x.lineWidth=6;x.lineCap='round';x.lineJoin='round';
+  x.beginPath();for(let i=0;i<=40;i++){const t=i/40,px=t*46,py=-Math.sin(t*Math.PI*3+.6)*(5+9*t);i?x.lineTo(px,py):x.moveTo(px,py)}x.stroke();
+  x.fillStyle=acc;x.beginPath();x.arc(46,-Math.sin(Math.PI*3+.6)*14,5,0,7);x.fill();x.restore();
+}
+function drawGraph(x,g){
+  const {x0,y0,w,h,padT,padB,series,acc,A}=g;
+  const py=y0+padT,ph=h-padT-padB,total=series.reduce((q,r)=>q+r.len,0)||1;
+  let lo=10,hi=0;series.forEach(r=>r.v&&r.v.forEach(p=>{lo=Math.min(lo,p[1]);hi=Math.max(hi,p[1])}));
+  if(lo>hi){lo=0;hi=10}
+  lo=Math.max(0,Math.floor(lo-1));hi=Math.min(10,Math.ceil(hi+.5));
+  if(hi-lo<4){lo=Math.max(0,Math.round((hi+lo)/2-2));hi=Math.min(10,lo+4);lo=hi-4}
+  const X=o=>x0+o/total*w,Y=v=>py+(hi-v)/(hi-lo)*ph;
+  const offs=[];let acc2=0;series.forEach(r=>{offs.push(acc2);acc2+=r.len});
+  // track dividers + baseline
+  x.lineWidth=2;x.strokeStyle='rgba(255,255,255,.08)';
+  if(series.length>1)for(let i=1;i<series.length;i++){x.beginPath();x.moveTo(X(offs[i]),py-6);x.lineTo(X(offs[i]),py+ph+10);x.stroke()}
+  x.strokeStyle='rgba(255,255,255,.16)';x.beginPath();x.moveTo(x0,py+ph+10);x.lineTo(x0+w,py+ph+10);x.stroke();
+  // runs
+  const runs=[];let cur=null;
+  series.forEach((r,i)=>{if(!r.v){cur=null;return}if(!cur){cur=[];runs.push(cur)}r.v.forEach(p=>cur.push([X(offs[i]+p[0]),Y(p[1])]))});
+  const grad=x.createLinearGradient(0,py,0,py+ph+10);grad.addColorStop(0,A(.5));grad.addColorStop(1,A(0));
+  runs.forEach(r=>{x.beginPath();r.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.lineTo(r[r.length-1][0],py+ph+10);x.lineTo(r[0][0],py+ph+10);x.closePath();x.fillStyle=grad;x.fill()});
+  x.lineWidth=g.lw||7;x.lineJoin='round';x.lineCap='round';x.strokeStyle=acc;
+  runs.forEach(r=>{x.beginPath();r.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke()});
+  // peak + low callouts
+  let pk=null,lw=null;
+  series.forEach((r,i)=>{if(r.v)r.v.forEach(p=>{const e={v:p[1],px:X(offs[i]+p[0]),py:Y(p[1]),label:g.single?fmt(p[0]):r.name};if(!pk||p[1]>pk.v)pk=e;if(!lw||p[1]<lw.v)lw=e})});
+  const bubble=(e,up,solid)=>{
+    const txt=sc(e.v)+'  ·  '+(e.label.length>20?e.label.slice(0,19)+'…':e.label);
+    x.font=`700 ${g.bf}px ${FONT}`;const bw=x.measureText(txt).width+g.bf*1.2,bh=g.bf*1.9;
+    let bx=clamp(e.px-bw/2,x0,x0+w-bw),by=up?e.py-g.bf*1.2-bh:e.py+g.bf*1.2;
+    rr(x,bx,by,bw,bh,bh/2);x.fillStyle=solid?'#fff':'rgba(255,255,255,.14)';x.fill();
+    x.fillStyle=solid?'#111':'rgba(255,255,255,.85)';x.textAlign='left';x.fillText(txt,bx+g.bf*.6,by+bh/2+g.bf*.36);
+  };
+  if(pk&&lw&&pk.v-lw.v>=.25){
+    x.beginPath();x.arc(lw.px,lw.py,10,0,7);x.fillStyle='#0b0b0c';x.fill();x.lineWidth=5;x.strokeStyle='rgba(255,255,255,.8)';x.stroke();bubble(lw,false,false);
+  }
+  if(pk){x.beginPath();x.arc(pk.px,pk.py,13,0,7);x.fillStyle=acc;x.fill();x.lineWidth=5;x.strokeStyle='#fff';x.stroke();bubble(pk,true,true)}
+}
+async function drawCard(o){
+  const a=o.a,story=!!o.story,W=1080,H=story?1920:1080;
+  const t=o.kind==='song'?a.tracks[o.ti]:null,tracks=t?[t]:a.tracks;
+  const series=tracks.map(tr=>({len:tr.len,v:verts(tr),name:tr.name}));
+  const score=t?avg(t):albumScore(a.tracks);
+  const title=t?t.name:a.title,sub=t?a.artist+' · '+a.title:a.artist;
+  const meta=t?fmt(t.len)+' long':a.tracks.length+' songs · '+Math.round(tracks.reduce((q,r)=>q+r.len,0)/60)+' min';
+  if(a.art&&a.acc===undefined)await ensureAccent(a);
+  const c=accentOf(a),Hh=c?c.h:16,S=c?Math.round(c.s*100):97,gray=!!c&&c.s<.15,Lg=gray?74:58;
+  const acc=c?`hsl(${Hh},${S}%,${Lg}%)`:'#fb4f14';
+  const A=al=>c?`hsla(${Hh},${S}%,${Lg}%,${al})`:`rgba(251,79,20,${al})`;
+  const Sb=gray?4:Math.round(Math.min(S,55)),cover=await loadCover(a.art);
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  // background
+  const bg=x.createLinearGradient(0,0,0,H);bg.addColorStop(0,`hsl(${Hh},${Sb}%,17%)`);bg.addColorStop(.55,`hsl(${Hh},${Math.round(Sb*.6)}%,8%)`);bg.addColorStop(1,`hsl(${Hh},${Math.round(Sb*.4)}%,5%)`);
+  x.fillStyle=bg;x.fillRect(0,0,W,H);
+  const cs=story?640:380,cx0=(W-cs)/2,cy0=story?210:116;
+  const glow=x.createRadialGradient(W/2,cy0+cs/2,cs*.2,W/2,cy0+cs/2,W*.75);glow.addColorStop(0,A(.30));glow.addColorStop(1,A(0));x.fillStyle=glow;x.fillRect(0,0,W,H);
+  // brand
+  x.textBaseline='alphabetic';x.font=`800 26px ${FONT}`;
+  const kind=t?'SONG FLOW':'ALBUM FLOW';
+  if(!story){
+    brandMark(x,72,76,acc,1);x.fillStyle='#fff';spaced(x,'HEARWORM',134,86,6,'left');
+    x.fillStyle='rgba(255,255,255,.45)';x.font=`600 22px ${FONT}`;spaced(x,kind,W-72,85,5,'right');
+  }else{
+    x.font=`800 30px ${FONT}`;let bw=-7;for(const ch of 'HEARWORM')bw+=x.measureText(ch).width+7;
+    const bx=W/2-(bw+78)/2;brandMark(x,bx,132,acc,1.1);x.fillStyle='#fff';spaced(x,'HEARWORM',bx+78,143,7,'left');
+    x.fillStyle='rgba(255,255,255,.45)';x.font=`600 24px ${FONT}`;spaced(x,kind,W/2,186,6,'center');
+  }
+  // cover
+  x.save();x.shadowColor=A(.55);x.shadowBlur=story?120:90;x.shadowOffsetY=story?40:30;rr(x,cx0,cy0,cs,cs,story?44:30);x.fillStyle='#000';x.fill();x.restore();
+  x.save();rr(x,cx0,cy0,cs,cs,story?44:30);x.clip();
+  if(cover)x.drawImage(cover,cx0,cy0,cs,cs);
+  else{const pg=x.createLinearGradient(cx0,cy0,cx0+cs,cy0+cs);pg.addColorStop(0,acc);pg.addColorStop(1,`hsl(${Hh},${Sb}%,10%)`);x.fillStyle=pg;x.fillRect(cx0,cy0,cs,cs);
+    x.fillStyle='rgba(255,255,255,.9)';x.font=`800 ${cs*.5}px ${FONT}`;x.textAlign='center';x.fillText((title||'?')[0].toUpperCase(),cx0+cs/2,cy0+cs*.67)}
+  x.restore();x.strokeStyle='rgba(255,255,255,.12)';x.lineWidth=2;rr(x,cx0,cy0,cs,cs,story?44:30);x.stroke();
+  const num=score==null?'—':sc(score);
+  const date=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  if(!story){
+    x.textAlign='left';x.fillStyle='rgba(255,255,255,.55)';x.font=`700 22px ${FONT}`;spaced(x,'MY SCORE',72,556,5,'left');
+    x.fillStyle=acc;x.font=`800 164px ${FONT}`;x.fillText(num,66,702);const nw=x.measureText(num).width;
+    x.fillStyle='rgba(255,255,255,.35)';x.font=`700 40px ${FONT}`;x.fillText('/10',72+nw+6,702);
+    x.fillStyle='#fff';x.font=`800 44px ${FONT}`;let y=588;
+    const tl=wrapText(x,title,488,2);tl.forEach((l,i)=>x.fillText(l,528,y+i*52));y+=(tl.length-1)*52+46;
+    x.fillStyle='rgba(255,255,255,.72)';x.font=`600 30px ${FONT}`;wrapText(x,sub,488,1).forEach(l=>x.fillText(l,528,y));y+=42;
+    x.fillStyle='rgba(255,255,255,.42)';x.font=`600 26px ${FONT}`;x.fillText(meta,528,y);
+    drawGraph(x,{x0:72,y0:742,w:936,h:256,padT:76,padB:34,series,acc,A,single:!!t,bf:24,lw:7});
+    x.fillStyle='rgba(255,255,255,.38)';x.font=`600 22px ${FONT}`;spaced(x,'RATED ON HEARWORM  ·  '+date.toUpperCase(),W/2,1048,3,'center');
+  }else{
+    x.textAlign='center';x.fillStyle='#fff';x.font=`800 64px ${FONT}`;let y=960;
+    const tl=wrapText(x,title,W-160,2);tl.forEach((l,i)=>x.fillText(l,W/2,y+i*74));y+=(tl.length-1)*74+58;
+    x.fillStyle='rgba(255,255,255,.72)';x.font=`600 36px ${FONT}`;wrapText(x,sub,W-160,1).forEach(l=>x.fillText(l,W/2,y));y+=48;
+    x.fillStyle='rgba(255,255,255,.42)';x.font=`600 28px ${FONT}`;x.fillText(meta,W/2,y);
+    x.fillStyle='rgba(255,255,255,.55)';x.font=`700 24px ${FONT}`;spaced(x,'MY SCORE',W/2,1200,6,'center');
+    x.font=`800 236px ${FONT}`;const nw=x.measureText(num).width;x.font=`700 54px ${FONT}`;const sw=x.measureText('/10').width;
+    const nx=W/2-(nw+sw+10)/2;x.textAlign='left';x.fillStyle=acc;x.font=`800 236px ${FONT}`;x.fillText(num,nx,1396);
+    x.fillStyle='rgba(255,255,255,.35)';x.font=`700 54px ${FONT}`;x.fillText('/10',nx+nw+10,1396);
+    drawGraph(x,{x0:84,y0:1462,w:912,h:290,padT:70,padB:36,series,acc,A,single:!!t,bf:27,lw:8});
+    x.textAlign='center';x.fillStyle='rgba(255,255,255,.38)';x.font=`600 24px ${FONT}`;spaced(x,'RATED ON HEARWORM  ·  '+date.toUpperCase(),W/2,1812,3,'center');
+  }
+  return{canvas:cv,coverOk:!!cover||!a.art};
+}
+let shareOpts=null;
+async function paintShare(){
+  const box=$('#cardbox');if(!box||!shareOpts)return;
+  box.innerHTML='<div class="mu small" style="padding:40px 0">Drawing…</div>';
+  const {canvas,coverOk}=await drawCard(shareOpts);
+  shareOpts.canvas=canvas;box.innerHTML='';box.appendChild(canvas);
+  const n=$('#covnote');if(n)n.textContent=coverOk?'':'The cover image couldn’t be read, so a colored placeholder was drawn instead.';
+}
+function openShare(kind,ti){
+  const a=db.albums[curId];if(!a)return;
+  shareOpts={a,kind,ti,story:false};
+  let sh=$('#sheet');if(sh)sh.remove();
+  sh=document.createElement('div');sh.id='sheet';sh.className='sheet';
+  sh.innerHTML=`<div class="sheet-in"><div class="row"><b class="sp">${kind==='song'?'Song card':'Album card'}</b><button class="sm ghost" data-act="closesheet">Done</button></div>
+  <div class="seg" style="margin:10px 0 0"><button data-act="cardfmt" data-v="sq" class="on">Square</button><button data-act="cardfmt" data-v="story">Story</button></div>
+  <div id="cardbox"></div><div class="mu small" id="covnote" style="margin-bottom:8px"></div>
+  <button class="pri" data-act="exportcard" style="width:100%;padding:12px">Save or share image</button>
+  <div class="mu small" style="margin-top:8px">On iPhone, tap “Save Image” in the share sheet to put it in Photos.</div></div>`;
+  document.body.appendChild(sh);paintShare();
+}
+async function exportCard(btn){
+  if(!shareOpts||!shareOpts.canvas)return;
+  const blob=await new Promise(r=>{try{shareOpts.canvas.toBlob(r,'image/png')}catch(e){r(null)}});
+  if(!blob){$('#covnote').textContent='Couldn’t make the image.';return}
+  const nm='hearworm-'+(shareOpts.kind==='song'?shareOpts.a.tracks[shareOpts.ti].name:shareOpts.a.title).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)+'.png';
+  const file=new File([blob],nm,{type:'image/png'});
+  try{
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}
+  }catch(e){if(e&&e.name==='AbortError')return}
+  // fallback: show the image so it can be pressed-and-held to save, and offer a download
+  const url=URL.createObjectURL(blob),box=$('#cardbox');
+  box.innerHTML=`<img src="${url}" alt="Hearworm card"><div class="mu small" style="margin-top:8px">Press and hold the image, then choose Save to Photos.</div><a href="${url}" download="${nm}" style="color:var(--or);font-size:14px;display:inline-block;margin-top:6px">Download PNG</a>`;
+}
+
 /* ---------- views ---------- */
 const artHTML=(a,big)=>`<div class="art${big?' big':''}">${a.art?`<img src="${esc(a.art)}" alt="" onerror="this.remove()">`:''}<span style="position:absolute;opacity:${a.art?0:1}">${esc((a.title||'?')[0])}</span></div>`;
 const artWrap=(a,big)=>`<div style="position:relative;flex:none">${artHTML(a,big)}</div>`;
@@ -601,7 +757,7 @@ function trackEditor(a,t,i){
   const fs=friendSeries(a).map(f=>({name:f.name,tr:f.tracks[i],score:f.tr?0:0}));
   const fl=fs.filter(f=>f.tr&&avg(f.tr)!=null).map(f=>`${esc(f.name)} ${sc(avg(f.tr))}`).join(' · ');
   return `<div class="ed">
-   <div class="row" style="margin-bottom:8px">${t.preview?`<button class="sm" data-act="play" data-i="${i}">${playing===i?'■ Stop':'▶ 30s preview'}</button>`:''}<span class="sp"></span><span class="mu small">length ${fmt(t.len)} · avg <b id="ea" style="color:var(--or)">${sc(avg(t))}</b></span></div>
+   <div class="row" style="margin-bottom:8px">${t.preview?`<button class="sm" data-act="play" data-i="${i}">${playing===i?'■ Stop':'▶ 30s preview'}</button>`:''}${avg(t)!=null?`<button class="sm" data-act="sharecard" data-kind="song" data-i="${i}">Share song</button>`:''}<span class="sp"></span><span class="mu small">length ${fmt(t.len)} · avg <b id="ea" style="color:var(--or)">${sc(avg(t))}</b></span></div>
    <div class="mu small" id="rl">${t.pts.length?'Starting rating':'Rating (flat line)'}</div>
    <div class="row"><input type="range" id="rs" min="0" max="10" step="0.5" value="${t.r==null?7:t.r}" style="opacity:${t.r==null?.5:1}"><b id="rv" style="width:34px;text-align:right">${sc(t.r)}</b><button class="sm ghost" data-act="clear">Clear</button></div>
    <div class="sg" id="sg" style="margin-top:8px">${songGraph(t,activeF(a,i))}</div>
@@ -618,7 +774,7 @@ function pointList(t){
 
 function albumView(a){
   const fr=friendSeries(a);
-  let s=`<div class="row" style="margin-bottom:10px"><button class="sm ghost" data-act="back">‹ Back</button></div>
+  let s=`<div class="row" style="margin-bottom:10px"><button class="sm ghost" data-act="back">‹ Back</button><span class="sp"></span>${albumScore(a.tracks)!=null?`<button class="sm" data-act="sharecard" data-kind="album">Share card</button>`:``}</div>
   <div class="row">${artWrap(a,true)}<div class="sp"><h1 style="margin:0;font-size:22px">${esc(a.title)}</h1><div class="mu">${esc(a.artist)}</div><div class="row" style="margin-top:10px;align-items:flex-end"><div class="score" id="score">${sc(albumScore(a.tracks))}</div><div class="mu small" style="padding-bottom:4px">your score</div></div></div></div>
   <h2>Album flow</h2><div class="card"><div id="agraph">${albumGraph(a,{sel:openTrack,friends:shown(a)})}</div>
   <div style="margin-top:6px">${fr.map(f=>`<span class="chip ${hidden.has(f.name)?'off':''}" data-act="togglef" data-n="${esc(f.name)}"><i style="background:${f.color}"></i>${esc(f.name)} ${sc(f.score)}</span>`).join('')}</div>
@@ -702,6 +858,10 @@ document.addEventListener('click',async e=>{
   if(act==='weighted')return;
   if(act==='tab'){stopAudio();view=el.dataset.v;msg='';cmsg='';openTrack=null;render()}
   else if(act==='demo'){loadDemo();render()}
+  else if(act==='sharecard'){openShare(el.dataset.kind,+el.dataset.i)}
+  else if(act==='closesheet'){const sh=$('#sheet');if(sh)sh.remove();shareOpts=null}
+  else if(act==='cardfmt'){shareOpts.story=el.dataset.v==='story';document.querySelectorAll('[data-act=cardfmt]').forEach(b=>b.classList.toggle('on',b===el));paintShare()}
+  else if(act==='exportcard'){await exportCard(el)}
   else if(act==='sendcode'){const v=($('#em').value||'').trim();if(!/.+@.+\..+/.test(v)){cmsg='Enter a valid email.';render();return}cmsg='Sending…';render();await sendCode(v)}
   else if(act==='verify'){const v=($('#cd').value||'').trim();if(!v)return;cmsg='Checking…';render();await verifyCode(v)}
   else if(act==='changeemail'){authStep='email';cmsg='';render()}
