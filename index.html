@@ -455,8 +455,8 @@ async function onSession(session){
   if(me.username)syncAll();
 }
 async function sendCode(email){
-  const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true}});
-  if(error)cmsg=error.message;else{authStep='code';authEmail=email;cmsg='We emailed you a 6-digit code.'}
+  const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:location.origin+location.pathname}});
+  if(error)cmsg=error.message;else{authStep='code';authEmail=email;cmsg='Check your email and tap the sign-in link. Open it in this same browser. If your email shows a 6-digit code instead, type it below.'}
   render();
 }
 async function verifyCode(code){
@@ -568,7 +568,7 @@ function accountCard(){
   if(!me)return `<div class="card"><b>Sign in</b><div class="mu small" style="margin:4px 0 10px">Sync your collection across devices and see your friends’ ratings live.</div>`+
     (authStep==='email'
       ?`<div class="row"><input type="text" id="em" inputmode="email" autocapitalize="none" autocomplete="email" placeholder="you@email.com" value="${esc(authEmail)}"><button class="pri" data-act="sendcode">Send code</button></div>`
-      :`<div class="row"><input type="text" id="cd" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code"><button class="pri" data-act="verify">Verify</button></div><button class="sm ghost" data-act="changeemail" style="margin-top:8px">Use a different email</button>`)+m+'</div>';
+      :`<div class="row"><input type="text" id="cd" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code (if emailed)"><button class="pri" data-act="verify">Verify</button></div><button class="sm ghost" data-act="changeemail" style="margin-top:8px">Use a different email</button>`)+m+'</div>';
   if(!me.username)return `<div class="card"><b>Pick a username</b><div class="mu small" style="margin:4px 0 10px">Friends find you by this. Letters, numbers and underscores.</div><div class="row"><input type="text" id="un" autocapitalize="none" placeholder="username"><button class="pri" data-act="saveuser">Save</button></div>${m}</div>`;
   return `<div class="card"><div class="row"><div class="sp"><b>@${esc(me.username)}</b><div class="mu small ell">${esc(me.email||'')}</div></div><button class="sm" data-act="syncnow">Sync now</button><button class="sm ghost" data-act="signout">Sign out</button></div><div class="syncst" id="syncst" style="margin-top:6px">${esc(syncState)}</div></div>`;
 }
