@@ -433,8 +433,8 @@ function folderChips(a){
 /* ---------- cloud (Supabase) ---------- */
 // Fill these in from Supabase > Project Settings > API (the URL and the public "anon" key).
 // Leave them empty to run Hearworm without accounts; sharing by code still works.
-const SUPABASE_URL='';
-const SUPABASE_KEY='';
+const SUPABASE_URL='https://xcmtxemyrrnaawrbpdpy.supabase.co';
+const SUPABASE_KEY='sb_publishable_rw-NB023bjFJHmcwjwEk5g_0ICqMFYi';
 
 let sb=null,me=null,cf={list:[],inc:[],out:[]},cmsg='',authStep='email',authEmail='',syncing=false,syncAgain=false,syncT=null,lastTouch=0,syncState='',codeOpen=false;
 const cloudOn=()=>!!(SUPABASE_URL&&SUPABASE_KEY);
@@ -961,15 +961,15 @@ document.addEventListener('click',async e=>{
   else if(act==='rmsong'&&a){const t=a.tracks[openTrack],snap=JSON.parse(JSON.stringify(a)),from=songFrom;stopAudio();a.tracks.splice(openTrack,1);let gone=false;if(!a.tracks.length){delete db.albums[a.id];db.folders.forEach(f=>f.albumIds=f.albumIds.filter(x=>x!==a.id));gone=true}save();openTrack=null;
     if(from==='search')view='search';else if(from==='album'&&!gone)view='album';else{view='col';sub='songs'}render();
     toast('Removed '+t.name,'Undo',()=>{db.albums[snap.id]=snap;save();render()})}
-  else if(act==='addfull'&&a){msg='Loading tracks...';render();try{await addAlbum({collectionId:a.id,collectionName:a.title,artistName:a.artist,artworkUrl100:a.art});msg=''}catch(err){msg='Couldn\’t load that album: '+err.message}render()}
+  else if(act==='addfull'&&a){msg='Loading tracks...';render();try{await addAlbum({collectionId:a.id,collectionName:a.title,artistName:a.artist,artworkUrl100:a.art});msg=''}catch(err){msg='Couldn’t load that album: '+err.message}render()}
   else if(act==='preview'){const r=(curArtist?disco:results)[+el.dataset.i];pv={meta:r,tracks:null};msg='';window.scrollTo(0,0);render();
-    try{pv.tracks=await fetchTracks(r.collectionId);if(!pv.tracks.length)msg='No tracks found for that album.'}catch(err){msg='Couldn\’t load songs ('+err.message+').'}
+    try{pv.tracks=await fetchTracks(r.collectionId);if(!pv.tracks.length)msg='No tracks found for that album.'}catch(err){msg='Couldn’t load songs ('+err.message+').'}
     render()}
   else if(act==='pvback'){pv=null;msg='';render()}
   else if(act==='pickfull'&&pv){const m=pv.meta;msg='Loading tracks...';render();
-    try{curId=await addAlbum(m,pv.tracks);pv=null;prevView='search';view='album';openTrack=null;msg='';hidden=new Set();window.scrollTo(0,0)}catch(err){msg='Couldn\’t load that album: '+err.message}
+    try{curId=await addAlbum(m,pv.tracks);pv=null;prevView='search';view='album';openTrack=null;msg='';hidden=new Set();window.scrollTo(0,0)}catch(err){msg='Couldn’t load that album: '+err.message}
     render()}
-  else if(act==='addtrack'&&pv){const x=pv.tracks[+el.dataset.k];addTrack(pv.meta,x);toast('Added '+x.trackName+' \— tap Open to rate it');render()}
+  else if(act==='addtrack'&&pv){const x=pv.tracks[+el.dataset.k];addTrack(pv.meta,x);toast('Added '+x.trackName+' — tap Open to rate it');render()}
   else if(act==='openpvsong'&&pv){const x=pv.tracks[+el.dataset.k],al=db.albums[String(pv.meta.collectionId)],i=al?al.tracks.findIndex(t=>t.id===String(x.trackId)):-1;if(i>=0){curId=al.id;openTrack=i;songFrom='search';view='song';stopAudio();window.scrollTo(0,0);render()}}
   else if(act==='addsong'){const x=results[+el.dataset.i],al=db.albums[String(x.collectionId)];let i=al?al.tracks.findIndex(t=>t.id===String(x.trackId)):-1;
     if(i<0){const a2=addTrack(x,x);i=a2.tracks.findIndex(t=>t.id===String(x.trackId))}
