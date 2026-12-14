@@ -82,6 +82,7 @@ svg{display:block;width:100%;height:auto}
 .rfill{position:absolute;left:0;top:0;bottom:0;border-radius:28px;background:var(--or2)}
 .rthumb{position:absolute;top:3px;width:48px;height:48px;border-radius:50%;background:var(--or);box-shadow:0 2px 14px rgba(0,0,0,.45)}
 .rthumb.un{background:var(--mu);opacity:.6}
+.rslide.off{opacity:.35;pointer-events:none}
 .rticks{display:flex;justify-content:space-between;padding:0 22px;color:var(--mu);font-size:12px}
 button.big{padding:14px;font-size:16px;border-radius:14px}
 details.card summary{cursor:pointer;list-style:none}
@@ -182,7 +183,7 @@ const pathOf=run=>'M'+run.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L');
 
 function albumGraph(a,o){
   o=o||{};const mini=!!o.mini;
-  const W=340,H=mini?46:180,pl=mini?2:22,pr=mini?2:8,pt=mini?3:8,pb=mini?3:20;
+  const W=340,H=mini?46:(o.h||180),pl=mini?2:22,pr=mini?2:8,pt=mini?3:8,pb=mini?3:20;
   const total=a.tracks.reduce((s,t)=>s+t.len,0)||1;
   const X=off=>pl+off/total*(W-pl-pr),Y=v=>pt+(10-v)/10*(H-pt-pb);
   const offs=[];let acc=0;a.tracks.forEach(t=>{offs.push(acc);acc+=t.len});
@@ -869,7 +870,7 @@ function searchView(){
 
 function songView(a,i){
   const t=a.tracks[i],last=a.tracks.length-1;
-  return `<div class="row" style="margin-bottom:10px"><button class="sm ghost" data-act="songback">‹ Back</button><span class="sp"></span><button class="sm ghost" data-act="album" data-id="${esc(a.id)}">Open album</button></div>
+  return `<div class="row" style="margin-bottom:10px"><button class="sm ghost" data-act="songback">‹ Back</button><span class="sp"></span><button class="sm pri" data-act="ratesong">Rate</button><button class="sm ghost" data-act="album" data-id="${esc(a.id)}">Open album</button></div>
   <div class="row">${artWrap(a,true)}<div class="sp"><h1 style="margin:0;font-size:22px">${esc(t.name)}</h1><div class="mu ell">${esc(a.artist)}</div><div class="mu small ell">${esc(a.title)}${a.tracks.length>1?` · song ${i+1} of ${a.tracks.length}`:''}</div><div class="row" style="margin-top:10px;align-items:flex-end"><div class="score" id="songscore">${sc(avg(t))}</div><div class="mu small" style="padding-bottom:4px">your score</div></div></div></div>
   <h2>Song flow</h2><div class="card">${trackEditor(a,t,i)}</div>
   ${a.tracks.length>1?`<div class="row" style="margin-top:4px"><button class="sm" data-act="prevsong" ${i===0?'disabled style="opacity:.35"':''}>‹ Previous</button><span class="sp"></span><button class="sm" data-act="nextsong" ${i>=last?'disabled style="opacity:.35"':''}>Next ›</button></div>`:''}
@@ -926,30 +927,80 @@ function friendsView(){
 
 /* ---------- rate mode ---------- */
 let rate=null,rateT=null;
+const PARTN=['Start','Middle','End'];
 const rateWord=v=>v==null?'Tap or drag to rate':v>=9.5?'All-timer':v>=8.5?'Love it':v>=7.5?'Really good':v>=6.5?'Solid':v>=5?'Fine':v>=3.5?'Meh':v>=2?'Rough':'Skip it';
 const rateEl=()=>rate?(rate.base+(rate.run?Date.now()-rate.ts:0))/1000:0;
 function stopRateTimer(){clearInterval(rateT);rateT=null}
-function rateEnter(a,i){const t=a.tracks[i];stopRateTimer();rate.i=i;rate.cur=t.r;rate.run=false;rate.base=0;rate.ts=0;stopAudio()}
+// a song is "3 parts" when it is flat, or steps up/down exactly at the thirds
+function partsOf(t){
+  const L=t.len;
+  if(t.r==null&&!t.pts.length)return[null,null,null];
+  if(t.pts.some(p=>!p.step||(Math.abs(p.t-L/3)>1.5&&Math.abs(p.t-2*L/3)>1.5)))return null;
+  const pts=t.pts.slice().sort((a,b)=>a.t-b.t),at=x=>{let c=t.r!=null?t.r:pts[0].v;for(const p of pts)if(p.t<=x)c=p.v;return c};
+  return[at(L/6),at(L/2),at(5*L/6)];
+}
+function applyParts(t,pp){
+  const L=t.len;t.r=pp[0];t.pts=[];
+  if(pp[1]!==pp[0])t.pts.push({t:Math.round(L/3),v:pp[1],step:true});
+  if(pp[2]!==pp[1])t.pts.push({t:Math.round(2*L/3),v:pp[2],step:true});
+}
+function rateShown(t){
+  if(rate.free)return avg(t);
+  const pp=partsOf(t);if(!pp)return avg(t);
+  if(pp[0]===null)return null;
+  if(rate.sel!=null)return pp[rate.sel];
+  return(pp[0]===pp[1]&&pp[1]===pp[2])?pp[0]:avg(t);
+}
+const rateVal=a=>{const t=a.tracks[rate.i];return(rate.live&&rate.run)?(rate.cur!=null?rate.cur:avg(t)):rateShown(t)};
+function rateLabel(t,v){
+  if(rate.free)return v==null?rateWord(null):'Average · '+rateWord(v);
+  const pp=partsOf(t);
+  if(pp&&rate.sel!=null)return PARTN[rate.sel]+' · '+rateWord(v);
+  if(!pp)return v==null?rateWord(null):'Custom flow · '+rateWord(v);
+  if(pp[0]!==null&&!(pp[0]===pp[1]&&pp[1]===pp[2]))return 'Song average · '+rateWord(v);
+  return rateWord(v);
+}
+function rateEnter(a,i){stopRateTimer();rate.i=i;rate.sel=null;rate.free=false;rate.cur=null;rate.run=false;rate.base=0;rate.ts=0;openTrack=i;stopAudio()}
+function startRate(a,i,o){rate=Object.assign({id:a.id,i:0,done:false,live:false,run:false,base:0,ts:0,cur:null,sel:null,free:false,single:false,back:'album'},o||{});curId=a.id;rateEnter(a,i);view='rate';window.scrollTo(0,0);render()}
+function rateExit(){stopRateTimer();stopAudio();const b=rate&&rate.back;rate=null;if(b==='song')view='song';else if(b==='search'){view='search';openTrack=null}else{view='album';openTrack=null}window.scrollTo(0,0);render()}
 function rateTick(){
   const a=rate&&db.albums[rate.id];if(!a){stopRateTimer();return}
   const t=a.tracks[rate.i],el=rateEl();
   if(rate.run&&el>=t.len){rate.base=t.len*1000;rate.run=false;stopRateTimer();render();return}
   const e=$('#rtime');if(e)e.textContent=fmt(el);
 }
-function rateNextLabel(a){const t=a.tracks[rate.i];return(t.r==null&&rate.cur==null)?'Skip':rate.i===a.tracks.length-1?'Finish':'Next ›'}
+function rateNextLabel(a){const t=a.tracks[rate.i];if(rate.single)return'Done';return avg(t)==null?'Skip':rate.i===a.tracks.length-1?'Finish':'Next ›'}
+function rateGraph(t){
+  const {W,H,pl,pr,pt,pb}=SG,L=t.len,X=q=>pl+q/L*(W-pl-pr);
+  let svg=songGraph(t,[]);
+  if(rate.free)return svg;
+  const pp=partsOf(t);let ov='';
+  [1,2].forEach(k=>{ov+=`<line x1="${X(L*k/3)}" x2="${X(L*k/3)}" y1="${pt}" y2="${H-pb}" stroke="#6a6a72" stroke-dasharray="3 3"/>`});
+  if(pp)pp.forEach((v,k)=>{if(v!=null)ov+=`<text x="${X(L*(k+.5)/3)}" y="${pt+14}" text-anchor="middle" style="font-size:12px;font-weight:700;fill:var(--or)">${sc(v)}</text>`});
+  if(pp&&rate.sel!=null)svg=svg.replace(/(<svg[^>]*>)/,`$1<rect x="${X(L*rate.sel/3)}" y="${pt}" width="${X(L/3)-pl}" height="${H-pt-pb}" class="selr"/>`);
+  return svg.replace('</svg>',ov+'</svg>');
+}
 function rateView(a){
   if(rate.done)return rateDone(a);
-  const i=rate.i,t=a.tracks[i],last=a.tracks.length-1,v=rate.cur,p=v==null?.7:v/10;
-  return `<div class="row"><button class="sm ghost" data-act="rateclose">✕ Close</button><span class="sp"></span>${t.preview?`<button class="sm" data-act="play" data-i="${i}">${playing===i?'■ Stop':'▶ 30s preview'}</button>`:''}<span class="mu small">Song ${i+1} of ${a.tracks.length}</span></div>
-  <div class="card" style="margin-top:10px"><div id="ragraph">${albumGraph(a,{sel:i,noHit:true})}</div></div>
+  const i=rate.i,t=a.tracks[i],v=rateVal(a),p=v==null?.7:v/10,pp=partsOf(t),custom=pp===null&&!rate.free,off=custom&&!(rate.live&&rate.run);
+  const hint=rate.free?'Tap to add a point · drag to move it · ✕ below removes it':custom?'Custom flow · hold the graph to edit points':'Tap a part to rate it alone · hold to draw your own points';
+  let s=`<div class="row"><button class="sm ghost" data-act="rateclose">✕ Close</button><span class="sp"></span>${t.preview?`<button class="sm" data-act="play" data-i="${i}">${playing===i?'■ Stop':'▶ 30s preview'}</button>`:''}${rate.single?'':`<span class="mu small">Song ${i+1} of ${a.tracks.length}</span>`}</div>
+  <div class="card" style="margin-top:10px;padding:8px 10px"><div id="ragraph">${albumGraph(a,{sel:i,noHit:true,h:110})}</div></div>
   <div style="text-align:center"><div style="font-size:22px;font-weight:700;letter-spacing:-.3px">${esc(t.name)}</div><div class="mu small">${esc(a.artist)} · ${fmt(t.len)}</div></div>
-  <div class="rbig" id="rscore">${sc(v)}</div><div class="mu" id="rword" style="text-align:center;margin-top:4px;min-height:21px">${rateWord(v)}</div>
-  <div class="rslide" id="rslide"><div class="rfill" id="rfill" style="width:calc(28px + (100% - 56px)*${p})"></div><div class="rthumb ${v==null?'un':''}" id="rthumb" style="left:calc(4px + (100% - 56px)*${p})"></div></div>
-  <div class="rticks"><span>0</span><span>5</span><span>10</span></div>
-  <div class="row" style="justify-content:center;gap:14px;margin:10px 0 4px"><button data-act="rnudge" data-d="-0.5">− 0.5</button><button data-act="rnudge" data-d="0.5">+ 0.5</button></div>
-  <div class="card" style="margin-top:12px"><div class="row"><span class="chip ${rate.live?'in':''}" data-act="rlive" style="margin:0">Live trace</span><span class="sp mu small">${rate.live?'Start the timer with your song, then release the slider to mark a moment.':'One score per song, or turn on Live trace to draw the flow as you listen.'}</span></div>
-  ${rate.live?`<div class="row" style="margin-top:10px"><button class="sm ${rate.run?'':'pri'}" data-act="rrun">${rate.run?'Pause':rateEl()>0?'Resume':'Start'}</button><b id="rtime" style="font-variant-numeric:tabular-nums">${fmt(rateEl())}</b><span class="mu small">/ ${fmt(t.len)}</span><span class="sp"></span><span class="mu small" id="rmom">${t.pts.length} moment${t.pts.length===1?'':'s'}</span></div>`:''}</div>
-  <div class="row" style="margin-top:14px"><button class="big" data-act="rprev" ${i===0?'disabled style="opacity:.35"':''}>‹</button><button class="pri big sp" id="rnext" data-act="rnext">${rateNextLabel(a)}</button></div>`;
+  <div class="card" style="margin-top:10px;padding:8px 10px"><div class="sg" id="rsg">${rateGraph(t)}</div><div class="mu small" id="rhint" style="text-align:center;margin-top:2px">${hint}</div></div>
+  <div class="row" style="justify-content:center;gap:14px"><button class="big" data-act="rnudge" data-d="-0.5" style="width:52px${rate.free?';visibility:hidden':''}">−</button><div class="rbig" id="rscore">${sc(v)}</div><button class="big" data-act="rnudge" data-d="0.5" style="width:52px${rate.free?';visibility:hidden':''}">+</button></div>
+  <div class="mu" id="rword" style="text-align:center;margin-top:2px;min-height:21px">${rateLabel(t,v)}</div>`;
+  if(rate.free){
+    s+=`<div id="pl" style="margin-top:12px">${pointList(t)}</div><div class="row" style="margin-top:10px"><button class="pri big sp" data-act="rfreeoff">Done drawing</button></div>`;
+  }else{
+    s+=`<div class="rslide ${off?'off':''}" id="rslide"><div class="rfill" id="rfill" style="width:calc(28px + (100% - 56px)*${p})"></div><div class="rthumb ${v==null?'un':''}" id="rthumb" style="left:calc(4px + (100% - 56px)*${p})"></div></div>
+    <div class="rticks"><span>0</span><span>5</span><span>10</span></div>`;
+    if(custom)s+=`<div class="row" style="justify-content:center;margin-top:6px"><button class="sm" data-act="rreset">Reset to 3 parts</button></div>`;
+    s+=`<div class="row" style="margin-top:12px;gap:8px"><span class="chip ${rate.live?'in':''}" data-act="rlive" style="margin:0">Live trace</span><span class="chip" data-act="rfree" style="margin:0">Draw points</span><span class="sp"></span>${rate.live?`<span class="mu small" id="rmom">${t.pts.length} moment${t.pts.length===1?'':'s'}</span>`:''}</div>
+    ${rate.live?`<div class="row" style="margin-top:8px"><button class="sm ${rate.run?'':'pri'}" data-act="rrun">${rate.run?'Pause':rateEl()>0?'Resume':'Start'}</button><b id="rtime" style="font-variant-numeric:tabular-nums">${fmt(rateEl())}</b><span class="mu small">/ ${fmt(t.len)}</span><span class="sp mu small" style="text-align:right">Start with your song, then release the slider</span></div>`:''}`;
+  }
+  s+=`<div class="row" style="margin-top:14px">${rate.single?'':`<button class="big" data-act="rprev" ${i===0?'disabled style="opacity:.35"':''}>‹</button>`}<button class="pri big sp" id="rnext" data-act="rnext">${rateNextLabel(a)}</button></div>`;
+  return s;
 }
 function rateDone(a){
   const sco=albumScore(a.tracks),r=a.tracks.map((t,i)=>({t,i,v:avg(t)})).filter(x=>x.v!=null).sort((x,y)=>y.v-x.v);
@@ -963,32 +1014,68 @@ function rateDone(a){
 function setRate(v,commit){
   const a=db.albums[rate.id],t=a.tracks[rate.i];
   if(v!==rate.cur&&navigator.vibrate)try{navigator.vibrate(6)}catch(e){}
-  rate.cur=v;
   const livePt=rate.live&&rate.run&&rateEl()>=2;
-  if(!livePt)t.r=v;
-  if(commit){
-    if(livePt){const at=Math.min(Math.round(rateEl()),t.len);t.pts=t.pts.filter(q=>Math.abs(q.t-at)>=2);t.pts.push({t:at,v});sortPts(t);if(t.r==null)t.r=v}
-    save();const e=$('#rscore');if(e){e.classList.add('pop');setTimeout(()=>e.classList.remove('pop'),160)}
+  if(livePt){
+    rate.cur=v;
+    if(commit){const at=Math.min(Math.round(rateEl()),t.len);t.pts=t.pts.filter(q=>Math.abs(q.t-at)>=2);t.pts.push({t:at,v});sortPts(t);if(t.r==null)t.r=v}
+  }else{
+    const pp=partsOf(t);if(pp===null)return;
+    if(rate.sel==null||pp[0]===null)applyParts(t,[v,v,v]);else{pp[rate.sel]=v;applyParts(t,pp)}
+    rate.cur=v;
   }
+  if(commit){save();const e=$('#rscore');if(e){e.classList.add('pop');setTimeout(()=>e.classList.remove('pop'),160)}}
   paintRate();
 }
 function paintRate(){
   const a=rate&&db.albums[rate.id];if(!a||rate.done)return;
-  const t=a.tracks[rate.i],v=rate.cur,p=v==null?.7:v/10,q=(id,f)=>{const e=$(id);if(e)f(e)};
-  q('#rscore',e=>e.textContent=sc(v));q('#rword',e=>e.textContent=rateWord(v));
+  const t=a.tracks[rate.i],v=rateVal(a),p=v==null?.7:v/10,q=(id,f)=>{const e=$(id);if(e)f(e)};
+  q('#rscore',e=>e.textContent=sc(v));q('#rword',e=>e.textContent=rateLabel(t,v));
   q('#rfill',e=>e.style.width=`calc(28px + (100% - 56px)*${p})`);
   q('#rthumb',e=>{e.style.left=`calc(4px + (100% - 56px)*${p})`;e.classList.toggle('un',v==null)});
-  q('#ragraph',e=>e.innerHTML=albumGraph(a,{sel:rate.i,noHit:true}));
+  q('#ragraph',e=>e.innerHTML=albumGraph(a,{sel:rate.i,noHit:true,h:110}));
+  q('#rsg',e=>e.innerHTML=rateGraph(t));
   q('#rnext',e=>e.textContent=rateNextLabel(a));
   q('#rmom',e=>e.textContent=t.pts.length+' moment'+(t.pts.length===1?'':'s'));
 }
 function bindRate(){
-  const el=$('#rslide');if(!el||!rate||rate.done)return;let drag=false;
-  const val=e=>{const r=el.getBoundingClientRect();return clamp(Math.round(clamp((e.clientX-r.left-28)/(r.width-56),0,1)*20)/2,0,10)};
-  el.addEventListener('pointerdown',e=>{drag=true;try{el.setPointerCapture(e.pointerId)}catch(_){}setRate(val(e),false);e.preventDefault()});
-  el.addEventListener('pointermove',e=>{if(drag)setRate(val(e),false)});
-  const end=()=>{if(!drag)return;drag=false;setRate(rate.cur,true)};
-  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+  if(!rate||rate.done)return;
+  const T=()=>db.albums[rate.id].tracks[rate.i];
+  const el=$('#rslide');
+  if(el){let drag=false;
+    const val=e=>{const r=el.getBoundingClientRect();return clamp(Math.round(clamp((e.clientX-r.left-28)/(r.width-56),0,1)*20)/2,0,10)};
+    el.addEventListener('pointerdown',e=>{drag=true;try{el.setPointerCapture(e.pointerId)}catch(_){}setRate(val(e),false);e.preventDefault()});
+    el.addEventListener('pointermove',e=>{if(drag)setRate(val(e),false)});
+    const end=()=>{if(!drag)return;drag=false;setRate(rate.cur,true)};
+    el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+  }
+  const g=$('#rsg');
+  if(g){
+    const {W,H,pl,pr,pt,pb}=SG;let drag=null,timer=null,sx=0,sy=0,moved=false,held=false;
+    const geo=e=>{const r=g.querySelector('svg').getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}};
+    const toTV=(gp,t)=>({t:Math.round(clamp((gp.x-pl)/(W-pl-pr),0,1)*t.len),v:clamp(Math.round((10-(gp.y-pt)/(H-pt-pb)*10)*2)/2,0,10)});
+    g.addEventListener('pointerdown',e=>{
+      const t=T();
+      if(rate.free){
+        const gp=geo(e);let best=null,bd=18;
+        t.pts.forEach(q=>{const px=pl+clamp(q.t,0,t.len)/t.len*(W-pl-pr),py=pt+(10-q.v)/10*(H-pt-pb),d=Math.hypot(px-gp.x,py-gp.y);if(d<bd){bd=d;best=q}});
+        if(!best){const n=toTV(gp,t);best={t:n.t,v:n.v};t.pts.push(best);if(t.r==null)t.r=n.v}
+        drag=best;try{g.setPointerCapture(e.pointerId)}catch(_){}paintRate();e.preventDefault();return;
+      }
+      sx=e.clientX;sy=e.clientY;moved=false;held=false;
+      timer=setTimeout(()=>{if(!moved){held=true;if(navigator.vibrate)try{navigator.vibrate(14)}catch(_){}rate.free=true;render()}},450);
+    });
+    g.addEventListener('pointermove',e=>{
+      if(rate.free){if(!drag)return;const n=toTV(geo(e),T());drag.t=n.t;drag.v=n.v;paintRate();return}
+      if(Math.hypot(e.clientX-sx,e.clientY-sy)>10){moved=true;clearTimeout(timer)}
+    });
+    const end=e=>{
+      if(rate.free){if(!drag)return;drag=null;const t=T();sortPts(t);save();const pl_=$('#pl');if(pl_)pl_.innerHTML=pointList(t);paintRate();return}
+      clearTimeout(timer);if(held||moved)return;
+      if(partsOf(T())===null)return;
+      const k=clamp(Math.floor((geo(e).x-pl)/(W-pl-pr)*3),0,2);rate.sel=rate.sel===k?null:k;paintRate();
+    };
+    g.addEventListener('pointerup',end);g.addEventListener('pointercancel',e=>{clearTimeout(timer);if(rate.free)end(e)});
+  }
 }
 
 function render(){
@@ -1009,6 +1096,7 @@ function render(){
 /* ---------- live refresh (no full re-render, keeps slider focus) ---------- */
 function refresh(){
   const a=db.albums[curId];if(!a)return;
+  if(view==='rate'){paintRate();return}
   const ag=$('#agraph');if(ag)ag.innerHTML=albumGraph(a,{sel:openTrack,friends:shown(a)});
   const so=$('#score');if(so)so.textContent=sc(albumScore(a.tracks));
   a.tracks.forEach((t,i)=>{const b=$('#b'+i);if(b){b.textContent=sc(avg(t));b.classList.toggle('none',avg(t)==null)}});
@@ -1092,18 +1180,22 @@ document.addEventListener('click',async e=>{
   else if(act==='openpvsong'&&pv){const x=pv.tracks[+el.dataset.k],al=db.albums[String(pv.meta.collectionId)],i=al?al.tracks.findIndex(t=>t.id===String(x.trackId)):-1;if(i>=0){curId=al.id;openTrack=i;songFrom='search';view='song';stopAudio();window.scrollTo(0,0);render()}}
   else if(act==='addsong'){const x=results[+el.dataset.i],al=db.albums[String(x.collectionId)];let i=al?al.tracks.findIndex(t=>t.id===String(x.trackId)):-1;
     if(i<0){const a2=addTrack(x,x);i=a2.tracks.findIndex(t=>t.id===String(x.trackId))}
-    curId=String(x.collectionId);openTrack=i;songFrom='search';view='song';stopAudio();window.scrollTo(0,0);render()}
+    curId=String(x.collectionId);songFrom='search';startRate(db.albums[curId],i,{single:true,back:'search'})}
   else if(act==='sort'){csort[sub]=el.dataset.v;render()}
   else if(act==='group'){cgroup=!cgroup;render()}
-  else if(act==='ratestart'&&a){const k=a.tracks.findIndex(t=>avg(t)==null);rate={id:a.id,i:0,done:false,live:false,run:false,base:0,ts:0,cur:null};rateEnter(a,k<0?0:k);view='rate';window.scrollTo(0,0);render()}
-  else if(act==='rateclose'){stopRateTimer();stopAudio();rate=null;view='album';render()}
-  else if(act==='rnext'&&rate&&a){if(rate.i<a.tracks.length-1)rateEnter(a,rate.i+1);else{stopRateTimer();stopAudio();rate.done=true}window.scrollTo(0,0);render()}
+  else if(act==='ratestart'&&a){const k=a.tracks.findIndex(t=>avg(t)==null);startRate(a,k<0?0:k,{back:'album'})}
+  else if(act==='ratesong'&&a){startRate(a,openTrack,{single:true,back:'song'})}
+  else if(act==='rateclose'){rateExit()}
+  else if(act==='rnext'&&rate&&a){if(rate.single){const nm=a.tracks[rate.i].name,b=rate.back;rateExit();if(b==='search')toast('Saved '+nm)}else if(rate.i<a.tracks.length-1){rateEnter(a,rate.i+1);window.scrollTo(0,0);render()}else{stopRateTimer();stopAudio();rate.done=true;window.scrollTo(0,0);render()}}
   else if(act==='rprev'&&rate&&a){if(rate.i>0){rateEnter(a,rate.i-1);window.scrollTo(0,0);render()}}
-  else if(act==='rnudge'&&rate){setRate(clamp((rate.cur==null?7:rate.cur)+(+el.dataset.d),0,10),true)}
+  else if(act==='rnudge'&&rate&&a&&!rate.free){const v=rateVal(a);setRate(clamp((v==null?7:v)+(+el.dataset.d),0,10),true)}
   else if(act==='rlive'&&rate){rate.live=!rate.live;if(!rate.live&&rate.run){rate.base+=Date.now()-rate.ts;rate.run=false;stopRateTimer()}render()}
   else if(act==='rrun'&&rate){if(rate.run){rate.base+=Date.now()-rate.ts;rate.run=false;stopRateTimer()}else{rate.run=true;rate.ts=Date.now();stopRateTimer();rateT=setInterval(rateTick,250)}render()}
-  else if(act==='ratedone'){rate=null;view='album';render()}
-  else if(act==='rateagain'&&a){rate={id:a.id,i:0,done:false,live:false,run:false,base:0,ts:0,cur:null};rateEnter(a,0);window.scrollTo(0,0);render()}
+  else if(act==='rfree'&&rate){rate.free=true;render()}
+  else if(act==='rfreeoff'&&rate){rate.free=false;render()}
+  else if(act==='rreset'&&rate&&a){const t=a.tracks[rate.i],m=Math.round((avg(t)==null?7:avg(t))*2)/2;applyParts(t,[m,m,m]);save();render()}
+  else if(act==='ratedone'){rateExit()}
+  else if(act==='rateagain'&&a){startRate(a,0,{back:'album'})}
   else if(act==='fsort'){fsort=el.dataset.v;render()}
   else if(act==='falbum'){fcur={name:el.dataset.n,id:el.dataset.id};view='fview';window.scrollTo(0,0);render()}
   else if(act==='fback'){view='friends';render()}
