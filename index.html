@@ -975,12 +975,13 @@ let deferredInstall=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;if(view==='col')render()});
 const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const isIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let iosHint=false;
 function installCard(){
   let off=false;try{off=localStorage.getItem('hearworm.noinstall')==='1'}catch(e){}
   if(off||isStandalone())return '';
   const x=`<button class="sm ghost" data-act="installno" aria-label="Dismiss">✕</button>`;
   if(deferredInstall)return `<div class="card"><div class="row"><div class="sp"><b>Install Hearworm</b><div class="mu small">Add it to your home screen to use it like an app.</div></div><button class="pri sm" data-act="installgo">Install</button>${x}</div></div>`;
-  if(isIOS())return `<div class="card"><div class="row"><div class="sp"><b>Add Hearworm to your home screen</b><div class="mu small">Tap <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M12 3v12M8 7l4-4 4 4M5 12v8h14v-8"/></svg> Share, then “Add to Home Screen”.</div></div>${x}</div></div>`;
+  if(isIOS())return `<div class="card" style="padding:10px 12px"><div class="row" style="gap:10px"><div class="sp" style="min-width:0"><b class="ell" style="display:block;font-size:14px">${iosHint?'Tap “Add to Home Screen”':'Use Hearworm like an app'}</b><div class="mu small ell">${iosHint?'It’s in the list that just opened.':'Add it to your home screen.'}</div></div><button class="pri sm" data-act="installios">Add</button>${x}</div></div>`;
   return '';
 }
 /* ---------- profile (top 5) ---------- */
@@ -1433,6 +1434,10 @@ document.addEventListener('click',async e=>{
   else if(act==='addtofolder'){const f=curFolderObj();if(f&&!f.albumIds.includes(el.dataset.id)){f.albumIds.push(el.dataset.id);save();render()}}
   else if(act==='rmfromfolder'){const f=curFolderObj();if(f){f.albumIds=f.albumIds.filter(x=>x!==el.dataset.id);save();render()}}
   else if(act==='installgo'&&deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch(x){}deferredInstall=null;render()}
+  else if(act==='installios'){
+    const url=location.origin+location.pathname;
+    try{if(navigator.share){iosHint=true;render();await navigator.share({url,title:'Hearworm'});iosHint=false;render();return}}catch(x){if(x&&x.name==='AbortError'){iosHint=false;render();return}}
+    iosHint=false;render();toast('Tap the Share button in Safari, then “Add to Home Screen”.')}
   else if(act==='installno'){try{localStorage.setItem('hearworm.noinstall','1')}catch(x){}render()}
   else if(act==='profedit'){profEdit=!profEdit;render()}
   else if(act==='ppick'){pp={k:el.dataset.k,s:+el.dataset.s};profQ='';pWeb={q:'',list:[],busy:false};window.scrollTo(0,0);render()}
