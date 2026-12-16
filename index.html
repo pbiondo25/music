@@ -20,22 +20,23 @@ body{background:linear-gradient(180deg,var(--bgt),var(--bg) 460px) no-repeat var
 #app{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 92px)}
 h1{font-size:26px;margin:4px 0 14px;letter-spacing:-.5px}
 h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mu);margin:22px 0 8px;font-weight:600}
-button{font:inherit;color:var(--tx);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer}
+button{font:inherit;color:var(--tx);background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer}
 button.pri{background:var(--or);border-color:var(--or);color:var(--onor);font-weight:600}
 button.ghost{background:none}
 button.sm{padding:5px 9px;font-size:13px}
-input[type=text],input[type=number],textarea{font:inherit;color:var(--tx);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%}
+input[type=text],input[type=number],textarea{font:inherit;color:var(--tx);background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:10px 16px;width:100%}
+textarea{border-radius:20px!important;padding:12px 16px!important}
 textarea{min-height:90px;font-size:12px;word-break:break-all}
 input[type=range]{width:100%;accent-color:var(--or)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:12px;margin-bottom:12px}
 .row{display:flex;align-items:center;gap:10px}
 .sp{flex:1;min-width:0}
 .mu{color:var(--mu)}.small{font-size:12px}
 .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.art{width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,var(--or),#1a1a1d);flex:none;display:grid;place-items:center;font-weight:700;font-size:22px;overflow:hidden}
+.art{width:56px;height:56px;border-radius:14px;background:linear-gradient(135deg,var(--or),#1a1a1d);flex:none;display:grid;place-items:center;font-weight:700;font-size:22px;overflow:hidden}
 .art img{width:100%;height:100%;object-fit:cover;display:block}
-.art.sm{width:44px;height:44px;border-radius:9px;font-size:18px}
-.art.big{width:104px;height:104px;border-radius:14px;font-size:40px}
+.art.sm{width:44px;height:44px;border-radius:12px;font-size:18px}
+.art.big{width:104px;height:104px;border-radius:20px;font-size:40px}
 .score{font-size:44px;font-weight:700;letter-spacing:-1.5px;color:var(--or);line-height:1}
 .pill{background:var(--or2);color:var(--or);border-radius:999px;padding:3px 9px;font-weight:700;font-size:13px;min-width:42px;text-align:center}
 .pill.none{background:var(--card2);color:var(--mu)}
@@ -62,12 +63,12 @@ svg{display:block;width:100%;height:auto}
 .pt{display:flex;gap:6px;align-items:center;margin-bottom:6px}
 .pt input[type=text]{width:72px}.pt input[type=number]{width:70px}
 .pt label{font-size:12px;color:var(--mu);display:flex;align-items:center;gap:4px;white-space:nowrap}
-.msg{padding:10px 12px;border-radius:12px;background:var(--or2);color:#ffb59c;font-size:13px;margin:10px 0}
+.msg{padding:10px 14px;border-radius:18px;background:var(--or2);color:#ffb59c;font-size:13px;margin:10px 0}
 .empty{text-align:center;padding:34px 10px;color:var(--mu)}
-.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;margin:0 0 14px}
-.seg button{flex:1;border:0;background:none;color:var(--mu);padding:7px;border-radius:9px}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px;margin:0 0 14px}
+.seg button{flex:1;border:0;background:none;color:var(--mu);padding:8px;border-radius:999px}
 .seg button.on{background:var(--card2);color:var(--tx);font-weight:600}
-.mos{width:56px;height:56px;border-radius:10px;overflow:hidden;display:grid;grid-template:1fr 1fr/1fr 1fr;gap:1px;background:#000;flex:none}
+.mos{width:56px;height:56px;border-radius:14px;overflow:hidden;display:grid;grid-template:1fr 1fr/1fr 1fr;gap:1px;background:#000;flex:none}
 .mos div{background:linear-gradient(135deg,var(--or),#1a1a1d);overflow:hidden}
 .mos div.e{background:#17171a}
 .mos img{width:100%;height:100%;object-fit:cover;display:block}
@@ -86,7 +87,7 @@ svg{display:block;width:100%;height:auto}
 .dword{position:absolute;right:20px;bottom:24px;font-size:15px;font-weight:600;color:#fff;opacity:.92}
 @keyframes dpop{from{opacity:0;transform:scale(.88) translateY(14px)}to{opacity:1;transform:none}}
 #rthoughts{min-height:104px;font-size:15px;line-height:1.45;word-break:normal;resize:vertical}
-.art.rt{width:84px;height:84px;border-radius:16px;font-size:34px;box-shadow:0 10px 28px rgba(0,0,0,.5)}.rttl{font-size:24px;font-weight:800;letter-spacing:-.5px;line-height:1.12;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.art.rt{width:84px;height:84px;border-radius:22px;font-size:34px;box-shadow:0 10px 28px rgba(0,0,0,.5)}.rttl{font-size:24px;font-weight:800;letter-spacing:-.5px;line-height:1.12;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .rticks2{display:flex;gap:3px;margin:10px 0 8px}.rticks2 i{flex:1;height:4px;border-radius:2px;background:var(--line)}.rticks2 i.done{background:var(--or);opacity:.45}.rticks2 i.cur{background:var(--or);height:6px;margin-top:-1px}
 .rbig{font-size:60px;font-weight:800;letter-spacing:-2.5px;color:var(--or);text-align:center;line-height:1;margin-top:6px;transition:transform .14s}
 .rbig.pop{transform:scale(1.09)}
@@ -102,7 +103,7 @@ svg{display:block;width:100%;height:auto}
 .tgl{appearance:none;-webkit-appearance:none;flex:none;width:44px;height:26px;border-radius:999px;background:var(--card2);border:1px solid var(--line);position:relative;margin:0;transition:background .15s}
 .tgl::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#9a9aa3;transition:transform .15s,background .15s}
 .tgl:checked{background:var(--or2);border-color:var(--or)}.tgl:checked::after{transform:translateX(18px);background:var(--or)}
-.hero{background:linear-gradient(160deg,var(--or2),var(--card) 55%);padding:14px}
+.art.hb{width:104px;height:104px;border-radius:24px;font-size:44px;box-shadow:0 12px 32px rgba(0,0,0,.5)}.pr2{display:flex;align-items:flex-end;gap:10px;margin:12px 0}.pr2 .fl{flex:1;min-width:0}.pr2 .fl small{display:block;font-size:11px;letter-spacing:.1em;color:var(--mu);margin:0 0 5px 2px;font-weight:600}.fpr{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.fpr::-webkit-scrollbar{display:none}.pr2 .rt{display:flex;gap:6px;flex:none}.pl{flex:none;display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--card);color:var(--tx);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}.fpr .pl{padding:3px 11px 3px 3px}.pl.on{background:var(--card2)}.pl.pri{background:var(--or);border-color:var(--or);color:var(--onor)}.pl.act{border-color:var(--or);color:var(--or)}.hmeta{color:var(--mu);font-size:13px;margin-top:4px}.fold-pill{display:flex;align-items:center;gap:8px;width:100%;border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:999px;padding:9px 14px;font-size:14px;cursor:pointer;text-align:left}.fold-pill .ell{flex:1;min-width:0}.fold-pill i{font-style:normal;color:var(--mu);transition:transform .2s}.fold-pill.open i{transform:rotate(180deg)}.abtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.abtns button{padding:11px 8px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:14px;font-weight:600;cursor:pointer}.abtns button.on{border-color:var(--or);color:var(--or)}.fcar{display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:2px 16px 6px;scrollbar-width:none;scroll-snap-type:x proximity}.fcar::-webkit-scrollbar{display:none}.fcc{flex:none;scroll-snap-align:start;width:112px;border:1.5px solid var(--line);background:var(--card);color:var(--tx);border-radius:16px;padding:12px 8px;text-align:center;cursor:pointer}.fcc .av{margin:0 auto 6px}.fcc .fn{font-size:13px;font-weight:600}.fcc b{display:block;font-size:20px;margin-top:2px}.fcc .mp{font-size:11px;color:var(--mu)}.fcc.on{background:var(--card2)}.hero{background:linear-gradient(160deg,var(--or2),var(--card) 55%);padding:14px}
 .hero .score{font-size:40px}.hero .ttl{font-size:19px;font-weight:700;letter-spacing:-.3px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .vs{display:flex;align-items:center;justify-content:space-between;padding:16px 10px}.vsside{flex:1;min-width:0;text-align:center}.vsside .av{margin:0 auto 6px}.vsside .score{font-size:44px}.vsmid{flex:none;text-align:center;padding:0 4px}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;vertical-align:middle;margin-right:4px}
@@ -111,18 +112,18 @@ svg{display:block;width:100%;height:auto}
 .cbar{display:flex;align-items:center;gap:8px;margin-top:5px}.cbar .bt{flex:1;height:7px;border-radius:4px;background:var(--card2);overflow:hidden}.cbar .bt i{display:block;height:100%;border-radius:4px}.cbar b{width:30px;text-align:right;font-size:13px}
 .gaptag{font-size:12px;font-weight:700;color:#ff7a66;background:rgba(255,122,102,.14);border-radius:999px;padding:2px 8px}
 @media(max-height:760px){.qwrap .rbig{font-size:80px}.dock{min-height:104px}.stp button{height:42px}.rwrap{gap:7px}.art.rt{width:60px;height:60px;border-radius:12px;font-size:26px}.rttl{font-size:20px}.rbig{font-size:44px;margin-top:0}.rticks2{margin:7px 0 5px}.rticks{display:none}.rnav .big{padding-top:10px;padding-bottom:10px}.rfoot{margin-top:4px;padding-top:6px}.player{margin-top:6px}.rslide{margin:4px 0 0}#rword{min-height:16px!important;margin-top:0!important}}
-.stats{display:flex;gap:10px;margin-bottom:6px}.stats>div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}.stats b{display:block;font-size:22px;font-weight:800;letter-spacing:-.5px}.stats span{color:var(--mu);font-size:12px}
-.top5{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;align-items:start}.ptile{position:relative;cursor:pointer;min-width:0}.ptile .art{width:100%;height:auto;aspect-ratio:1;border-radius:10px;font-size:20px}.ptile.slot{aspect-ratio:1;border:1.5px dashed var(--line);border-radius:10px;display:grid;place-items:center;color:var(--mu);font-size:22px}.ptile.rnd .art,.ptile.slot.rnd{border-radius:50%}
-.pbadge{position:absolute;right:3px;bottom:3px;background:rgba(0,0,0,.74);color:#fff;font-size:11px;font-weight:700;border-radius:6px;padding:1px 5px}
+.stats{display:flex;gap:10px;margin-bottom:6px}.stats>div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:10px 6px;text-align:center}.stats b{display:block;font-size:22px;font-weight:800;letter-spacing:-.5px}.stats span{color:var(--mu);font-size:12px}
+.top5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;align-items:start}.top5>div{min-width:0}.ptile{position:relative;cursor:pointer;min-width:0}.ptile .art{width:100%;height:auto;aspect-ratio:1;border-radius:16px;font-size:20px}.ptile.slot{aspect-ratio:1;border:1.5px dashed var(--line);border-radius:16px;display:grid;place-items:center;color:var(--mu);font-size:22px}.ptile.rnd .art,.ptile.slot.rnd{border-radius:50%}
+.pbadge{position:absolute;right:4px;bottom:4px;background:rgba(0,0,0,.74);color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px}
 .pdel{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;background:#ff5a47;color:#fff;display:grid;place-items:center;font-size:12px;z-index:2}
-.plab{font-size:11px;color:var(--mu);text-align:center;margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dist{display:flex;gap:6px;height:70px}.dist .db{flex:1;display:flex;align-items:flex-end}.dist i{display:block;width:100%;background:var(--or);border-radius:4px 4px 2px 2px}.dlab{display:flex;justify-content:space-between;color:var(--mu);font-size:11px;margin-top:6px}
+.avcam{position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;border-radius:50%;background:var(--or);color:#111;font-weight:800;font-size:15px;display:grid;place-items:center;border:2px solid var(--bg,#0b0b0c)}.plab{font-size:11px;color:var(--mu);text-align:center;margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rrow{display:grid;grid-template-columns:minmax(0,1fr) 42%;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}.rrow:last-child{border-bottom:0}.rrow .big{font-size:30px;font-weight:800;letter-spacing:-.5px;line-height:1}.rrow .rk{color:var(--mu);font-size:12px;font-weight:700;margin-right:6px}.rrow .gr{background:var(--bg2,#131316);border-radius:16px;padding:4px 2px;min-width:0}.rrow .gr svg{width:100%;height:auto;display:block}.rrow .bd{display:flex;flex-direction:column;gap:2px;margin-top:6px;font-size:12px;color:var(--mu);min-width:0}.rrow .bd b{color:var(--tx,#fff);font-weight:600}.rrow .bar{height:4px;border-radius:2px;background:var(--line);margin-top:8px;overflow:hidden}.rrow .bar i{display:block;height:100%;background:var(--or)}.dist{display:flex;gap:6px;height:70px}.dist .db{flex:1;display:flex;align-items:flex-end}.dist i{display:block;width:100%;background:var(--or);border-radius:4px 4px 2px 2px}.dlab{display:flex;justify-content:space-between;color:var(--mu);font-size:11px;margin-top:6px}
 .qwrap{flex:1;display:flex;flex-direction:column;justify-content:center;gap:clamp(10px,2.4vh,22px)}.qwrap .rbig{font-size:112px;letter-spacing:-6px;margin:0}
 .mscore{display:flex;align-items:baseline;gap:7px;flex:none}.mscore b{font-size:30px;font-weight:800;letter-spacing:-1px;color:var(--or)}
 .lnk{background:none;border:0;padding:0;color:var(--or);font:inherit;text-decoration:underline;cursor:pointer}
-.dock{min-height:112px;box-sizing:border-box;border-radius:14px;padding:10px;background:var(--card);border:1px solid var(--line)}.dock.sel{border-color:var(--or);background:var(--card2)}
+.dock{min-height:112px;box-sizing:border-box;border-radius:22px;padding:10px;background:var(--card);border:1px solid var(--line)}.dock.sel{border-color:var(--or);background:var(--card2)}
 .dk{display:flex;align-items:center;gap:8px}
-.stp{display:flex;align-items:center;flex:1;min-width:0;background:var(--card2);border:1px solid var(--line);border-radius:14px;overflow:hidden}.dock.sel .stp{background:var(--bg)}
+.stp{display:flex;align-items:center;flex:1;min-width:0;background:var(--card2);border:1px solid var(--line);border-radius:999px;overflow:hidden}.dock.sel .stp{background:var(--bg)}
 .stp button{flex:none;width:42px;height:46px;background:none;border:0;border-radius:0;color:var(--tx);font-size:22px;padding:0;touch-action:manipulation}.stp button:active{background:var(--line)}
 .stp .tin,.stp .val{flex:1;min-width:0;width:auto;text-align:center;font-size:20px;font-weight:700;background:none;border:0;padding:0;color:var(--tx);font-variant-numeric:tabular-nums}
 .rfoot{position:sticky;bottom:0;margin:10px -16px 0;padding:8px 16px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 70%,transparent)}
@@ -134,23 +135,23 @@ svg{display:block;width:100%;height:auto}
 .rbar::before{content:"";position:absolute;left:0;right:0;top:-16px;bottom:-16px}
 .rprog{height:100%;border-radius:3px;background:var(--or);pointer-events:none}
 .rticks{display:flex;justify-content:space-between;padding:0 22px;color:var(--mu);font-size:12px}
-button.big{padding:14px;font-size:16px;border-radius:14px}
+button.big{padding:14px;font-size:16px;border-radius:999px}
 details.card summary{cursor:pointer;list-style:none}
 details.card summary::-webkit-details-marker{display:none}
 .syncst{font-size:12px;color:var(--mu)}
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:20;overflow:auto;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 20px);-webkit-overflow-scrolling:touch}
-.sheet-in{max-width:520px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px}
+.sheet-in{max-width:520px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:16px}
 #cardbox{margin:12px 0;text-align:center;min-height:120px}
-#cardbox canvas,#cardbox img{max-width:100%;max-height:58vh;width:auto;height:auto;border-radius:14px;display:block;margin:0 auto;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#cardbox canvas,#cardbox img{max-width:100%;max-height:58vh;width:auto;height:auto;border-radius:20px;display:block;margin:0 auto;box-shadow:0 10px 40px rgba(0,0,0,.5)}
 .ln{fill:none;stroke:var(--or);stroke-linejoin:round;stroke-linecap:round}
 .ar{fill:var(--or2)}
 .selr{fill:var(--or2);opacity:.6}
 .pc{fill:var(--bg);stroke:var(--or);stroke-width:2.2}
-.swipe{position:relative;margin-bottom:12px;border-radius:16px;overflow:hidden}
+.swipe{position:relative;margin-bottom:12px;border-radius:22px;overflow:hidden}
 .swipe .card{margin:0;position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.swdel{position:absolute;inset:0;background:#7a1f12;color:#fff;display:flex;align-items:center;justify-content:flex-end;padding-right:24px;font-weight:600;border-radius:16px}
+.swdel{position:absolute;inset:0;background:#7a1f12;color:#fff;display:flex;align-items:center;justify-content:flex-end;padding-right:24px;font-weight:600;border-radius:22px}
 .swipe.arm .swdel{background:#d4301a}
-#toast{position:fixed;left:50%;transform:translate(-50%,20px);bottom:calc(env(safe-area-inset-bottom) + 72px);background:#26262c;border:1px solid var(--line);border-radius:14px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:12px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:92vw;z-index:5}
+#toast{position:fixed;left:50%;transform:translate(-50%,20px);bottom:calc(env(safe-area-inset-bottom) + 72px);background:#26262c;border:1px solid var(--line);border-radius:999px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:12px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:92vw;z-index:5}
 #toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 </style>
 </head>
@@ -183,7 +184,9 @@ function rawSave(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
 function save(){stamp();rawSave();schedSync()}
 const djb=str=>{let h=5381;for(let i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))|0;return h};
 const aSig=a=>djb(JSON.stringify(Object.assign({},a,{u:0})));
-const pSig=()=>djb(JSON.stringify([db.folders,db.weighted]));
+const noRev=a=>{const d=Object.assign({},a);delete d.review;return d};
+const notesMap=()=>{const o={};for(const a of Object.values(db.albums))if(a.review)o[a.id]=a.review;return o};
+const pSig=()=>djb(JSON.stringify([db.folders,db.weighted,notesMap()]));
 // notes which albums changed since last look and stamps them, so sync knows which copy is newer
 function stamp(){
   const S=db.sync=db.sync||{};S.sig=S.sig||{};S.pushed=S.pushed||{};
@@ -194,6 +197,7 @@ function stamp(){
   }
   const ps=pSig();if(S.psig===undefined)S.psig=ps;else if(S.psig!==ps){S.psig=ps;S.pu=Date.now()}
 }
+let ovl=new Set(),fdr=false,tdr=false,lastOvl=null;
 let view='col',curId=null,openTrack=null,results=[],msg='',hidden=new Set(),shareCode='',audio=null,playing=null;
 let sub='albums',curFolder=null,prevView='col',fmsg='';
 let lastQ='',smode='all',curArtist=null,disco=[],dfilter='albums';
@@ -234,7 +238,7 @@ const pathOf=run=>'M'+run.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L');
 
 function albumGraph(a,o){
   o=o||{};const mini=!!o.mini,slim=!!o.slim;
-  const W=340,H=mini?46:slim?92:(o.h||180),pl=mini?2:slim?4:22,pr=mini?2:slim?4:8,pt=mini?3:slim?8:8,pb=mini?3:slim?16:20;
+  const W=340,H=mini?(o.nums?74:50):slim?92:(o.h||180),pl=mini?2:slim?4:22,pr=mini?2:slim?4:8,pt=mini?3:slim?8:8,pb=mini?(o.nums?26:4):slim?16:20;
   const total=a.tracks.reduce((s,t)=>s+t.len,0)||1;
   const X=off=>pl+off/total*(W-pl-pr),Y=v=>pt+(10-v)/10*(H-pt-pb);
   const offs=[];let acc=0;a.tracks.forEach(t=>{offs.push(acc);acc+=t.len});
@@ -252,6 +256,13 @@ function albumGraph(a,o){
       if(i>0)s+=`<line x1="${X(offs[i])}" x2="${X(offs[i])}" y1="${pt}" y2="${H-pb}" stroke="#2a2a30" stroke-dasharray="2 3"/>`;
       if(i%step===0)s+=`<text x="${(X(offs[i])+X(offs[i]+t.len))/2}" y="${H-6}" class="gt" text-anchor="middle">${i+1}</text>`});
   }
+  if(mini)a.tracks.forEach((t,i)=>{const x0=X(offs[i]),x1=X(offs[i]+t.len);
+    if(i%2)s+=`<rect x="${x0.toFixed(1)}" y="0" width="${(x1-x0).toFixed(1)}" height="${H}" fill="#fff" opacity=".035"/>`;
+    if(i>0)s+=`<line x1="${x0.toFixed(1)}" x2="${x0.toFixed(1)}" y1="2" y2="${H-2}" stroke="#55555c" stroke-width=".8" stroke-dasharray="2 2"/>`;
+    const v=avg(t),w=x1-x0;
+    if(o.nums&&w>=9){const cx=((x0+x1)/2).toFixed(1);
+      s+=`<text x="${cx}" y="${H-15}" text-anchor="middle" font-size="7" fill="#6e6e78">${i+1}</text>`;
+      if(v!=null)s+=`<text x="${cx}" y="${H-4}" text-anchor="middle" font-size="${w>=20?9:7.5}" font-weight="700" fill="#c4c4cc">${w>=20?sc(v):Math.round(v)}</text>`}});
   const y0=Y(0);
   (o.friends||[]).forEach(f=>{runs(f.tracks).forEach(r=>{s+=`<path d="${pathOf(r)}" fill="none" stroke="${f.color}" stroke-width="1.6" stroke-linejoin="round" opacity=".85"/>`})});
   runs(a.tracks).forEach(r=>{
@@ -511,7 +522,7 @@ function initCloud(){
 }
 async function onSession(session){
   if(!session){
-    if(me){me=null;db.friends=db.friends.filter(f=>!f.cloud);cf={list:[],inc:[],out:[]};syncState='';rawSave()}
+    if(me){me=null;fing=[];db.friends=db.friends.filter(f=>!f.cloud);cf={list:[],inc:[],out:[]};syncState='';rawSave()}
     render();return;
   }
   if(me&&me.id===session.user.id)return;
@@ -519,6 +530,7 @@ async function onSession(session){
   const {data}=await sb.from('profiles').select('username').eq('id',me.id).maybeSingle();
   me.username=data?data.username:null;render();
   if(me.username)syncAll();
+  if(view==='fprofile'&&fp&&fp.pub&&fp.name)openPublic(fp.name);
 }
 async function sendCode(email){
   const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:location.origin+location.pathname}});
@@ -552,7 +564,7 @@ async function syncAll(){
     const {data:rows,error}=await sb.from('user_albums').select('album_id,u,doc').eq('user_id',me.id);
     if(error)throw error;
     const cloud=new Map(rows.map(r=>[r.album_id,r])),up=[],del=[];
-    const take=(id,r)=>{db.albums[id]=Object.assign({},r.doc,{u:r.u});S.pushed[id]=r.u;S.sig[id]=aSig(db.albums[id]);changed=true};
+    const take=(id,r)=>{const old=db.albums[id];db.albums[id]=Object.assign({},r.doc,{u:r.u});delete db.albums[id].review;if(old&&old.review)db.albums[id].review=old.review;S.pushed[id]=r.u;S.sig[id]=aSig(db.albums[id]);changed=true};
     for(const [id,r] of cloud){
       const a=db.albums[id];
       if(!a){if(S.pushed[id]!==undefined)del.push(id);else take(id,r)}
@@ -568,28 +580,54 @@ async function syncAll(){
     for(const id of Object.keys(S.pushed))if(!db.albums[id]&&!cloud.has(id))delete S.pushed[id];
     up.forEach(a=>{if(!a.u)a.u=Date.now()});
     if(up.length){
-      const {error:e}=await sb.from('user_albums').upsert(up.map(a=>({user_id:me.id,album_id:a.id,u:a.u,doc:a})),{onConflict:'user_id,album_id'});
+      const {error:e}=await sb.from('user_albums').upsert(up.map(a=>({user_id:me.id,album_id:a.id,u:a.u,doc:noRev(a)})),{onConflict:'user_id,album_id'});
       if(e)throw e;up.forEach(a=>{S.pushed[a.id]=a.u;S.sig[a.id]=aSig(a)});
     }
     if(del.length){
       const {error:e}=await sb.from('user_albums').delete().eq('user_id',me.id).in('album_id',del);
       if(e)throw e;del.forEach(id=>delete S.pushed[id]);
     }
-    const {data:pr,error:pe}=await sb.from('user_prefs').select('u,folders,weighted').eq('user_id',me.id).maybeSingle();
+    const {data:pr,error:pe}=await sb.from('user_prefs').select('u,folders,weighted,notes').eq('user_id',me.id).maybeSingle();
     if(pe)throw pe;
-    if(pr&&pr.u>(S.pu||0)){db.folders=pr.folders||[];db.weighted=pr.weighted!==false;S.pu=pr.u;S.psig=pSig();changed=true}
+    if(pr&&pr.u>(S.pu||0)){db.folders=pr.folders||[];db.weighted=pr.weighted!==false;
+      const nt=pr.notes||{};for(const a of Object.values(db.albums)){if(nt[a.id])a.review=nt[a.id];else delete a.review;S.sig[a.id]=aSig(a)}
+      S.pu=pr.u;S.psig=pSig();changed=true}
     else if(!pr||(S.pu||0)>pr.u){
       if(!S.pu)S.pu=Date.now();
-      const {error:e}=await sb.from('user_prefs').upsert({user_id:me.id,u:S.pu,folders:db.folders,weighted:db.weighted},{onConflict:'user_id'});
+      const {error:e}=await sb.from('user_prefs').upsert({user_id:me.id,u:S.pu,folders:db.folders,weighted:db.weighted,notes:notesMap()},{onConflict:'user_id'});
       if(e)throw e;S.psig=pSig();
     }
-    await loadFriends();
+    await syncProfile(S);
+    await loadFriends();loadFollowing();
     syncState='Synced '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
   }catch(e){syncState='Couldn’t sync. Will retry.'}
   syncing=false;rawSave();paintSync();
   if(syncAgain){syncAgain=false;schedSync()}
   if(changed)softRender();else if(view==='friends')softRender();
   document.querySelector('.tabs button[data-v=friends]').classList.toggle('has',cf.inc.length>0);
+}
+const safeArt=u=>/^https:\/\/[a-z0-9.-]+\.mzstatic\.com\//i.test(u||'')?u:'';
+const avUrl=q=>/^[0-9a-f-]{36}\/\d+\.jpg$/.test(q||'')?SUPABASE_URL+'/storage/v1/object/public/avatars/'+q:'';
+const cut=(x,n)=>String(x==null?'':x).slice(0,n);
+function profCard(){
+  const p=prof(),R=ratedAlbums(),songs=Object.values(db.albums).reduce((n,a)=>n+a.tracks.filter(t=>avg(t)!=null).length,0),mean=R.length?R.reduce((x,a)=>x+albumScore(a.tracks),0)/R.length:null;
+  const al=p.albums.map(id=>{const a=id&&db.albums[id];return a?{id:a.id,t:cut(a.title,80),a:cut(a.artist,60),art:safeArt(a.art),s:albumScore(a.tracks)==null?null:Math.round(albumScore(a.tracks)*10)/10}:null});
+  const ar=p.artists.map(n=>n?{n:cut(n,60),art:safeArt(artistArt(n).art)}:null);
+  const di=R.slice().sort((x,y)=>when(y)-when(x)).slice(0,12).map(a=>({id:a.id,t:cut(a.title,80),a:cut(a.artist,60),art:safeArt(a.art),s:Math.round(albumScore(a.tracks)*10)/10,at:when(a)}));
+  return {display_name:cut(db.me||(me&&me.username)||'',40),avatar:p.avatar||null,visibility:p.vis||'friends',albums:al,artists:ar,stats:{albums:R.length,songs,avg:mean==null?null:Math.round(mean*10)/10},diary:di};
+}
+async function syncProfile(S){
+  const p=prof(),{data:pt,error}=await sb.from('profile_top').select('u,albums,artists,visibility,avatar').eq('user_id',me.id).maybeSingle();
+  if(error)throw error;
+  if(pt&&pt.u>(p.u||0)){
+    p.albums=(pt.albums||[]).map(x=>x&&x.id||null);p.artists=(pt.artists||[]).map(x=>x&&x.n||null);
+    p.aart=p.aart||{};(pt.artists||[]).forEach(x=>{if(x&&x.n&&x.art&&!p.aart[x.n])p.aart[x.n]=x.art});
+    p.vis=pt.visibility||'friends';p.avatar=pt.avatar||null;p.u=pt.u;prof();S.csig=djb(JSON.stringify(profCard()));return}
+  const card=profCard(),g=djb(JSON.stringify(card));
+  if(!pt||S.csig!==g||(p.u||0)>pt.u){
+    const u=Math.max(Date.now(),(pt&&pt.u||0)+1);
+    const {error:e}=await sb.from('profile_top').upsert(Object.assign({user_id:me.id,u},card),{onConflict:'user_id'});
+    if(e)throw e;p.u=u;S.csig=g}
 }
 async function loadFriends(){
   const cols='id,requester,addressee,status';
@@ -764,11 +802,54 @@ async function drawCard(o){
   }
   return{canvas:cv,coverOk:!!cover||!a.art};
 }
+async function drawTop5(o){
+  const story=!!o.story,W=1080,H=story?1920:1080,p=prof(),acc='#fb4f14';
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  const bg=x.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#1a1210');bg.addColorStop(.55,'#0e0c0c');bg.addColorStop(1,'#08080a');x.fillStyle=bg;x.fillRect(0,0,W,H);
+  const gl=x.createRadialGradient(W/2,H*.3,60,W/2,H*.3,W*.8);gl.addColorStop(0,'rgba(251,79,20,.22)');gl.addColorStop(1,'rgba(251,79,20,0)');x.fillStyle=gl;x.fillRect(0,0,W,H);
+  const name=db.me||(me&&me.username)||'My',cs=172,gap=18,x0=(W-(5*cs+4*gap))/2;
+  const ell=(t,maxW)=>{t=String(t||'');if(x.measureText(t).width<=maxW)return t;while(t.length>1&&x.measureText(t+'…').width>maxW)t=t.slice(0,-1);return t+'…'};
+  x.textBaseline='alphabetic';x.font=`800 26px ${FONT}`;brandMark(x,72,76,acc,1);x.fillStyle='#fff';spaced(x,'HEARWORM',134,86,6,'left');
+  x.fillStyle='rgba(255,255,255,.45)';x.font=`600 22px ${FONT}`;spaced(x,'TOP 5',W-72,85,5,'right');
+  const yN=story?330:190;x.textAlign='left';x.fillStyle='#fff';x.font=`800 58px ${FONT}`;x.fillText(ell(name,W-144),72,yN);
+  if(me&&me.username){x.fillStyle='rgba(255,255,255,.5)';x.font=`600 28px ${FONT}`;x.fillText('@'+me.username,72,yN+44)}
+  const yA=story?640:330,yR=story?1080:690;
+  const albums=p.albums.map(id=>id&&db.albums[id]||null),artists=p.artists.map(n=>n?{n,art:artistArt(n).art}:null);
+  const covers=await Promise.all(albums.map(a=>a?loadCover(a.art):null)),aimgs=await Promise.all(artists.map(a=>a?loadCover(a.art):null));
+  const label=(t,y)=>{x.fillStyle='rgba(255,255,255,.55)';x.font=`700 22px ${FONT}`;spaced(x,t,72,y,5,'left')};
+  label('TOP 5 ALBUMS',yA);
+  albums.forEach((a,i)=>{const X=x0+i*(cs+gap),Y=yA+26;
+    if(!a){x.setLineDash([8,8]);x.strokeStyle='rgba(255,255,255,.16)';x.lineWidth=2;rr(x,X,Y,cs,cs,18);x.stroke();x.setLineDash([]);return}
+    x.save();rr(x,X,Y,cs,cs,18);x.clip();
+    if(covers[i])x.drawImage(covers[i],X,Y,cs,cs);else{x.fillStyle='#2a2a30';x.fillRect(X,Y,cs,cs);x.fillStyle='#fff';x.font=`800 80px ${FONT}`;x.textAlign='center';x.fillText((a.title||'?')[0].toUpperCase(),X+cs/2,Y+cs*.66)}
+    x.restore();x.textAlign='left';
+    const v=albumScore(a.tracks);x.fillStyle=acc;x.font=`800 34px ${FONT}`;x.fillText(v==null?'—':sc(v),X,Y+cs+44);
+    x.fillStyle='rgba(255,255,255,.7)';x.font=`600 20px ${FONT}`;x.fillText(ell(a.title,cs),X,Y+cs+74)});
+  label('TOP 5 ARTISTS',yR);
+  artists.forEach((a,i)=>{const X=x0+i*(cs+gap),Y=yR+26;
+    if(!a){x.setLineDash([8,8]);x.strokeStyle='rgba(255,255,255,.16)';x.lineWidth=2;x.beginPath();x.arc(X+cs/2,Y+cs/2,cs/2,0,7);x.stroke();x.setLineDash([]);return}
+    x.save();x.beginPath();x.arc(X+cs/2,Y+cs/2,cs/2,0,7);x.clip();
+    if(aimgs[i])x.drawImage(aimgs[i],X,Y,cs,cs);else{x.fillStyle='#2a2a30';x.fillRect(X,Y,cs,cs);x.fillStyle='#fff';x.font=`800 80px ${FONT}`;x.textAlign='center';x.fillText((a.n||'?')[0].toUpperCase(),X+cs/2,Y+cs*.66)}
+    x.restore();x.fillStyle='rgba(255,255,255,.8)';x.font=`600 20px ${FONT}`;x.textAlign='center';x.fillText(ell(a.n,cs),X+cs/2,Y+cs+40)});
+  x.textAlign='center';x.fillStyle='rgba(255,255,255,.38)';x.font=`600 22px ${FONT}`;spaced(x,'MY TOP 5 ON HEARWORM',W/2,story?1800:1030,3,'center');
+  return {canvas:cv,coverOk:true};
+}
+function openTop5Share(){
+  shareOpts={kind:'top5',story:false};
+  let sh=$('#sheet');if(sh)sh.remove();
+  sh=document.createElement('div');sh.id='sheet';sh.className='sheet';
+  sh.innerHTML=`<div class="sheet-in"><div class="row"><b class="sp">Top 5 card</b><button class="sm ghost" data-act="closesheet">Done</button></div>
+  <div class="seg" style="margin:10px 0 0"><button data-act="cardfmt" data-v="sq" class="on">Square</button><button data-act="cardfmt" data-v="story">Story</button></div>
+  <div id="cardbox"></div><div class="mu small" id="covnote" style="margin-bottom:8px"></div>
+  <button class="pri" data-act="exportcard" style="width:100%;padding:12px">Save or share image</button>
+  <div class="mu small" style="margin-top:8px">On iPhone, tap “Save Image” in the share sheet to put it in Photos.</div></div>`;
+  document.body.appendChild(sh);paintShare();
+}
 let shareOpts=null;
 async function paintShare(){
   const box=$('#cardbox');if(!box||!shareOpts)return;
   box.innerHTML='<div class="mu small" style="padding:40px 0">Drawing…</div>';
-  const {canvas,coverOk}=await drawCard(shareOpts);
+  const {canvas,coverOk}=await (shareOpts.kind==='top5'?drawTop5(shareOpts):drawCard(shareOpts));
   shareOpts.canvas=canvas;box.innerHTML='';box.appendChild(canvas);
   const n=$('#covnote');if(n)n.textContent=coverOk?'':'The cover image couldn’t be read, so a colored placeholder was drawn instead.';
 }
@@ -788,7 +869,7 @@ async function exportCard(btn){
   if(!shareOpts||!shareOpts.canvas)return;
   const blob=await new Promise(r=>{try{shareOpts.canvas.toBlob(r,'image/png')}catch(e){r(null)}});
   if(!blob){$('#covnote').textContent='Couldn’t make the image.';return}
-  const nm='hearworm-'+(shareOpts.kind==='song'?shareOpts.a.tracks[shareOpts.ti].name:shareOpts.a.title).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)+'.png';
+  const nm='hearworm-'+(shareOpts.kind==='top5'?'top-5':shareOpts.kind==='song'?shareOpts.a.tracks[shareOpts.ti].name:shareOpts.a.title).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)+'.png';
   const file=new File([blob],nm,{type:'image/png'});
   try{
     if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}
@@ -869,7 +950,7 @@ const artSm=a=>artWrap(a).replace('class="art"','class="art sm"');
 function albumCard(a){
   const rated=a.tracks.filter(t=>avg(t)!=null).length,sco=albumScore(a.tracks);
   const info=a.partial?`${a.tracks.length} of ${a.total||'?'} songs · ${rated} rated`:`${rated}/${a.tracks.length} rated`;
-  return `<div class="swipe" data-id="${esc(a.id)}"><div class="swdel">Delete</div><div class="card sw" data-act="album" data-id="${esc(a.id)}" style="cursor:pointer;${themeStyle(a)}"><div class="row">${artWrap(a)}<div class="sp"><div class="ell"><b>${esc(a.title)}</b></div><div class="ell mu small">${esc(a.artist)} · ${info}</div></div><div class="pill ${rated?'':'none'}">${sc(sco)}</div></div>${rated?'<div style="margin-top:8px">'+albumGraph(a,{mini:true})+'</div>':''}</div></div>`;
+  return `<div class="swipe" data-id="${esc(a.id)}"><div class="swdel">Delete</div><div class="card sw" data-act="album" data-id="${esc(a.id)}" style="cursor:pointer;${themeStyle(a)}"><div class="row">${artWrap(a)}<div class="sp"><div class="ell"><b>${esc(a.title)}</b></div><div class="ell mu small">${esc(a.artist)} · ${info}</div></div><div class="pill ${rated?'':'none'}">${sc(sco)}</div></div>${rated?'<div style="margin-top:8px">'+albumGraph(a,{mini:true,nums:true})+'</div>':''}</div></div>`;
 }
 const matches=(...f)=>{const q=cfilter.trim().toLowerCase();return !q||f.some(x=>String(x||'').toLowerCase().includes(q))};
 function listHtml(){
@@ -903,43 +984,86 @@ function installCard(){
   return '';
 }
 /* ---------- profile (top 5) ---------- */
-let pp=null,profEdit=false,profQ='';
+let pp=null,profEdit=false,profQ='',pWeb={q:'',list:[],busy:false},pwT=0,rsort='score';
 const prof=()=>{const p=db.profile=db.profile||{},pad=l=>(l||[]).concat([null,null,null,null,null]).slice(0,5);p.albums=pad(p.albums);p.artists=pad(p.artists);return p};
 const when=a=>a.ratedAt||a.u||a.added||0;
 const fdate=ts=>ts?new Date(ts).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'';
 const ratedAlbums=()=>Object.values(db.albums).filter(a=>albumScore(a.tracks)!=null);
 const artistList=()=>{const m={};Object.values(db.albums).forEach(a=>{const o=m[a.artist]=m[a.artist]||{name:a.artist,sc:[]};const v=albumScore(a.tracks);if(v!=null)o.sc.push(v)});return Object.values(m).map(o=>({name:o.name,avg:o.sc.length?o.sc.reduce((x,y)=>x+y,0)/o.sc.length:null})).sort((x,y)=>(y.avg??-1)-(x.avg??-1)||x.name.localeCompare(y.name))};
-const artistArt=n=>Object.values(db.albums).filter(a=>a.artist===n).sort((x,y)=>(!!y.art-!!x.art)||((albumScore(y.tracks)||0)-(albumScore(x.tracks)||0)))[0]||{title:n,art:''};
+const artistArt=n=>Object.values(db.albums).filter(a=>a.artist===n).sort((x,y)=>(!!y.art-!!x.art)||((albumScore(y.tracks)||0)-(albumScore(x.tracks)||0)))[0]||{title:n,art:((db.profile&&db.profile.aart)||{})[n]||''};
 function pickList(){
   const p=prof(),k=pp.k,q=profQ.trim().toLowerCase();
   if(k==='albums'){const taken=new Set(p.albums.filter((x,i)=>x&&i!==pp.s));
     const l=Object.values(db.albums).filter(a=>!taken.has(a.id)&&(!q||(a.title+' '+a.artist).toLowerCase().includes(q))).sort((x,y)=>(albumScore(y.tracks)??-1)-(albumScore(x.tracks)??-1));
     return l.length?l.map(a=>`<div class="trk"><div class="th" data-act="ppset" data-id="${esc(a.id)}">${artSm(a)}<span class="sp" style="min-width:0"><div class="ell"><b>${esc(a.title)}</b></div><div class="ell mu small">${esc(a.artist)}</div></span><span class="pill ${albumScore(a.tracks)==null?'none':''}">${sc(albumScore(a.tracks))}</span></div></div>`).join(''):'<div class="mu small" style="padding:14px 0">Nothing in your collection matches.</div>'}
   const taken=new Set(p.artists.filter((x,i)=>x&&i!==pp.s)),l=artistList().filter(o=>!taken.has(o.name)&&(!q||o.name.toLowerCase().includes(q)));
-  return l.length?l.map(o=>`<div class="trk"><div class="th" data-act="ppset" data-n="${esc(o.name)}">${artSm(artistArt(o.name)).replace('class="art sm"','class="art sm" style="border-radius:50%"')}<span class="sp ell"><b>${esc(o.name)}</b></span><span class="pill ${o.avg==null?'none':''}">${sc(o.avg)}</span></div></div>`).join(''):'<div class="mu small" style="padding:14px 0">Nothing in your collection matches.</div>';
+  if(!l.length)return q?'':'<div class="mu small" style="padding:14px 0">Your collection has no artists yet. Search above to add any artist.</div>';
+  return (q?'<div class="mu small" style="margin:10px 0 2px">In your collection</div>':'')+(l.map(o=>`<div class="trk"><div class="th" data-act="ppset" data-n="${esc(o.name)}">${artSm(artistArt(o.name)).replace('class="art sm"','class="art sm" style="border-radius:50%"')}<span class="sp ell"><b>${esc(o.name)}</b></span><span class="pill ${o.avg==null?'none':''}">${sc(o.avg)}</span></div></div>`).join(''));
+}
+function webList(){
+  if(pp.k!=='artists'||profQ.trim().length<2)return '';
+  const taken=new Set(prof().artists.filter(Boolean)),mine=new Set(artistList().map(o=>o.name));
+  const l=pWeb.list.filter(r=>!taken.has(r.artistName)&&!mine.has(r.artistName));
+  let h='<div class="mu small" style="margin:14px 0 2px">On Apple Music</div>';
+  if(pWeb.busy&&!l.length)return h+'<div class="mu small" style="padding:8px 0">Searching…</div>';
+  if(!l.length)return h+'<div class="mu small" style="padding:8px 0">No other artists found.</div>';
+  return h+l.map(r=>`<div class="trk"><div class="th" data-act="ppweb" data-n="${esc(r.artistName)}" data-id="${esc(r.artistId)}"><div class="art sm" style="border-radius:50%"><span>${esc((r.artistName||'?')[0])}</span></div><span class="sp" style="min-width:0"><div class="ell"><b>${esc(r.artistName)}</b></div><div class="ell mu small">${esc(r.primaryGenreName||'Artist')}</div></span><span class="mu" style="font-size:18px">＋</span></div></div>`).join('');
+}
+function webSearchArtists(q){
+  clearTimeout(pwT);
+  if(q.trim().length<2){pWeb={q:'',list:[],busy:false};return}
+  pWeb.busy=true;
+  pwT=setTimeout(async()=>{
+    const my=q.trim();
+    try{const d=await itunes('search?term='+encodeURIComponent(my)+'&entity=musicArtist&limit=8');
+      if(profQ.trim()!==my)return;pWeb={q:my,list:(d.results||[]).filter(r=>r.artistName&&r.artistId),busy:false}}
+    catch(e){pWeb={q:my,list:[],busy:false}}
+    const w=$('#pweb');if(w)w.innerHTML=webList();
+  },350);
+}
+async function fetchArtistArt(name,id){
+  try{const d=await itunes('lookup?id='+id+'&entity=album&limit=6');
+    const r=(d.results||[]).find(x=>x.artworkUrl100);
+    if(r){const pr=prof();pr.aart=pr.aart||{};pr.aart[name]=r.artworkUrl100.replace('100x100bb','300x300bb');pr.u=Date.now();save();if(view==='profile'&&!pp)render()}}
+  catch(e){}
 }
 function profPicker(p){
   const cur=p[pp.k][pp.s];
   return `<div class="row" style="margin-bottom:10px"><button class="sm ghost" data-act="ppback">‹ Profile</button><span class="sp"></span>${cur?`<button class="sm" data-act="ppdel" data-k="${pp.k}" data-s="${pp.s}" style="color:#ff7a66">Remove</button>`:''}</div>
-  <h1 style="margin-bottom:10px">Top 5 ${pp.k} · #${pp.s+1}</h1><input type="text" id="pq" placeholder="Search your collection" value="${esc(profQ)}" autocomplete="off" style="margin-bottom:6px"><div id="plist">${pickList()}</div>`;
+  <h1 style="margin-bottom:10px">Top 5 ${pp.k} · #${pp.s+1}</h1><input type="text" id="pq" placeholder="${pp.k==='artists'?'Search any artist':'Search your collection'}" value="${esc(profQ)}" autocomplete="off" style="margin-bottom:6px"><div id="plist">${pickList()}</div><div id="pweb">${webList()}</div>`;
 }
 function profileView(){
   const p=prof();if(pp)return profPicker(p);
   const R=ratedAlbums(),songs=Object.values(db.albums).reduce((n,a)=>n+a.tracks.filter(t=>avg(t)!=null).length,0),mean=R.length?R.reduce((x,a)=>x+albumScore(a.tracks),0)/R.length:null,name=db.me||(me&&me.username)||'Your profile';
-  let s=`<div class="row" style="gap:14px;margin-bottom:16px">${avatar(name,'var(--or)',64)}<div class="sp" style="min-width:0"><h1 style="margin:0" class="ell">${esc(name)}</h1><div class="mu small ell">${me&&me.username?'@'+esc(me.username):'On this device · sign in under Friends to sync'}</div></div><button class="sm ${profEdit?'pri':''}" data-act="profedit">${profEdit?'Done':'Edit'}</button></div>
+  let s=`<div class="row" style="gap:14px;margin-bottom:16px">${me&&me.username?`<span data-act="avpick" style="position:relative;cursor:pointer;flex:none">${avatar(name,'var(--or)',64,avUrl(p.avatar))}<span class="avcam">＋</span></span><input type="file" id="avfile" accept="image/*" hidden>`:avatar(name,'var(--or)',64)}<div class="sp" style="min-width:0"><h1 style="margin:0" class="ell">${esc(name)}</h1><div class="mu small ell">${me&&me.username?'@'+esc(me.username):'On this device · sign in under Friends to sync'}</div></div><button class="sm ${profEdit?'pri':''}" data-act="profedit">${profEdit?'Done':'Edit'}</button></div>
+  ${me&&me.username?`<div class="mu small" style="margin:-6px 0 6px">Who can open your profile</div><div class="seg">${[['public','Public'],['friends','Friends'],['private','Only me']].map(([v,l])=>`<button data-act="pvis" data-v="${v}" class="${(p.vis||'friends')===v?'on':''}">${l}</button>`).join('')}</div>`:''}
+  ${pmsg?`<div class="msg">${esc(pmsg)}</div>`:''}${me&&me.username?`<div class="row" style="margin:0 0 12px;gap:8px">${(p.vis||'friends')==='public'?`<button class="sm sp" data-act="plink">Copy profile link</button>`:`<span class="mu small sp">Set to Public to get a link anyone can open</span>`}<button class="sm" data-act="top5card">Share Top 5</button></div>`:`<div class="row" style="margin:0 0 12px"><button class="sm" data-act="top5card">Share Top 5</button></div>`}
   <div class="stats"><div><b>${R.length}</b><span>Albums</span></div><div><b>${songs}</b><span>Songs</span></div><div><b>${mean==null?'—':sc(mean)}</b><span>Avg score</span></div></div>`;
   s+=`<h2>Top 5 albums</h2><div class="top5">${p.albums.map((id,i)=>{const a=id&&db.albums[id];
     return a?`<div class="ptile" data-act="${profEdit?'ppick':'album'}" data-k="albums" data-s="${i}" data-id="${esc(a.id)}">${artHTML(a)}${albumScore(a.tracks)!=null?`<span class="pbadge">${sc(albumScore(a.tracks))}</span>`:''}${profEdit?`<span class="pdel" data-act="ppdel" data-k="albums" data-s="${i}">✕</span>`:''}</div>`
       :`<div class="ptile slot" data-act="ppick" data-k="albums" data-s="${i}">＋</div>`}).join('')}</div>`;
-  s+=`<h2>Top 5 artists</h2><div class="top5">${p.artists.map((n,i)=>{const ok=n&&Object.values(db.albums).some(a=>a.artist===n);
+  s+=`<h2>Top 5 artists</h2><div class="top5">${p.artists.map((n,i)=>{const ok=!!n;
     return ok?`<div><div class="ptile rnd" data-act="ppick" data-k="artists" data-s="${i}">${artHTML(artistArt(n))}${profEdit?`<span class="pdel" data-act="ppdel" data-k="artists" data-s="${i}">✕</span>`:''}</div><div class="plab">${esc(n)}</div></div>`
       :`<div class="ptile slot rnd" data-act="ppick" data-k="artists" data-s="${i}">＋</div>`}).join('')}</div>`;
-  if(R.length>=2){const bk=Array(10).fill(0);R.forEach(a=>{bk[Math.min(9,Math.floor(albumScore(a.tracks)))]++});const mx=Math.max(...bk);
-    s+=`<h2>Ratings</h2><div class="card"><div class="dist">${bk.map(n=>`<div class="db"><i style="height:${n?Math.max(10,n/mx*100):3}%;opacity:${n?.95:.25}"></i></div>`).join('')}</div><div class="dlab"><span>0</span><span>5</span><span>10</span></div></div>`}
+  if(R.length>=1){const bk=Array(10).fill(0);R.forEach(a=>{bk[Math.min(9,Math.floor(albumScore(a.tracks)))]++});const mx=Math.max(...bk);
+    s+=`<div class="row" style="margin:18px 0 8px"><h2 class="sp" style="margin:0">Ratings</h2><button class="sm ghost" data-act="ratings">See all ${R.length} ›</button></div><div class="card" data-act="ratings" style="cursor:pointer"><div class="dist">${bk.map(n=>`<div class="db"><i style="height:${n?Math.max(10,n/mx*100):3}%;opacity:${n?.95:.25}"></i></div>`).join('')}</div><div class="dlab"><span>0</span><span>5</span><span>10</span></div></div>`}
   if(R.length){const D=R.slice().sort((x,y)=>when(y)-when(x)).slice(0,12);
     s+=`<h2>Diary</h2><div class="card" style="padding:4px 12px">${D.map(a=>`<div class="trk"><div class="th" data-act="album" data-id="${esc(a.id)}">${artSm(a)}<span class="sp" style="min-width:0"><div class="ell"><b>${esc(a.title)}</b></div><div class="ell mu small">${esc(a.artist)}</div>${a.review?`<div class="ell small" style="color:var(--mu);font-style:italic">“${esc(a.review.slice(0,70))}”</div>`:''}</span><span class="mu small">${fdate(when(a))}</span><span class="pill">${sc(albumScore(a.tracks))}</span></div></div>`).join('')}</div>`}
   else s+=`<div class="empty" style="margin-top:18px">Rate an album and it shows up here.<br><br><button class="pri" data-act="tab" data-v="search">Add music</button></div>`;
   return s;
+}
+function ratingsView(){
+  const R=ratedAlbums().map(a=>{const ts=a.tracks.map(t=>({n:t.name,v:avg(t)})).filter(x=>x.v!=null);
+    return {a,sc:albumScore(a.tracks),hi:ts.slice().sort((x,y)=>y.v-x.v)[0],lo:ts.slice().sort((x,y)=>x.v-y.v)[0],n:ts.length}});
+  R.sort(rsort==='score'?(x,y)=>y.sc-x.sc:(x,y)=>when(y.a)-when(x.a));
+  let s=`<div class="row" style="margin-bottom:10px"><button class="sm ghost" data-act="ratback">‹ Profile</button></div><h1 style="margin-bottom:4px">Ratings</h1><div class="mu small" style="margin-bottom:12px">${R.length} album${R.length===1?'':'s'} rated</div>
+  <div class="seg"><button data-act="rsort" data-v="score" class="${rsort==='score'?'on':''}">Highest</button><button data-act="rsort" data-v="recent" class="${rsort==='recent'?'on':''}">Most recent</button></div>`;
+  if(!R.length)return s+'<div class="empty">Rate an album and it shows up here.</div>';
+  return s+`<div class="card" style="padding:0 12px">${R.map((r,i)=>`<div class="rrow" data-act="album" data-id="${esc(r.a.id)}"><div style="min-width:0"><div class="row" style="gap:8px;align-items:flex-start;flex-wrap:nowrap"><span class="rk">${rsort==='score'?i+1:''}</span>${artSm(r.a)}<div class="sp" style="min-width:0"><div class="ell"><b>${esc(r.a.title)}</b></div><div class="ell mu small">${esc(r.a.artist)}</div></div></div>
+    <div class="row" style="gap:8px;margin-top:10px;align-items:baseline"><span class="big">${sc(r.sc)}</span><span class="mu small">${r.n} song${r.n===1?'':'s'} · ${fdate(when(r.a))}</span></div>
+    <div class="bar"><i style="width:${r.sc*10}%"></i></div>
+    <div class="bd">${r.hi?`<div class="ell">▲ <b>${esc(r.hi.n)}</b> ${sc(r.hi.v)}</div>`:''}${r.lo&&r.n>1?`<div class="ell">▼ <b>${esc(r.lo.n)}</b> ${sc(r.lo.v)}</div>`:''}</div></div>
+    <div class="gr">${albumGraph(r.a,{slim:true})}</div></div>`).join('')}</div>`;
 }
 function collectionView(){
   let s=installCard()+segHead();if(sub==='folders')return s+foldersView();
@@ -1002,29 +1126,89 @@ function searchView(){
 
 
 function albumView(a){
-  const rated=albumScore(a.tracks)!=null;
-  let s=`<div class="row" style="margin-bottom:10px"><button class="sm ghost" data-act="back">‹ Back</button><span class="sp"></span>${rated?`<button class="sm" data-act="sharecard" data-kind="album">Share</button>`:``}<button class="sm pri" data-act="ratestart">${a.tracks.every(t=>avg(t)!=null)?'Rate again':a.tracks.some(t=>avg(t)!=null)?'Keep rating':'Rate album'}</button></div>
-  <div class="card hero"><div class="row" style="align-items:flex-start;gap:12px">${artWrap(a)}<div class="sp" style="min-width:0"><div class="ttl">${esc(a.title)}</div><div class="mu ell">${esc(a.artist)}</div></div><div style="text-align:right;flex:none"><div class="score" id="score">${sc(albumScore(a.tracks))}</div><div class="mu small" style="margin-top:3px">your score</div></div></div>
-  <div id="agraph" style="margin-top:10px">${albumGraph(a,{slim:true,sel:openTrack})}</div>
-  <label class="wt"><span><b>Weight by song length</b><small>Long songs count more, interludes less</small></span><input type="checkbox" class="tgl" data-act="weighted" ${db.weighted?'checked':''}></label></div>
-  ${friendsStrip(a)}<h2 style="margin-top:16px">Songs</h2><div class="card" style="padding:4px 12px">`;
-  a.tracks.forEach((t,i)=>{
-    s+=`<div class="trk"><div class="th" data-act="opensong" data-i="${i}"><span class="n">${t.n||i+1}</span><span class="sp ell">${esc(t.name)}</span><span class="mu small">${fmt(t.len)}</span><span class="pill ${avg(t)==null?'none':''}" id="b${i}">${sc(avg(t))}</span><span class="mu">›</span></div></div>`});
-  s+=`</div><h2>Your thoughts</h2><textarea id="rthoughts" placeholder="Write something about this album…" maxlength="2000">${esc(a.review||'')}</textarea>${folderChips(a)}${a.partial?`<div class="card"><div class="row"><div class="sp small">You’ve added ${a.tracks.length} of ${a.total||'?'} songs.</div><button class="sm" data-act="addfull">Add full album</button></div></div>`:''}
+  const rated=albumScore(a.tracks)!=null,fr=friendSeries(a),on=fr.filter(f=>ovl.has(f.name)),mins=Math.round(a.tracks.reduce((q,t)=>q+t.len,0)/60),cur=on.find(f=>f.name===lastOvl)||on[on.length-1],inF=db.folders.filter(f=>f.albumIds.includes(a.id));
+  const top=`<div class="row" style="margin-bottom:10px"><button class="sm ghost" data-act="back">‹ Back</button></div>
+  <div class="card hero"><div class="row" style="align-items:center;gap:14px">${artHTML(a).replace('class="art"','class="art hb"')}<div class="sp" style="min-width:0"><div class="ttl" style="font-size:21px">${esc(a.title)}</div><div class="mu ell" style="margin-top:2px">${esc(a.artist)}</div><div class="hmeta">${a.tracks.length} songs · ${mins} min</div><div style="display:flex;align-items:baseline;gap:6px;margin-top:6px"><span class="score" id="score">${sc(albumScore(a.tracks))}</span><span class="mu small">your score</span></div></div></div>
+  <div id="agraph" style="margin-top:10px">${albumGraph(a,{slim:true,sel:openTrack,friends:on})}</div>
+  <label class="wt" style="margin-top:6px;padding-top:8px"><span><b>Weight by song length</b></span><input type="checkbox" class="tgl" data-act="weighted" ${db.weighted?'checked':''}></label></div>`;
+  const pills=`<div class="pr2" style="margin-bottom:0"><button class="pl pri" data-act="ratestart">${a.tracks.every(t=>avg(t)!=null)?'Rate again':a.tracks.some(t=>avg(t)!=null)?'Keep rating':'Rate album'}</button>${rated?`<button class="pl" data-act="sharecard" data-kind="album">Share</button>`:''}</div><div class="pr2">${fr.length?`<div class="fl"><small>FRIENDS</small><div class="fpr">${fr.map(f=>`<button class="pl ${ovl.has(f.name)?'on':''}" data-act="ovl" data-n="${esc(f.name)}" title="${esc(f.name)}" style="${ovl.has(f.name)?`border-color:${f.color}`:''}">${avatar(f.name,f.color,24,f.pic)}<b style="color:${f.color}">${sc(f.score)}</b></button>`).join('')}</div></div>`:'<div class="fl"></div>'}<div class="rt"><button class="pl ${fdr||inF.length?'act':''}" data-act="fdtoggle">Folder${inF.length?' · '+inF.length:''}</button><button class="pl ${tdr||a.review?'act':''}" data-act="tdtoggle">Notes${a.review?' •':''}</button></div></div>
+  ${cur?`<button class="pl" data-act="compare" data-n="${esc(cur.name)}" data-id="${esc(a.id)}" style="margin:-4px 0 10px">Compare with ${esc(fnm(cur))} ›</button>`:''}
+  ${fdr?`<div class="card" style="margin-bottom:12px">${db.folders.map(f=>`<span class="chip ${f.albumIds.includes(a.id)?'in':''}" data-act="togglefolder" data-fid="${esc(f.id)}">${esc(f.name)}</span>`).join('')}<div class="row" style="margin-top:${db.folders.length?4:0}px"><input type="text" id="nfa" placeholder="New folder…"><button class="sm" data-act="newfolderalbum">+ Add</button></div></div>`:''}
+  ${tdr?`<textarea id="rthoughts" placeholder="Write something about this album…" maxlength="2000" style="margin-bottom:12px">${esc(a.review||'')}</textarea>`:''}`;
+  const songs=`<div class="card" style="padding:4px 12px">`+a.tracks.map((t,i)=>`<div class="trk"><div class="th" data-act="opensong" data-i="${i}"><span class="n">${t.n||i+1}</span><span class="sp ell">${esc(t.name)}</span><span class="mu small">${fmt(t.len)}</span><span class="pill ${avg(t)==null?'none':''}" id="b${i}">${sc(avg(t))}</span><span class="mu">›</span></div></div>`).join('')+`</div>`;
+  const tail=`${a.partial?`<div class="card"><div class="row"><div class="sp small">You’ve added ${a.tracks.length} of ${a.total||'?'} songs.</div><button class="sm" data-act="addfull">Add full album</button></div></div>`:''}
   <div style="text-align:center;margin-top:12px"><button class="sm ghost" data-act="remove" data-id="${esc(a.id)}">Remove from collection</button></div>`;
-  return s;
+  return top+pills+songs+tail;
 }
 
+let fp=null,pmsg='',fing=[];
+function fprofileView(){
+  if(!fp)return '';
+  let s=`<div class="row" style="margin-bottom:10px"><button class="sm ghost" data-act="fpback">‹ ${fp.pub?'Back':'Friends'}</button></div>`;
+  if(fp.loading)return s+'<div class="empty">Loading…</div>';
+  const c=fp.card;
+  if(fp.err||!c)return s+`<div class="empty">${fp.err?'Couldn’t load this profile.':'@'+esc(fp.name)+' hasn’t shared a profile with you.'}</div>`;
+  const tile=(x,rnd)=>x?`<div class="ptile${rnd?' rnd':''}">${artHTML({art:safeArt(x.art),title:x.t||x.n})}${x.s!=null?`<span class="pbadge">${sc(x.s)}</span>`:''}</div>`:'';
+  const al=(c.albums||[]).filter(Boolean),ar=(c.artists||[]).filter(Boolean),st=c.stats||{},di=c.diary||[];
+  s+=`<div class="row" style="gap:14px;margin-bottom:16px">${avatar(c.display_name||fp.name,'var(--or)',64,avUrl(c.avatar))}<div class="sp" style="min-width:0"><h1 style="margin:0" class="ell">${esc(c.display_name||fp.name)}</h1><div class="mu small ell">@${esc(fp.name)}${fp.pub?` · ${c.followers||0} follower${c.followers===1?'':'s'} · ${c.following||0} following`:''}</div></div>${fp.pub&&fp.uid&&!(me&&me.id===fp.uid)?(me&&me.username?`<button class="sm ${fp.following?'':'pri'}" data-act="follow">${fp.following?'Following':'Follow'}</button>`:''):''}</div>${fp.pub&&!(me&&me.username)?'<div class="mu small" style="margin:-6px 0 12px">Sign in under Friends to follow.</div>':''}
+  <div class="stats"><div><b>${st.albums||0}</b><span>Albums</span></div><div><b>${st.songs||0}</b><span>Songs</span></div><div><b>${st.avg==null?'—':sc(st.avg)}</b><span>Avg score</span></div></div>`;
+  if(al.length)s+=`<h2>Top albums</h2><div class="top5">${al.map(x=>`<div>${tile(x)}<div class="plab">${esc(x.t)}</div></div>`).join('')}</div>`;
+  if(ar.length)s+=`<h2>Top artists</h2><div class="top5">${ar.map(x=>`<div>${tile(x,1)}<div class="plab">${esc(x.n)}</div></div>`).join('')}</div>`;
+  if(di.length)s+=`<h2>Diary</h2><div class="card" style="padding:4px 12px">${di.map(x=>`<div class="trk"><div class="th">${artSm({art:safeArt(x.art),title:x.t})}<span class="sp" style="min-width:0"><div class="ell"><b>${esc(x.t)}</b></div><div class="ell mu small">${esc(x.a)}</div></span><span class="mu small">${fdate(x.at)}</span><span class="pill">${sc(x.s)}</span></div></div>`).join('')}</div>`;
+  return s;
+}
+async function uploadAvatar(f){
+  try{
+    const img=await new Promise((res,rej)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{URL.revokeObjectURL(u);res(i)};i.onerror=rej;i.src=u});
+    const m=Math.min(img.width,img.height),cv=document.createElement('canvas');cv.width=cv.height=256;
+    cv.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,256,256);
+    const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.85));
+    const path=me.id+'/'+Date.now()+'.jpg',{error}=await sb.storage.from('avatars').upload(path,blob,{contentType:'image/jpeg'});
+    if(error)throw error;
+    const pr=prof(),old=pr.avatar;pr.avatar=path;pr.u=Date.now();pmsg='';save();
+    if(old)Promise.resolve(sb.storage.from('avatars').remove([old])).catch(()=>{});
+  }catch(e){pmsg='Couldn’t upload that photo. Try a different one.'}
+  render();
+}
+async function copyProfileLink(){
+  const url=location.origin+location.pathname+'?u='+encodeURIComponent(me.username);
+  try{if(navigator.share){await navigator.share({url,title:'My Hearworm profile'});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(url);pmsg='Link copied: '+url}catch(e){pmsg='Your link: '+url}
+  render();
+}
+async function openPublic(name){
+  name=String(name||'').toLowerCase().replace(/[^a-z0-9_.-]/g,'').slice(0,40);
+  fp={uid:null,name,card:null,loading:true,err:false,pub:true,following:false};view='fprofile';render();
+  try{if(!sb)throw 0;const {data,error}=await sb.rpc('public_profile',{uname:name});if(error)throw error;
+    fp.card=data;if(data){fp.uid=data.user_id;if(me&&me.username&&me.id!==data.user_id){const r=await sb.from('follows').select('followee').eq('follower',me.id).eq('followee',data.user_id);fp.following=!!(r.data&&r.data.length)}}}
+  catch(e){fp.err=true}
+  fp.loading=false;if(view==='fprofile')render();
+}
+async function toggleFollow(){
+  if(!me||!me.username||!fp||!fp.pub||!fp.uid)return;
+  const c=fp.card;
+  if(fp.following){const {error}=await sb.from('follows').delete().eq('follower',me.id).eq('followee',fp.uid);if(!error){fp.following=false;c.followers=Math.max(0,(c.followers||1)-1)}}
+  else{const {error}=await sb.from('follows').insert({follower:me.id,followee:fp.uid});if(!error){fp.following=true;c.followers=(c.followers||0)+1}}
+  render();loadFollowing();
+}
+async function loadFollowing(){try{const {data,error}=await sb.rpc('my_following');if(error)throw error;fing=Array.isArray(data)?data:[];if(view==='friends')softRender()}catch(e){}}
+async function openFProfile(uid,name){
+  fp={uid,name,card:null,loading:true,err:false};view='fprofile';window.scrollTo(0,0);render();
+  try{const {data,error}=await sb.from('profile_top').select('display_name,albums,artists,stats,diary,visibility,avatar').eq('user_id',uid).maybeSingle();
+    if(error)throw error;fp.card=data}catch(e){fp.err=true}
+  fp.loading=false;if(view==='fprofile')render();
+}
 function friendsView(){
   let s='<h1>Friends</h1>'+accountCard()+cloudFriendsUI();
   if(db.friends.length)s+='<h2>Your friends</h2><div style="margin-bottom:10px">'+[['recent','Recent'],['az','A–Z'],['score','Highest'],['overlap','In common']].map(([v,l])=>`<span class="chip ${fsort===v?'in':''}" data-act="fsort" data-v="${v}">${l}</span>`).join('')+'</div>';
   db.friends.forEach((f,fi)=>{
     const col=COL[fi%COL.length];
-    s+=`<div class="card"><div class="row">${avatar(f.name,col,30,f.pic)}<b class="sp">${f.cloud?'@':''}${esc(f.name)}</b>${f.cloud?`<button class="sm ghost" data-act="unfriend" data-fid="${f.fid}">Remove</button>`:`<button class="sm ghost" data-act="rmfriend" data-i="${fi}">Remove</button>`}</div>`;
+    s+=`<div class="card"><div class="row">${avatar(f.name,col,30,f.pic)}<b class="sp">${f.cloud?'@':''}${esc(f.name)}</b>${f.cloud?`<button class="sm" data-act="fprofile" data-uid="${esc(f.uid)}" data-n="${esc(f.name)}">Profile</button><button class="sm ghost" data-act="unfriend" data-fid="${f.fid}">Remove</button>`:`<button class="sm ghost" data-act="rmfriend" data-i="${fi}">Remove</button>`}</div>`;
     const list=sortF(Object.values(f.albums).filter(fa=>albumScore(fa.tracks)!=null));
     if(!list.length)s+='<div class="mu small" style="margin-top:6px">No rated albums yet.</div>';
     else s+='<div style="margin-top:4px">'+list.map(fa=>friendRow(f,fa,col)).join('')+'</div>';
     s+='</div>'});
+  if(fing.length)s+='<h2>Following</h2><div class="card" style="padding:4px 12px">'+fing.map(f=>`<div class="trk"><div class="th" data-act="openpub" data-n="${esc(f.username)}">${avatar(f.display_name||f.username,'var(--or)',34,avUrl(f.avatar))}<span class="sp" style="min-width:0"><div class="ell"><b>${esc(f.display_name||f.username)}</b></div><div class="ell mu small">@${esc(f.username)}</div></span><span class="mu" style="font-size:20px">›</span></div></div>`).join('')+'</div>';
   s+=`<details class="card" ${codeOpen?'open':''} ontoggle="codeOpen=this.open"><summary class="mu">Share by code (no account needed)</summary><div style="margin-top:10px">
   <div class="mu small" style="margin-bottom:6px">Your name on shared codes</div><input type="text" id="me" placeholder="Name your friends will see" value="${esc(db.me)}">
   <div class="mu small" style="margin:12px 0 8px">Make a code and send it to a friend. They paste it below to see your ratings.</div><button class="pri" data-act="share">Make my code</button>${shareCode?`<textarea id="code" readonly style="margin-top:10px">${esc(shareCode)}</textarea><button class="sm" data-act="copy" style="margin-top:6px">Copy</button>`:''}
@@ -1194,9 +1378,9 @@ function render(){
   const y=window.scrollY;
   const a=db.albums[curId];
   let h;
-  if(view==='folder'&&curFolderObj())h=folderView(curFolderObj());else if(view==='album'&&a)h=albumView(a);else if(view==='cmp'&&a&&cmpS)h=compareView(a);else if(view==='search')h=searchView();else if(view==='rate'&&a&&rate)h=rateView(a);else if(view==='fview'&&fAlbum())h=friendAlbumView();else if(view==='friends')h=friendsView();else if(view==='profile')h=profileView();else{view='col';h=collectionView()}
+  if(view==='folder'&&curFolderObj())h=folderView(curFolderObj());else if(view==='album'&&a)h=albumView(a);else if(view==='cmp'&&a&&cmpS)h=compareView(a);else if(view==='search')h=searchView();else if(view==='rate'&&a&&rate)h=rateView(a);else if(view==='fview'&&fAlbum())h=friendAlbumView();else if(view==='friends')h=friendsView();else if(view==='profile')h=profileView();else if(view==='ratings')h=ratingsView();else if(view==='fprofile'&&fp)h=fprofileView();else{view='col';h=collectionView()}
   $('#app').innerHTML=h;
-  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===(view==='cmp'?(cmpS&&cmpS.back==='fview'?'friends':'col'):view==='album'||view==='folder'||view==='rate'?'col':view==='fview'?'friends':view)));
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===(view==='cmp'?(cmpS&&cmpS.back==='fview'?'friends':'col'):view==='album'||view==='folder'||view==='rate'?'col':view==='fview'||view==='fprofile'?'friends':view==='ratings'?'profile':view)));
   bindRate();document.body.classList.toggle('focus',view==='rate');window.scrollTo(0,y);
   document.querySelector('.tabs button[data-v=friends]').classList.toggle('has',cf.inc.length>0);
   const ta=(view==='album'||view==='rate'||view==='cmp')&&a?a:view==='fview'&&fAlbum()?fAlbum().fa:null;
@@ -1209,7 +1393,7 @@ function render(){
 function refresh(){
   const a=db.albums[curId];if(!a)return;
   if(view==='rate'){paintRate();return}
-  const ag=$('#agraph');if(ag)ag.innerHTML=albumGraph(a,{slim:true,sel:openTrack});
+  const ag=$('#agraph');if(ag)ag.innerHTML=albumGraph(a,{slim:true,sel:openTrack,friends:friendSeries(a).filter(f=>ovl.has(f.name))});
   const so=$('#score');if(so)so.textContent=sc(albumScore(a.tracks));
   a.tracks.forEach((t,i)=>{const b=$('#b'+i);if(b){b.textContent=sc(avg(t));b.classList.toggle('none',avg(t)==null)}});
 }
@@ -1224,7 +1408,7 @@ document.addEventListener('click',async e=>{
   const el=e.target.closest('[data-act]');if(!el)return;
   const act=el.dataset.act,a=db.albums[curId];
   if(act==='weighted')return;
-  if(act==='tab'){stopAudio();view=el.dataset.v;msg='';pv=null;curArtist=view==='search'?curArtist:null;cmsg='';openTrack=null;pp=null;profEdit=false;render()}
+  if(act==='tab'){stopAudio();view=el.dataset.v;msg='';pmsg='';pv=null;curArtist=view==='search'?curArtist:null;cmsg='';openTrack=null;pp=null;profEdit=false;render()}
   else if(act==='demo'){loadDemo();render()}
   else if(act==='sharecard'){openShare(el.dataset.kind,+el.dataset.i)}
   else if(act==='closesheet'){const sh=$('#sheet');if(sh)sh.remove();shareOpts=null}
@@ -1251,12 +1435,27 @@ document.addEventListener('click',async e=>{
   else if(act==='installgo'&&deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch(x){}deferredInstall=null;render()}
   else if(act==='installno'){try{localStorage.setItem('hearworm.noinstall','1')}catch(x){}render()}
   else if(act==='profedit'){profEdit=!profEdit;render()}
-  else if(act==='ppick'){pp={k:el.dataset.k,s:+el.dataset.s};profQ='';window.scrollTo(0,0);render()}
+  else if(act==='ppick'){pp={k:el.dataset.k,s:+el.dataset.s};profQ='';pWeb={q:'',list:[],busy:false};window.scrollTo(0,0);render()}
   else if(act==='ppback'){pp=null;render()}
-  else if(act==='ppset'&&pp){const pr=prof();if(pp.k==='albums')pr.albums[pp.s]=el.dataset.id;else pr.artists[pp.s]=el.dataset.n;pp=null;save();render()}
-  else if(act==='ppdel'){const pr=prof();pr[el.dataset.k][+el.dataset.s]=null;pp=null;save();render()}
+  else if(act==='pvis'){const pr=prof();pr.vis=el.dataset.v;pr.u=Date.now();save();render()}
+  else if(act==='fprofile'){openFProfile(el.dataset.uid,el.dataset.n)}
+  else if(act==='fpback'){const pub=fp&&fp.pub;fp=null;if(pub){try{history.replaceState(null,'',location.pathname)}catch(_){}view=me?'profile':'col'}else view='friends';window.scrollTo(0,0);render()}
+  else if(act==='follow'){toggleFollow()}
+  else if(act==='openpub'){openPublic(el.dataset.n)}
+  else if(act==='avpick'){const f=$('#avfile');if(f)f.click()}
+  else if(act==='plink'){copyProfileLink()}
+  else if(act==='top5card'){openTop5Share()}
+  else if(act==='fdtoggle'){fdr=!fdr;render()}
+  else if(act==='tdtoggle'){tdr=!tdr;render();if(tdr){const t=$('#rthoughts');if(t)t.focus()}}
+  else if(act==='ovl'){const n=el.dataset.n;if(ovl.has(n))ovl.delete(n);else{ovl.add(n);lastOvl=n}render()}
+  else if(act==='ratings'){view='ratings';window.scrollTo(0,0);render()}
+  else if(act==='ratback'){view='profile';window.scrollTo(0,0);render()}
+  else if(act==='rsort'){rsort=el.dataset.v;render()}
+  else if(act==='ppweb'&&pp){const pr=prof(),n=el.dataset.n;pr.artists[pp.s]=n;pr.u=Date.now();pp=null;pWeb={q:'',list:[],busy:false};save();render();fetchArtistArt(n,el.dataset.id)}
+  else if(act==='ppset'&&pp){const pr=prof();if(pp.k==='albums')pr.albums[pp.s]=el.dataset.id;else pr.artists[pp.s]=el.dataset.n;pr.u=Date.now();pp=null;save();render()}
+  else if(act==='ppdel'){const pr=prof();pr[el.dataset.k][+el.dataset.s]=null;pr.u=Date.now();pp=null;save();render()}
   else if(act==='back'){stopAudio();view=prevView||'col';if(view==='folder'&&!curFolderObj())view='col';openTrack=null;render()}
-  else if(act==='album'){prevView=(view==='folder'||view==='friends'||view==='fview'||view==='profile')?view:'col';curId=el.dataset.id;view='album';openTrack=null;msg='';hidden=new Set();window.scrollTo(0,0);render()}
+  else if(act==='album'){prevView=(view==='folder'||view==='friends'||view==='fview'||view==='profile'||view==='ratings')?view:'col';curId=el.dataset.id;view='album';openTrack=null;msg='';hidden=new Set();ovl=new Set();fdr=false;tdr=false;window.scrollTo(0,0);render()}
   else if(act==='opensong'){stopAudio();startRate(db.albums[curId],+el.dataset.i,{back:'album'})}
   else if(act==='song'){stopAudio();curId=el.dataset.id;startRate(db.albums[curId],+el.dataset.i,{back:'songs'})}
   else if(act==='rmsong'&&a&&rate){const t=a.tracks[rate.i],snap=JSON.parse(JSON.stringify(a)),b=rate.back;stopAudio();stopRateTimer();a.tracks.splice(rate.i,1);let gone=false;if(!a.tracks.length){delete db.albums[a.id];db.folders.forEach(f=>f.albumIds=f.albumIds.filter(x=>x!==a.id));gone=true}save();rate=null;openTrack=null;
@@ -1268,7 +1467,7 @@ document.addEventListener('click',async e=>{
     render()}
   else if(act==='pvback'){pv=null;msg='';render()}
   else if(act==='pickfull'&&pv){const m=pv.meta;msg='Loading tracks...';render();
-    try{curId=await addAlbum(m,pv.tracks);pv=null;prevView='search';view='album';openTrack=null;msg='';hidden=new Set();window.scrollTo(0,0)}catch(err){msg='Couldn’t load that album: '+err.message}
+    try{curId=await addAlbum(m,pv.tracks);pv=null;prevView='search';view='album';openTrack=null;msg='';hidden=new Set();ovl=new Set();fdr=false;tdr=false;window.scrollTo(0,0)}catch(err){msg='Couldn’t load that album: '+err.message}
     render()}
   else if(act==='addtrack'&&pv){const x=pv.tracks[+el.dataset.k];addTrack(pv.meta,x);toast('Added '+x.trackName+' — tap Open to rate it');render()}
   else if(act==='openpvsong'&&pv){const x=pv.tracks[+el.dataset.k],al=db.albums[String(pv.meta.collectionId)],i=al?al.tracks.findIndex(t=>t.id===String(x.trackId)):-1;if(i>=0){stopAudio();curId=al.id;startRate(al,i,{back:'search'})}}
@@ -1319,7 +1518,7 @@ document.addEventListener('click',async e=>{
     msg=results.length?'':fails.length>=3?'Couldn’t reach Apple’s search ('+fails[0].message+'). Check your connection, or try the demo album from the Collection tab.':'Nothing found for “'+q+'”.';
     render();$('#q').value=q}
   else if(act==='pick'){const r=(curArtist?disco:results)[+el.dataset.i];msg='Loading tracks…';render();
-    try{curId=await addAlbum(r);prevView='search';view='album';openTrack=null;msg='';hidden=new Set();window.scrollTo(0,0)}catch(err){msg='Couldn’t load that album: '+err.message}
+    try{curId=await addAlbum(r);prevView='search';view='album';openTrack=null;msg='';hidden=new Set();ovl=new Set();fdr=false;tdr=false;window.scrollTo(0,0)}catch(err){msg='Couldn’t load that album: '+err.message}
     render()}
   else if(act==='play'&&a){const i=+el.dataset.i;if(playing===i){stopAudio();render();return}stopAudio();
     audio=new Audio(a.tracks[i].preview);playing=i;audio.onended=()=>{playing=null;render()};
@@ -1350,8 +1549,9 @@ document.addEventListener('pointerdown',e=>{
   const up=()=>{repStop();document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up)};
   document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
 });
+document.addEventListener('change',e=>{if(e.target.id==='avfile'&&e.target.files[0])uploadAvatar(e.target.files[0])});
 document.addEventListener('input',e=>{
-  if(e.target.id==='pq'){profQ=e.target.value;const l=$('#plist');if(l)l.innerHTML=pickList();return}
+  if(e.target.id==='pq'){profQ=e.target.value;const l=$('#plist');if(l)l.innerHTML=pickList();if(pp&&pp.k==='artists'){webSearchArtists(profQ);const w=$('#pweb');if(w)w.innerHTML=webList()}return}
   if(e.target.id==='cf'){cfilter=e.target.value;const l=$('#clist');if(l){l.innerHTML=listHtml();bindSwipe(l)}return}
   const el=e.target,a=db.albums[curId];
   if(el.id==='rthoughts'&&a){a.review=el.value.slice(0,2000);clearTimeout(rvT);rvT=setTimeout(save,500);return}
@@ -1367,6 +1567,7 @@ document.addEventListener('change',e=>{
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const m={q:'search',nf:'newfolder',nfa:'newfolderalbum',em:'sendcode',cd:'verify',un:'saveuser',fu:'addfriendu'}[e.target.id];if(m)document.querySelector('[data-act='+m+']').click()});
 initCloud();
 render();
+{const u=new URLSearchParams(location.search).get('u');if(u)openPublic(u)}
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body>
