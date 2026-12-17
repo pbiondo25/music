@@ -16,6 +16,10 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg);touch-action:manipulation;-webkit-text-size-adjust:100%}
 input,textarea,select{font-size:16px!important}
+.shelf{display:flex;gap:12px;overflow-x:auto;margin:0 -14px;padding:2px 14px 6px;scroll-snap-type:x proximity;scroll-padding:0 14px;scrollbar-width:none}.shelf::-webkit-scrollbar{display:none}
+.sh{flex:none;width:128px;scroll-snap-align:start;cursor:pointer}.sh .shart .art,.sh .shart img{width:128px;height:128px;border-radius:20px;margin-bottom:8px;object-fit:cover}.sh .ell{max-width:128px;font-size:13px}
+.dempty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:36px 20px 10px;color:var(--mu)}.dempty svg{width:92px;height:92px;fill:none;stroke:var(--or);stroke-width:2.5;stroke-linecap:round;opacity:.9;margin-bottom:8px}.dempty svg .f{fill:var(--or);stroke:none}.dempty b{color:var(--tx);font-size:17px}.dempty span{font-size:14px}
+.dsk{display:flex;gap:12px;margin-top:24px;overflow:hidden}.dsk i{flex:none;width:128px;height:128px;border-radius:20px;background:var(--card);animation:dpulse 1.2s ease-in-out infinite alternate}@keyframes dpulse{to{opacity:.45}}
 body.onb .tabs{display:none}body.onb #app{padding-bottom:30px}
 .ob{min-height:calc(100vh - 60px);display:flex;flex-direction:column;padding-top:max(10px,env(safe-area-inset-top))}.ob .bd{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;animation:obin .35s ease both}@keyframes obin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .ob h1{font-size:34px;line-height:1.08;letter-spacing:-1px;margin:0}.ob p{color:var(--mu);font-size:16px;line-height:1.45;margin:0}.ob .viz{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:18px;margin-bottom:6px}
@@ -1145,6 +1149,44 @@ function artistView(){
 function artistRow(r,i){
   return `<div class="card" data-act="artist" data-i="${i}" style="cursor:pointer"><div class="row"><div class="art" style="border-radius:50%">${esc((r.artistName||'?')[0])}</div><div class="sp"><div class="ell"><b>${esc(r.artistName)}</b></div><div class="ell mu small">${esc(r.primaryGenreName||'Artist')}</div></div><span class="mu" style="font-size:20px">›</span></div></div>`;
 }
+/* ---------- discover shelves ---------- */
+const SHELVES=[{k:'top',t:'Popular right now'},{k:'hip',t:'Hip-hop',term:'hip hop'},{k:'ind',t:'Indie & alternative',term:'indie alternative'},{k:'rnb',t:'R&B & soul',term:'r&b soul'},{k:'rock',t:'Classic rock',term:'classic rock'},{k:'ele',t:'Electronic',term:'electronic dance'}];
+let DISC={data:null,busy:false},SH=[];
+const dayKey=()=>Math.floor(Date.now()/864e5);
+function discShuffle(a,seed){const r=a.slice();let x=seed%2147483647||1;for(let i=r.length-1;i>0;i--){x=x*48271%2147483647;const j=x%(i+1);[r[i],r[j]]=[r[j],r[i]]}return r}
+function discNorm(x){return x&&x.collectionId&&x.collectionName&&x.artworkUrl100?{collectionId:x.collectionId,collectionName:x.collectionName,artistName:x.artistName,artworkUrl100:x.artworkUrl100,trackCount:x.trackCount||0,releaseDate:x.releaseDate||''}:null}
+async function loadDisc(){
+  if(DISC.data||DISC.busy)return;
+  try{const c=JSON.parse(localStorage.getItem('hearworm.disc')||'null');if(c&&c.d===dayKey()&&c.data&&c.data.length){DISC.data=c.data;paintDisc();return}}catch(e){}
+  DISC.busy=true;paintDisc();
+  const out=[];
+  await Promise.all(SHELVES.map(async sh=>{
+    try{let list=[];
+      if(sh.k==='top'){
+        try{const r=await fetch('https://rss.applemarketingtools.com/api/v2/us/music/most-played/25/albums.json');const j=await r.json();
+          list=(j.feed.results||[]).map(x=>({collectionId:+x.id,collectionName:x.name,artistName:x.artistName,artworkUrl100:x.artworkUrl100,trackCount:0,releaseDate:x.releaseDate||''}))}catch(e){}
+      }
+      if(!list.length){const d=await itunes('search?term='+encodeURIComponent(sh.term||'top hits')+'&entity=album&media=music&limit=40');list=(d.results||[]).filter(x=>x.collectionType==='Album'||x.wrapperType==='collection')}
+      const seen=new Set(),items=[];list.map(discNorm).filter(Boolean).forEach(x=>{const k=x.collectionName.toLowerCase().replace(/ ?[\(\[].*$/,'')+'|'+x.artistName;if(!seen.has(k)){seen.add(k);items.push(x)}});
+      out.push({k:sh.k,t:sh.t,items:discShuffle(items,dayKey()+sh.k.length*7).slice(0,14)})}catch(e){}
+  }));
+  DISC.busy=false;
+  const ord=SHELVES.map(x=>x.k);out.sort((a,b)=>ord.indexOf(a.k)-ord.indexOf(b.k));
+  const good=out.filter(x=>x.items.length>=3);
+  if(good.length){DISC.data=good;try{localStorage.setItem('hearworm.disc',JSON.stringify({d:dayKey(),data:good}))}catch(e){}}
+  paintDisc();
+}
+function discHtml(){
+  const icon=`<div class="dempty"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26"/><circle cx="32" cy="32" r="9"/><circle cx="32" cy="32" r="2.5" class="f"/><path d="M32 6a26 26 0 0 1 22 12"/></svg><b>Find something to rate</b><span>Search an artist, album or song above.</span></div>`;
+  if(DISC.busy&&!DISC.data)return `<div class="dsk">${[0,1,2,3].map(()=>'<i></i>').join('')}</div>`+icon;
+  if(!DISC.data||!DISC.data.length)return icon;
+  SH=[];
+  return DISC.data.map(sh=>{
+    const items=sh.items.filter(x=>!(db.albums[String(x.collectionId)]&&!db.albums[String(x.collectionId)].partial));
+    if(items.length<3)return '';
+    return `<h2 style="margin:22px 0 10px">${esc(sh.t)}</h2><div class="shelf">${items.map(x=>{SH.push(x);return `<div class="sh" data-act="preview" data-d="${SH.length-1}"><div class="shart">${artHTML({art:safeArt((x.artworkUrl100||'').replace('100x100bb','300x300bb')),title:x.collectionName})}</div><div class="ell"><b>${esc(x.collectionName)}</b></div><div class="ell mu small">${esc(x.artistName)}</div></div>`}).join('')}</div>`}).join('');
+}
+function paintDisc(){const el=document.getElementById('disc');if(el)el.innerHTML=discHtml()}
 function searchView(){
   if(pv)return previewView();
   if(curArtist)return artistView();
@@ -1162,6 +1204,7 @@ function searchView(){
     const l=by(smode);if(have&&!l.length)s+=`<div class="msg">No ${names[smode].toLowerCase()} for this search.</div>`;
     l.forEach(x=>{s+=rowOf[smode](x.r,x.i)});
   }
+  if(!have&&!msg)s+=`<div id="disc">${discHtml()}</div>`;
   return s;
 }
 
@@ -1472,6 +1515,7 @@ function bindRate(){
 }
 
 function render(){applyAccent();
+  setTimeout(()=>{if(view==='search'&&!results.length&&!pv&&!curArtist&&!ob)loadDisc()},0);
   if(ob===null&&!db.onboarded&&!window.__obInit){window.__obInit=1;obInit()}
   document.body.classList.toggle('onb',!!ob);
   if(ob){$('#app').innerHTML=onboardView();return}
@@ -1568,7 +1612,7 @@ document.addEventListener('click',async e=>{
     if(b==='search')view='search';else if(b==='album'&&!gone)view='album';else{view='col';sub='songs'}render();
     toast('Removed '+t.name,'Undo',()=>{db.albums[snap.id]=snap;save();render()})}
   else if(act==='addfull'&&a){msg='Loading tracks...';render();try{await addAlbum({collectionId:a.id,collectionName:a.title,artistName:a.artist,artworkUrl100:a.art});msg=''}catch(err){msg='Couldn’t load that album: '+err.message}render()}
-  else if(act==='preview'){const r=(curArtist?disco:results)[+el.dataset.i];pv={meta:r,tracks:null};msg='';window.scrollTo(0,0);render();
+  else if(act==='preview'){const r=el.dataset.d!=null?SH[+el.dataset.d]:(curArtist?disco:results)[+el.dataset.i];if(!r)return;pv={meta:r,tracks:null};msg='';window.scrollTo(0,0);render();
     try{pv.tracks=await fetchTracks(r.collectionId);if(!pv.tracks.length)msg='No tracks found for that album.'}catch(err){msg='Couldn’t load songs ('+err.message+').'}
     render()}
   else if(act==='pvback'){pv=null;msg='';render()}
