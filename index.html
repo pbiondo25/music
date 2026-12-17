@@ -1151,14 +1151,14 @@ function artistRow(r,i){
 }
 /* ---------- discover shelves ---------- */
 const SHELVES=[{k:'top',t:'Popular right now'},{k:'hip',t:'Hip-hop',term:'hip hop'},{k:'ind',t:'Indie & alternative',term:'indie alternative'},{k:'rnb',t:'R&B & soul',term:'r&b soul'},{k:'rock',t:'Classic rock',term:'classic rock'},{k:'ele',t:'Electronic',term:'electronic dance'}];
-let DISC={data:null,busy:false},SH=[];
+let DISC={data:null,busy:false,fail:0,part:[]},SH=[];
 const dayKey=()=>Math.floor(Date.now()/864e5);
 function discShuffle(a,seed){const r=a.slice();let x=seed%2147483647||1;for(let i=r.length-1;i>0;i--){x=x*48271%2147483647;const j=x%(i+1);[r[i],r[j]]=[r[j],r[i]]}return r}
 function discNorm(x){return x&&x.collectionId&&x.collectionName&&x.artworkUrl100?{collectionId:x.collectionId,collectionName:x.collectionName,artistName:x.artistName,artworkUrl100:x.artworkUrl100,trackCount:x.trackCount||0,releaseDate:x.releaseDate||''}:null}
 async function loadDisc(){
-  if(DISC.data||DISC.busy)return;
+  if(DISC.data||DISC.busy||Date.now()-DISC.fail<60000)return;
   try{const c=JSON.parse(localStorage.getItem('hearworm.disc')||'null');if(c&&c.d===dayKey()&&c.data&&c.data.length){DISC.data=c.data;paintDisc();return}}catch(e){}
-  DISC.busy=true;paintDisc();
+  DISC.busy=true;DISC.part=[];paintDisc();
   const out=[];
   await Promise.all(SHELVES.map(async sh=>{
     try{let list=[];
@@ -1168,20 +1168,21 @@ async function loadDisc(){
       }
       if(!list.length){const d=await itunes('search?term='+encodeURIComponent(sh.term||'top hits')+'&entity=album&media=music&limit=40');list=(d.results||[]).filter(x=>x.collectionType==='Album'||x.wrapperType==='collection')}
       const seen=new Set(),items=[];list.map(discNorm).filter(Boolean).forEach(x=>{const k=x.collectionName.toLowerCase().replace(/ ?[\(\[].*$/,'')+'|'+x.artistName;if(!seen.has(k)){seen.add(k);items.push(x)}});
-      out.push({k:sh.k,t:sh.t,items:discShuffle(items,dayKey()+sh.k.length*7).slice(0,14)})}catch(e){}
+      const one={k:sh.k,t:sh.t,items:discShuffle(items,dayKey()+sh.k.length*7).slice(0,14)};out.push(one);if(one.items.length>=3){DISC.part.push(one);paintDisc()}}catch(e){}
   }));
   DISC.busy=false;
   const ord=SHELVES.map(x=>x.k);out.sort((a,b)=>ord.indexOf(a.k)-ord.indexOf(b.k));
   const good=out.filter(x=>x.items.length>=3);
-  if(good.length){DISC.data=good;try{localStorage.setItem('hearworm.disc',JSON.stringify({d:dayKey(),data:good}))}catch(e){}}
+  if(good.length){DISC.data=good;try{localStorage.setItem('hearworm.disc',JSON.stringify({d:dayKey(),data:good}))}catch(e){}}else DISC.fail=Date.now();
   paintDisc();
 }
 function discHtml(){
   const icon=`<div class="dempty"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26"/><circle cx="32" cy="32" r="9"/><circle cx="32" cy="32" r="2.5" class="f"/><path d="M32 6a26 26 0 0 1 22 12"/></svg><b>Find something to rate</b><span>Search an artist, album or song above.</span></div>`;
-  if(DISC.busy&&!DISC.data)return `<div class="dsk">${[0,1,2,3].map(()=>'<i></i>').join('')}</div>`+icon;
-  if(!DISC.data||!DISC.data.length)return icon;
+  const src=DISC.data||DISC.part;
+  if(DISC.busy&&!src.length)return `<div class="dsk">${[0,1,2,3].map(()=>'<i></i>').join('')}</div>`+icon;
+  if(!src.length)return icon;
   SH=[];
-  return DISC.data.map(sh=>{
+  return src.map(sh=>{
     const items=sh.items.filter(x=>!(db.albums[String(x.collectionId)]&&!db.albums[String(x.collectionId)].partial));
     if(items.length<3)return '';
     return `<h2 style="margin:22px 0 10px">${esc(sh.t)}</h2><div class="shelf">${items.map(x=>{SH.push(x);return `<div class="sh" data-act="preview" data-d="${SH.length-1}"><div class="shart">${artHTML({art:safeArt((x.artworkUrl100||'').replace('100x100bb','300x300bb')),title:x.collectionName})}</div><div class="ell"><b>${esc(x.collectionName)}</b></div><div class="ell mu small">${esc(x.artistName)}</div></div>`}).join('')}</div>`}).join('');
