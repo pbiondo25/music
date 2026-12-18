@@ -954,9 +954,9 @@ function friendAlbumView(){
   <div class="card" style="padding:4px 12px">${cmpRow(avatar(f.name,col,28,f.pic),nm,fs,'','',false,col)}${showMine?cmpRow(avatar('You','#e9e9ee',28),'You',ms,'','',false,'#e9e9ee'):''}</div>
   <h2>Songs</h2><div class="card" style="padding:4px 12px">`;
   fa.tracks.forEach((t,i)=>{const m=mtr[i],ma=m?avg(m):null;
-    s+=`<div class="trk"><div class="th" style="cursor:default"><span class="n">${t.n||i+1}</span><span class="sp ell">${esc(t.name)}</span><span class="mu small">${fmt(t.len)}</span>${showMine&&ma!=null?`<span class="pill" style="background:#e9e9ee2e;color:#e9e9ee">${sc(ma)}</span>`:''}<span class="pill ${avg(t)==null?'none':''}"${avg(t)==null?'':` style="background:${col}2e;color:${col}"`}>${sc(avg(t))}</span></div></div>`});
+    s+=`<div class="trk"><div class="th" data-act="frate" data-i="${i}"><span class="n">${t.n||i+1}</span><span class="sp ell">${esc(t.name)}</span>${showMine&&ma!=null?`<span class="pill" style="background:#e9e9ee2e;color:#e9e9ee">${sc(ma)}</span>`:''}<span class="pill ${avg(t)==null?'none':''}"${avg(t)==null?'':` style="background:${col}2e;color:${col}"`}>${sc(avg(t))}</span>${showMine&&ma!=null?'':'<span class="mu" style="font-size:18px;margin-left:2px">›</span>'}</div></div>`});
   s+='</div>';
-  if(!mine)s+='<div class="mu small" style="text-align:center;margin-top:10px">Add it to your collection to rate it and see your line next to theirs.</div>';
+  s+=`<div class="mu small" style="text-align:center;margin-top:10px">Tap a song to rate it yourself${mine?'':'. It will be added to your collection'}.</div>`;
   return s;
 }
 const artHTML=(a,big)=>`<div class="art${big?' big':''}">${a.art?`<img src="${esc(a.art)}" alt="" onerror="this.remove()">`:''}<span style="position:absolute;opacity:${a.art?0:1}">${esc((a.title||'?')[0])}</span></div>`;
@@ -998,7 +998,7 @@ const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigat
 const isIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let iosHint=false,ob=null,accOpen=false;
 const iosSteps=()=>`<ol style="margin:12px 0 2px;padding-left:20px;line-height:1.7;font-size:14px"><li>In <b>Safari</b>, tap the <b>•••</b> or the <b>lines icon</b> next to the web address</li><li>Tap <b>Share</b></li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b></li></ol><div class="mu small" style="margin-top:6px">Use Safari’s own menu. The share button inside Hearworm can’t show this option.</div>`;
-const OBS=['w0','w1','w2','install','auth','first'];
+const OBS=['w0','w1','w2','color','install','auth','first'];
 function obInit(){
   if(db.onboarded)return;
   if(Object.keys(db.albums).length||me){db.onboarded=true;rawSave();return}
@@ -1010,12 +1010,13 @@ function onboardView(){
   if(me&&me.username&&OBS.indexOf(ob.s)<OBS.indexOf('first'))ob.s='first';
   if(ob.s==='install'&&(!isIOS()||isStandalone()))ob.s='auth';
   if(ob.s==='auth'&&(!cloudOn()||!sb))ob.s='first';
-  const dots=st=>`<div class="obdots">${['w0','w1','w2','auth'].map(x=>`<i class="${x===st||(st==='install'&&x==='auth')?'on':''}"></i>`).join('')}</div>`;
+  const dots=st=>`<div class="obdots">${['w0','w1','w2','color','auth'].map(x=>`<i class="${x===st||(st==='install'&&x==='auth')?'on':''}"></i>`).join('')}</div>`;
   const nxt=(to,label)=>`<button class="pri big" data-act="obgo" data-to="${to}">${label||'Continue'}</button>`;
   const o=ob.s;
   if(o==='w0')return `<div class="ob"><div class="bd"><div class="viz"><svg viewBox="0 0 300 120" style="width:100%;height:auto"><defs><linearGradient id="og" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--or)" stop-opacity=".45"/><stop offset="1" stop-color="var(--or)" stop-opacity="0"/></linearGradient></defs><path d="M0 70 L40 70 L40 40 L80 40 L80 20 L130 20 L130 90 L180 90 L180 55 L240 55 L240 30 L300 30 L300 120 L0 120Z" fill="url(#og)"/><path d="M0 70 L40 70 L40 40 L80 40 L80 20 L130 20 L130 90 L180 90 L180 55 L240 55 L240 30 L300 30" fill="none" stroke="var(--or)" stroke-width="3" stroke-linejoin="round"/></svg></div><h1>Rate music the way it actually feels.</h1><p>Songs aren’t one number. Draw how each track moves, and Hearworm turns it into a score for the whole album.</p></div>${dots(o)}<div class="foot">${nxt('w1')}</div></div>`;
   if(o==='w1')return `<div class="ob"><div class="bd"><div class="viz" style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px">${[7.4,9.1,6.2,8.3,9.6].map(n=>`<div class="art" style="width:100%;height:auto;aspect-ratio:1;border-radius:50%;font-size:14px">${n}</div>`).join('')}</div><h1>Your taste, as a profile.</h1><p>Pick your Top 5 albums and artists, keep a diary of everything you rate, and share it as a card.</p></div>${dots(o)}<div class="foot">${nxt('w2')}</div></div>`;
-  if(o==='w2')return `<div class="ob"><div class="bd"><div class="viz" style="display:flex;justify-content:center;gap:0">${['var(--or)','#4d7cff','#2fd16b'].map((c,i)=>`<span style="width:54px;height:54px;border-radius:50%;background:${c};border:3px solid var(--card);margin-left:${i?-14:0}px;display:grid;place-items:center;font-weight:800;color:#fff">${'PMK'[i]}</span>`).join('')}</div><h1>Better with friends.</h1><p>Add friends, compare your scores album by album, and see how closely your taste matches.</p></div>${dots(o)}<div class="foot">${nxt(isIOS()&&!isStandalone()?'install':'auth','Get started')}</div></div>`;
+  if(o==='w2')return `<div class="ob"><div class="bd"><div class="viz" style="display:flex;justify-content:center;gap:0">${['var(--or)','#4d7cff','#2fd16b'].map((c,i)=>`<span style="width:54px;height:54px;border-radius:50%;background:${c};border:3px solid var(--card);margin-left:${i?-14:0}px;display:grid;place-items:center;font-weight:800;color:#fff">${'PMK'[i]}</span>`).join('')}</div><h1>Better with friends.</h1><p>Add friends, compare your scores album by album, and see how closely your taste matches.</p></div>${dots(o)}<div class="foot">${nxt('color','Get started')}</div></div>`;
+  if(o==='color')return `<div class="ob"><div class="bd"><h1>Pick your color.</h1><p>Make Hearworm yours. You can change it any time from your profile.</p><div class="card"><div class="swz" style="justify-content:center;gap:14px">${ACCS.map(c=>`<button class="sw2${accHex().toLowerCase()===c?' on':''}" data-act="accset" data-c="${c}" style="background:${c};width:48px;height:48px" aria-label="${c}"></button>`).join('')}<label class="sw2 cust" style="width:48px;height:48px" title="Custom"><input type="color" id="accpick" value="${accHex()}"></label></div></div></div>${dots(o)}<div class="foot">${nxt(isIOS()&&!isStandalone()?'install':'auth')}</div></div>`;
   if(o==='install')return `<div class="ob"><div class="bd"><h1>Add Hearworm to your Home Screen first.</h1><p>It opens full-screen like a real app, and it’s where your account and ratings will live. Do this before signing in so you only sign in once.</p><div class="card"><ol style="margin:0;padding-left:20px;line-height:1.8"><li>Open this page in <b>Safari</b></li><li>Tap the <b>•••</b> or the <b>lines icon</b> next to the web address</li><li>Tap <b>Share</b>, then <b>Add to Home Screen</b></li><li>Open <b>Hearworm</b> from your Home Screen to sign in</li></ol></div></div>${dots(o)}<div class="foot"><button class="ghost big" data-act="obgo" data-to="auth">Continue in browser instead</button></div></div>`;
   if(o==='auth')return `<div class="ob"><div class="bd"><h1>Make your account.</h1><p>So your ratings are backed up and your friends can find you. We’ll email you a 6-digit code. No password.</p>${accountCard()}</div>${dots(o)}<div class="foot"><button class="ghost big" data-act="obgo" data-to="first">Skip for now</button></div></div>`;
   return `<div class="ob"><div class="bd"><h1>${me&&me.username?'You’re in, @'+esc(me.username)+'.':'You’re all set.'}</h1><p>Start with an album you know well. Search it, then rate each song.</p></div><div class="foot"><button class="pri big" data-act="obdone" data-v="search">Add your first album</button><button class="ghost big" data-act="obdone" data-v="col">Look around first</button></div></div>`;
@@ -1365,6 +1366,7 @@ const rateEl=()=>rate?(rate.base+(rate.run?Date.now()-rate.ts:0))/1000:0;
 function stopRateTimer(){clearInterval(rateT);rateT=null}
 const r5=x=>Math.round(clamp(x,0,10)*2)/2;
 // a rated song with no points shows two dots at the thirds; they become real points the first time you touch one
+const startDot=t=>{const v=verts(t);return v?{start:true,t:0,v:v[0][1]}:null};
 const virtDots=t=>(!t.pts.length&&t.r!=null)?[{virt:0,t:t.len/3,v:t.r},{virt:1,t:2*t.len/3,v:t.r}]:[];
 function materialize(t){const a={t:Math.round(t.len/3),v:t.r},b={t:Math.round(2*t.len/3),v:t.r};t.pts.push(a,b);return[a,b]}
 const rateVal=a=>{const t=a.tracks[rate.i];return rate.run?(rate.cur!=null?rate.cur:avg(t)):avg(t)};
@@ -1372,7 +1374,7 @@ function valAt(t,x){const v=verts(t);if(!v)return null;x=clamp(x,0,t.len);for(le
 function parseTime(s){s=String(s).trim();let m=/^(\d+)[:.](\d{1,2})$/.exec(s);if(m)return+m[1]*60+Math.min(59,+m[2]);m=/^\d+$/.exec(s);return m?+s:null}
 function rateEnter(a,i){const t0=a.tracks[i];rate.modes=rate.modes||{};rate.mode=rate.modes[i]||'flow';stopRateTimer();rate.i=i;rate.selObj=null;rate.snap=null;rate.cur=null;rate.run=false;rate.base=0;rate.ts=0;openTrack=i;stopAudio()}
 function startRate(a,i,o){rate=Object.assign({modes:{},id:a.id,i:0,done:false,run:false,base:0,ts:0,cur:null,add:false,selObj:null,snap:null,single:false,back:'album'},o||{});curId=a.id;rateEnter(a,i);view='rate';window.scrollTo(0,0);render()}
-function rateExit(){stopRateTimer();stopAudio();const b=rate&&rate.back;rate=null;if(b==='search'){view='search';openTrack=null}else if(b==='songs'){view='col';sub='songs';openTrack=null}else{view='album';openTrack=null}window.scrollTo(0,0);render()}
+function rateExit(){stopRateTimer();stopAudio();const b=rate&&rate.back;rate=null;if(b==='search'){view='search';openTrack=null}else if(b==='songs'){view='col';sub='songs';openTrack=null}else if(b==='fview'&&fAlbum()){view='fview';openTrack=null}else{view='album';openTrack=null}window.scrollTo(0,0);render()}
 function audioSeek(){
   if(!rate)return;const a=db.albums[rate.id],t=a&&a.tracks[rate.i];if(!t)return;
   const el=rateEl();
@@ -1401,6 +1403,7 @@ function rateGraph(t){
   const {W,H,pl,pr,pt,pb}=SG,L=t.len,X=q=>pl+q/L*(W-pl-pr),Y=v=>pt+(10-v)/10*(H-pt-pb);
   let ov='';
   virtDots(t).forEach(d=>{ov+=`<circle cx="${X(d.t)}" cy="${Y(d.v)}" r="6.5" class="pc"/>`});
+  {const sd=startDot(t);if(sd)ov+=`<circle cx="${X(0)}" cy="${Y(sd.v)}" r="13" fill="var(--or2)"/><circle cx="${X(0)}" cy="${Y(sd.v)}" r="6.5" class="pc"/>`}
   if(rate.selObj&&t.pts.includes(rate.selObj))ov+=`<circle cx="${X(clamp(rate.selObj.t,0,L))}" cy="${Y(rate.selObj.v)}" r="11" fill="var(--or2)" stroke="var(--or)" stroke-width="1.5"/>`;
   ov+=`<line id="rph" x1="${X(rateEl())}" x2="${X(rateEl())}" y1="${pt}" y2="${H-pb}" stroke="var(--tx)" stroke-opacity="${rateEl()>0||rate.run?.85:.35}" stroke-width="1.6" stroke-dasharray="${rate.run?'':'4 3'}"/>`;
   return songGraph(t,[]).replace('</svg>',ov+'</svg>');
@@ -1408,7 +1411,7 @@ function rateGraph(t){
 const stp=(kind,d1,d2,mid)=>`<div class="stp"><button data-rep="${kind}" data-d="${d1}" aria-label="Back">‹</button>${mid}<button data-rep="${kind}" data-d="${d2}" aria-label="Forward">›</button></div>`;
 function rateEditor(t){
   const o=rate.selObj,none=t.r==null&&!t.pts.length;
-  if(!o||!t.pts.includes(o))return `<div class="dock"><div class="dk">${stp('ph',-1,1,`<input class="tin" id="rpos" value="${fmt(rateEl())}" inputmode="numeric" aria-label="Playhead time">`)}<button class="pri big sp" data-act="raddpt" ${none?'disabled style="opacity:.4"':''}>＋ Add point here</button></div><div class="mu small" style="text-align:center;margin-top:8px">${none?'Tap the graph to set a starting level':'Set the playhead, then add a point · or tap the graph'}</div></div>`;
+  if(!o||!t.pts.includes(o))return `<div class="dock"><div class="dk">${stp('ph',-1,1,`<input class="tin" id="rpos" value="${fmt(rateEl())}" inputmode="numeric" aria-label="Playhead time">`)}<button class="pri big sp" data-act="raddpt" ${none?'disabled style="opacity:.4"':''}>＋ Add point here</button></div><div class="mu small" style="text-align:center;margin-top:8px">${none?'Tap the graph to set a starting level':'Drag the left dot to move the start · tap the graph to add a point'}</div></div>`;
   return `<div class="dock sel"><div class="dk">${stp('pt',-1,1,`<input class="tin" id="rptime" value="${fmt(o.t)}" inputmode="numeric" aria-label="Point time">`)}${stp('pv',-.5,.5,`<div class="val" style="color:var(--or)">${sc(o.v)}</div>`).replace('›','+').replace('‹','−')}</div>
   <div class="dk" style="margin-top:8px"><div class="seg sp" style="margin:0"><button data-act="rptmode" data-v="gradual" class="${o.step?'':'on'}">Gradual</button><button data-act="rptmode" data-v="sudden" class="${o.step?'on':''}">Sudden</button></div><button class="sm" data-act="rptdel" style="color:#ff7a66;border-color:#5a2a22;padding:10px 12px">Remove</button><button class="sm pri" data-act="rptdone" style="padding:10px 14px">Done</button></div></div>`;
 }
@@ -1509,17 +1512,18 @@ function bindRate(){
     const toTV=(gp,t)=>({t:Math.round(clamp((gp.x-pl)/(W-pl-pr),0,1)*t.len),v:clamp(Math.round((10-(gp.y-pt)/(H-pt-pb)*10)*2)/2,0,10)});
     g.addEventListener('pointerdown',e=>{
       const t=T(),gp=geo(e);
-      const cands=t.pts.length?t.pts.map(q=>({p:q,t:q.t,v:q.v})):virtDots(t);
+      const cands=(t.pts.length?t.pts.map(q=>({p:q,t:q.t,v:q.v})):virtDots(t));const sd=startDot(t);if(sd)cands.push(sd);
       let best=null,bd=26;
       cands.forEach(c=>{const px=pl+clamp(c.t,0,t.len)/t.len*(W-pl-pr),py=pt+(10-c.v)/10*(H-pt-pb),d=Math.hypot(px-gp.x,py-gp.y);if(d<bd){bd=d;best=c}});
       let obj=null;
+      if(best&&best.start){drag={start:true};rate.selObj=null;try{g.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();return}
       if(best)obj=best.virt!=null?materialize(t)[best.virt]:best.p;
       else if(t.r==null&&!t.pts.length){t.r=toTV(gp,t).v;save();paintRate();e.preventDefault();return}
       else if(t.r!=null){if(!t.pts.length)materialize(t);const n=toTV(gp,t);obj={t:n.t,v:n.v};t.pts.push(obj)}
       if(!obj)return;
       drag=obj;rate.selObj=obj;try{g.setPointerCapture(e.pointerId)}catch(_){}paintRate();e.preventDefault();
     });
-    g.addEventListener('pointermove',e=>{if(!drag)return;const n=toTV(geo(e),T());drag.t=n.t;drag.v=n.v;paintRate()});
+    g.addEventListener('pointermove',e=>{if(!drag)return;const n=toTV(geo(e),T());if(drag.start){const tt=T();if(tt.r==null&&tt.pts.length){tt.r=tt.pts.slice().sort((a,b)=>a.t-b.t)[0].v}tt.r=n.v;paintRate();return}drag.t=n.t;drag.v=n.v;paintRate()});
     const end=()=>{if(!drag)return;drag=null;sortPts(T());save();paintRate()};
     g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
   }
@@ -1657,6 +1661,12 @@ document.addEventListener('click',async e=>{
   else if(act==='fsort'){fsort=el.dataset.v;render()}
   else if(act==='falbum'){fcur={name:el.dataset.n,id:el.dataset.id,from:view};view='fview';window.scrollTo(0,0);render()}
   else if(act==='fback'){view=fcur&&fcur.from==='fprofile'&&fp?'fprofile':'friends';window.scrollTo(0,0);render()}
+  else if(act==='frate'){const x=fAlbum();if(x){const fa=x.fa,i=+el.dataset.i;
+    if(!db.albums[fa.id]){let ok=false;
+      if(!fa.partial&&/^\d+$/.test(String(fa.id))){try{await addAlbum({collectionId:fa.id,collectionName:fa.title,artistName:fa.artist,artworkUrl100:fa.art});ok=true}catch(err){}}
+      if(!ok){const t=fa.tracks.map(q=>({id:String(q.id),name:q.name,len:q.len,preview:'',n:q.n||0,d:q.d||1,r:null,pts:[]}));
+        db.albums[fa.id]={id:fa.id,title:fa.title,artist:fa.artist,art:fa.art,added:Date.now(),partial:!!fa.partial,total:fa.total||t.length,tracks:t};save()}}
+    const m=db.albums[fa.id];if(m){let k=m.tracks.findIndex(q=>String(q.id)===String(fa.tracks[i].id));if(k<0)k=Math.min(i,m.tracks.length-1);startRate(m,k,{back:'fview'})}}}
   else if(act==='addfa'){const x=fAlbum();if(x){const fa=x.fa;let ok=false;
     if(!fa.partial&&/^\d+$/.test(String(fa.id))){try{await addAlbum({collectionId:fa.id,collectionName:fa.title,artistName:fa.artist,artworkUrl100:fa.art});ok=true}catch(err){}}
     if(!ok){const t=fa.tracks.map(q=>({id:String(q.id),name:q.name,len:q.len,preview:'',n:q.n||0,d:q.d||1,r:null,pts:[]}));
