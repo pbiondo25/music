@@ -32,6 +32,15 @@ input:focus-visible,textarea:focus-visible{outline-offset:0}
 .dsk{display:flex;gap:12px;margin-top:24px;overflow:hidden}.dsk i{flex:none;width:128px;height:128px;border-radius:20px;background:var(--card);animation:dpulse 1.2s ease-in-out infinite alternate}@keyframes dpulse{to{opacity:.45}}
 body.onb .tabs{display:none}body.onb #app{padding-bottom:30px}
 .ob{min-height:calc(100vh - 60px);display:flex;flex-direction:column;padding-top:max(10px,env(safe-area-inset-top))}.ob .bd{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;animation:obin .35s ease both}@keyframes obin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.wel{position:relative;align-items:center;text-align:center;justify-content:center;overflow:hidden}
+.wel:before{content:"";position:absolute;left:50%;top:32%;width:340px;height:340px;transform:translate(-50%,-50%);background:radial-gradient(circle,color-mix(in srgb,var(--or) 38%,transparent) 0,color-mix(in srgb,var(--or) 10%,transparent) 42%,transparent 68%);pointer-events:none}
+.wel .lg{position:relative;width:132px;height:132px;border-radius:38px;display:grid;place-items:center;background:linear-gradient(155deg,color-mix(in srgb,var(--or) 26%,#15151a),#0c0c10 78%);border:1px solid color-mix(in srgb,var(--or) 55%,transparent);box-shadow:0 22px 60px color-mix(in srgb,var(--or) 40%,transparent),inset 0 1px 0 rgba(255,255,255,.16)}
+.wel .lg svg{width:96px;height:auto;overflow:visible;filter:drop-shadow(0 0 10px color-mix(in srgb,var(--or) 70%,transparent))}
+.wel .lg path{stroke-dasharray:140;stroke-dashoffset:140;animation:wdraw 1.4s .25s cubic-bezier(.3,.7,.2,1) forwards}.wel .lg circle{opacity:0;animation:wpop .4s 1.45s ease forwards}
+@keyframes wdraw{to{stroke-dashoffset:0}}@keyframes wpop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
+.wel .wm{margin-top:26px;font-size:13px;font-weight:700;letter-spacing:.5em;padding-left:.5em;color:var(--or)}
+.wel h1{margin-top:10px;font-size:40px;background:linear-gradient(180deg,#fff 30%,color-mix(in srgb,var(--or) 55%,#fff));-webkit-background-clip:text;background-clip:text;color:transparent}
+.wel .hl{width:46px;height:3px;border-radius:2px;background:var(--or);margin:18px auto 2px;box-shadow:0 0 16px var(--or)}
 .ob h1{font-size:34px;line-height:1.08;letter-spacing:-1px;margin:0}.ob p{color:var(--mu);font-size:16px;line-height:1.45;margin:0}.ob .viz{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:18px;margin-bottom:6px}
 .obdots{display:flex;gap:6px;justify-content:center;margin:18px 0 14px}.obdots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.obdots i.on{background:var(--or);width:20px;border-radius:4px}
 .ob .foot{display:flex;flex-direction:column;gap:10px;padding-bottom:10px}.ob .big{height:56px;font-size:17px;width:100%}
@@ -809,10 +818,18 @@ function spaced(x,t,X,Y,sp,align){
   let cx=align==='center'?X-w/2:align==='right'?X-w:X;const al=x.textAlign;x.textAlign='left';
   for(const ch of t){x.fillText(ch,cx,Y);cx+=x.measureText(ch).width+sp}x.textAlign=al;return w;
 }
+function logoPts(){
+  /* a jagged "W" that doubles as a waveform and a worm: key peaks and troughs with small graph-like steps along each stroke */
+  const K=[[0,-12],[11,13],[23,-7],[35,13],[46,-12]],out=[[0,-12]];
+  for(let i=1;i<K.length;i++){const [x0,y0]=K[i-1],[x1,y1]=K[i];
+    [.3,.7].forEach((t,j)=>{const jx=(j%2?1:-1)*.9,jy=(j%2?-1:1)*1.7;out.push([x0+(x1-x0)*t+jx,y0+(y1-y0)*t+jy])});
+    out.push([x1,y1])}
+  return out;
+}
 function brandMark(x,cx,cy,acc,sc2){
-  x.save();x.translate(cx,cy);x.scale(sc2,sc2);x.strokeStyle=acc;x.lineWidth=6;x.lineCap='round';x.lineJoin='round';
-  x.beginPath();for(let i=0;i<=40;i++){const t=i/40,px=t*46,py=-Math.sin(t*Math.PI*3+.6)*(5+9*t);i?x.lineTo(px,py):x.moveTo(px,py)}x.stroke();
-  x.fillStyle=acc;x.beginPath();x.arc(46,-Math.sin(Math.PI*3+.6)*14,5,0,7);x.fill();x.restore();
+  x.save();x.translate(cx,cy);x.scale(sc2,sc2);x.strokeStyle=acc;x.lineWidth=4.6;x.lineCap='round';x.lineJoin='round';
+  const P=logoPts();x.beginPath();P.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke();
+  x.fillStyle=acc;const e=P[P.length-1];x.beginPath();x.arc(e[0],e[1],4.8,0,7);x.fill();x.restore();
 }
 function drawGraph(x,g){
   const {x0,y0,w,h,padT,padB,series,acc,A}=g;
@@ -1131,6 +1148,11 @@ function obInit(){
 }
 function obGo(st){ob.s=st;window.scrollTo(0,0);render()}
 function obDone(v){db.onboarded=true;rawSave();ob=null;if(v)view=v;window.scrollTo(0,0);render()}
+function logoSvg(){
+  const P=logoPts(),d=P.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+','+q[1].toFixed(1)).join(''),e=P[P.length-1];
+  const bars=[4,9,15,8,19,12,22,10,17,7,13,5].map((h,i)=>`<line x1="${(i*4.2).toFixed(1)}" x2="${(i*4.2).toFixed(1)}" y1="${(-h/2*1.25).toFixed(1)}" y2="${(h/2*1.25).toFixed(1)}" stroke="var(--or)" stroke-opacity=".28" stroke-width="2" stroke-linecap="round"/>`).join('');
+  return `<svg viewBox="-8 -22 62 44" aria-hidden="true"><g>${bars}</g><path d="${d}" fill="none" stroke="var(--or)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" pathLength="140"/><circle cx="${e[0]}" cy="${e[1]}" r="3.8" fill="var(--or)"/></svg>`;
+}
 function onboardView(){
   if(me&&me.username&&OBS.indexOf(ob.s)<OBS.indexOf('first'))ob.s='first';
   if(ob.s==='install'&&(!isIOS()||isStandalone()))ob.s='auth';
@@ -1144,7 +1166,7 @@ function onboardView(){
   if(o==='color')return `<div class="ob"><div class="bd"><h1>Pick your color.</h1><p>Make Hearworm yours. You can change it any time from your profile.</p><div class="card"><div class="swz" style="justify-content:center;gap:14px">${ACCS.map(c=>`<button class="sw2${accHex().toLowerCase()===c?' on':''}" data-act="accset" data-c="${c}" style="background:${c};width:48px;height:48px" aria-label="${c}"></button>`).join('')}<label class="sw2 cust" style="width:48px;height:48px" title="Custom"><input type="color" id="accpick" value="${accHex()}"></label></div></div></div>${dots(o)}<div class="foot">${nxt(isIOS()&&!isStandalone()?'install':'auth')}</div></div>`;
   if(o==='install')return `<div class="ob"><div class="bd"><h1>Add Hearworm to your Home Screen first.</h1><p>It opens full-screen like a real app, and it’s where your account and ratings will live. Do this before signing in so you only sign in once.</p><div class="card"><ol style="margin:0;padding-left:20px;line-height:1.8"><li>Open this page in <b>Safari</b></li><li>Tap the <b>•••</b> or the <b>lines icon</b> next to the web address</li><li>Tap <b>Share</b>, then <b>Add to Home Screen</b></li><li>Open <b>Hearworm</b> from your Home Screen to sign in</li></ol></div></div>${dots(o)}<div class="foot"><button class="ghost big" data-act="obgo" data-to="auth">Continue in browser instead</button></div></div>`;
   if(o==='auth')return `<div class="ob"><div class="bd"><h1>Make your account.</h1><p>So your ratings are backed up and your friends can find you. We’ll email you a 6-digit code. No password.</p>${accountCard()}</div>${dots(o)}<div class="foot"><button class="ghost big" data-act="obgo" data-to="first">Skip for now</button></div></div>`;
-  return `<div class="ob"><div class="bd"><h1>${me&&me.username?'You’re in, @'+esc(me.username)+'.':'You’re all set.'}</h1><p>Take a 30-second tour: we’ll rate an album together, make a share card, and look at friends.</p></div><div class="foot"><button class="pri big" data-act="tourgo">Show me how it works</button><button class="ghost big" data-act="obdone" data-v="search">Skip, I’ll add my own album</button></div></div>`;
+  return `<div class="ob wel"><div class="bd" style="align-items:center"><div class="lg">${logoSvg()}</div><div class="wm">HEARWORM</div><h1>${me&&me.username?'Welcome, @'+esc(me.username)+'.':'Welcome to Hearworm.'}</h1><div class="hl"></div><p style="max-width:300px">Rate every song. See every album as a graph. Share it with your people.</p></div><div class="foot" style="width:100%;position:relative"><button class="pri big" data-act="tourgo">Show me how it works</button><button class="ghost big" data-act="obdone" data-v="search">Skip, I’ll add my own album</button></div></div>`;
 }
 function installCard(){
   let off=false;try{off=localStorage.getItem('hearworm.noinstall')==='1'}catch(e){}
@@ -1790,18 +1812,13 @@ function tourGo(i){
   tourPaint();
 }
 const TOUR=[
- {k:'intro',modal:true,title:'Let’s rate an album',text:'A quick tour. We’ll use Baby Keem’s Ca$ino so you can see how rating, graphs, sharing and friends work. You can skip any time.',cta:'Start',setup(){tour.loading=true;tourPaint();tourLoad().then(id=>{tour.aid=id;tour.loading=false;tourPaint()})}},
- {k:'album',v:['album'],sel:'[data-act=ratestart]',title:'This is an album',text:'Every song gets its own score. Tap Rate album to start with the first song.',setup(){rate=null;curId=tour.aid;view='album';window.scrollTo(0,0);render()}},
- {k:'quick',v:['rate'],sel:'#rscore',title:'Quick rate',text:'Use + and − or drag the slider to score the song. Tap the big number to type an exact score like 7.35. Try it.',setup(){const a=tourA();if(!rate||rate.id!==a.id)startRate(a,0,{back:'album'});rate.modes[rate.i]='quick';rate.mode='quick';render()}},
- {k:'flow',v:['rate'],sel:'.rwrap .seg [data-act=ratemode][data-v=flow]',title:'Flow, for a second listen',text:'If a song changes halfway through, switch to Flow and draw how it feels over time. Quick rate on your first listen, Flow when you come back.',setup(){const a=tourA();tourSeed(a,[8.5]);render()}},
- {k:'next',v:['rate'],sel:'#rnext',title:'Keep going',text:'Tap Next song to move through the album. You can stop any time and finish later.',setup(){render()}},
- {k:'graph',v:['album'],sel:'#agraph',title:'Your album graph',text:'Every song is a slice of the line. Your album score is the average of your songs. We filled in a few sample scores so you can see it.',setup(){const a=tourA();tourSeed(a,[8.5,7,9,6.5,8,7.5]);if(rate){stopRateTimer();stopAudio();rate=null}curId=a.id;view='album';window.scrollTo(0,0);render()}},
- {k:'share',v:['album'],sel:'[data-act=sharecard][data-kind=album]',title:'Share it',text:'Make a card of your album for your story or group chat.',setup(){const sh=$('#sheet');if(sh)sh.remove();shareOpts=null;view='album';render()}},
- {k:'card',v:['album'],sel:'#cardbox',title:'Save or send',text:'Pick Square or Story, then tap Save or share image. On iPhone, choose Save Image to put it in Photos.',setup(){openShare('album')}},
- {k:'friends',v:['friends'],sel:'#fsq,.fempty,.tabs [data-v=friends]',title:'Friends',text:'Search a username, send an invite link, or swap a friend code to add people. Sign in first if you haven’t.',setup(){const sh=$('#sheet');if(sh)sh.remove();shareOpts=null;view='friends';window.scrollTo(0,0);render()}},
- {k:'friends2',v:['friends'],title:'See how they rate',text:'Tap a friend to see their score spread, Top 5 albums and artists, and a diary of everything they’ve rated. Friend activity shows what they rated most recently.',setup(){render()}},
- {k:'friends3',v:['friends'],title:'Rate what they rate',text:'Open any album a friend rated, then tap a song to see their graph. Flip on yours to compare, or tap Rate it to add your own score.',setup(){render()}},
- {k:'done',modal:true,done:true,title:'You’re ready',text:'That’s it. Want to keep Ca$ino in your collection? Your own ratings stay; the sample scores we added will be cleared.',setup(){tourPaint()}}
+ {k:'intro',modal:true,title:'Rate your first album',text:'A 30-second tour using Baby Keem’s Ca$ino. Skip any time.',cta:'Start',setup(){tour.loading=true;tourPaint();tourLoad().then(id=>{tour.aid=id;tour.loading=false;tourPaint()})}},
+ {k:'album',v:['album'],sel:'[data-act=ratestart]',title:'1. Open an album',text:'Tap Rate album to start scoring its songs.',setup(){rate=null;curId=tour.aid;view='album';window.scrollTo(0,0);render()}},
+ {k:'rate',v:['rate'],sel:'#rscore',title:'2. Score each song',text:'Tap + or − or drag the slider, then Next song. On a second listen, switch to Flow to draw how a song changes.',setup(){const a=tourA();if(!rate||rate.id!==a.id)startRate(a,0,{back:'album'});rate.modes[rate.i]='quick';rate.mode='quick';render()}},
+ {k:'graph',v:['album'],sel:'#agraph',title:'3. See your graph',text:'Each slice is a song, and your album score is their average. We added sample scores so it isn’t empty.',setup(){const a=tourA();tourSeed(a,[8.5,7,9,6.5,8,7.5]);if(rate){stopRateTimer();stopAudio();rate=null}curId=a.id;view='album';window.scrollTo(0,0);render()}},
+ {k:'share',v:['album'],sel:'#cardbox',title:'4. Share a card',text:'Save it or send it to your story or group chat.',setup(){const a=tourA();tourSeed(a,[8.5,7,9,6.5,8,7.5]);curId=a.id;view='album';render();openShare('album')}},
+ {k:'friends',v:['friends'],sel:'[data-act=fsadd],.fempty [data-act],[data-act=tab][data-v=friends]',title:'5. Add friends',text:'Tap Add to search a username, send an invite link or share your code. Then open a friend to see their Top 5 and rate songs they rated.',setup(){const sh=$('#sheet');if(sh)sh.remove();shareOpts=null;view='friends';window.scrollTo(0,0);render()}},
+ {k:'done',modal:true,done:true,title:'You’re ready',text:'Keep Ca$ino in your collection? Your sample scores will be cleared either way.',setup(){tourPaint()}}
 ];
 function startTour(){tour={i:0,aid:null,loading:false,painted:null};tourGo(0)}
 function endTour(keep){
