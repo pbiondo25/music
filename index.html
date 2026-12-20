@@ -16,6 +16,14 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg);touch-action:manipulation;-webkit-text-size-adjust:100%}
 input,textarea,select{font-size:16px!important}
+#offb{position:fixed;top:0;left:0;right:0;z-index:50;background:#3a2410;color:#ffd9b8;font-size:13px;text-align:center;padding:calc(6px + env(safe-area-inset-top)) 14px 6px;transform:translateY(-110%);transition:transform .25s}#offb.on{transform:none}
+.sm,.chip,.lnk,.accbtn,.sw2,.seg button,.stp button{position:relative}
+.sm::after,.chip::after,.lnk::after{content:'';position:absolute;left:-4px;right:-4px;top:-8px;bottom:-8px}
+.lnk{display:inline-block}
+.stp button{min-width:44px;min-height:44px}
+:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+input:focus-visible,textarea:focus-visible{outline-offset:0}
+.sw2::after,.accbtn::after{content:'';position:absolute;inset:-4px}
 #rtin{width:4.4ch;min-width:150px;max-width:100%;background:transparent;border:0;border-bottom:3px solid var(--or);border-radius:0;color:var(--or);font:inherit;font-size:inherit!important;line-height:1;height:auto;text-align:center;padding:0;letter-spacing:inherit;outline:none;-webkit-appearance:none}
 .qwrap .row:has(#rtin) .big{display:none}
 .shelf{display:flex;gap:12px;overflow-x:auto;margin:0 -14px;padding:2px 14px 6px;scroll-snap-type:x proximity;scroll-padding:0 14px;scrollbar-width:none}.shelf::-webkit-scrollbar{display:none}
@@ -1599,6 +1607,40 @@ function bindRate(){
   }
 }
 
+/* ---------- history: phone Back button and swipe-back ---------- */
+const ROOTS=['col','search','friends','profile'];
+let NAV=[],navLock=false,navSkip=0;
+const snapNow=()=>({v:view,id:['album','rate','cmp'].includes(view)?curId:null,fo:view==='folder'?curFolder:null,fc:fcur&&(view==='fview'||view==='cmp')?{n:fcur.name,i:fcur.id,f:fcur.from}:null,fpu:fp&&view==='fprofile'?{u:fp.uid,n:fp.name,p:!!fp.pub}:null,pv:view==='search'&&!!pv,ar:view==='search'&&curArtist?curArtist.id:null,cm:view==='cmp'?(cmpS&&cmpS.back==='fview'?'fview':'album'):null});
+const snapKey=q=>JSON.stringify([q.v,q.id,q.fo,q.fc&&q.fc.i,q.fc&&q.fc.n,q.fpu&&q.fpu.u,q.pv,q.ar,q.cm]);
+function navSync(){
+  if(navLock||ob)return;
+  const sn=snapNow(),k=snapKey(sn),top=NAV[NAV.length-1];
+  if(!top){NAV=[{s:sn,k}];try{history.replaceState({i:0},'')}catch(e){}return}
+  if(top.k===k){top.s=sn;return}
+  const prev=NAV[NAV.length-2];
+  if(prev&&prev.k===k){NAV.pop();navSkip++;try{history.back()}catch(e){navSkip=0}setTimeout(()=>{navSkip=0},400);return}
+  if(ROOTS.includes(sn.v)&&ROOTS.includes(top.s.v)){NAV[NAV.length-1]={s:sn,k};try{history.replaceState({i:NAV.length-1},'')}catch(e){}return}
+  NAV.push({s:sn,k});try{history.pushState({i:NAV.length-1},'')}catch(e){}
+}
+function applySnap(q){
+  stopAudio();stopRateTimer();rate=null;pv=null;cmpS=null;
+  view=q.v==='rate'?'album':q.v==='cmp'?(q.cm==='fview'?'fview':'album'):q.v;
+  curId=q.id;curFolder=q.fo;fcur=q.fc?{name:q.fc.n,id:q.fc.i,from:q.fc.f}:null;
+  if(!q.ar){curArtist=null;disco=[]}
+  let late=null;
+  if(view==='fprofile'){if(fp&&fp.uid===q.fpu.u)late=null;else{late=q.fpu;view='friends'}}
+  if(view==='album'&&!db.albums[curId])view='col';
+  if(view==='folder'&&!curFolderObj())view='col';
+  if(view==='fview'&&!fAlbum())view=fp&&fp.uid?'friends':'friends';
+  navLock=true;window.scrollTo(0,0);render();navLock=false;
+  const cur=snapNow();NAV[NAV.length-1]={s:cur,k:snapKey(cur)};
+  if(late){navLock=true;(late.p?openPublic(late.n):openFProfile(late.u,late.n)).finally(()=>{navLock=false;const c=snapNow();NAV[NAV.length-1]={s:c,k:snapKey(c)}})}
+}
+window.addEventListener('popstate',e=>{
+  if(navSkip>0){navSkip--;return}
+  const i=e.state&&e.state.i;if(i==null||!NAV[i])return;
+  NAV.length=i+1;applySnap(NAV[i].s);
+});
 function render(){applyAccent();
   if(APPLE_MUSIC&&!MK.inst&&!MK.loading&&(view==='profile'||db.mk)&&typeof sb!=='undefined'&&sb)setTimeout(()=>mkLoad().catch(()=>{}),0);
   if(ob===null&&!db.onboarded&&!window.__obInit){window.__obInit=1;obInit()}
@@ -1616,6 +1658,7 @@ function render(){applyAccent();
   setTheme(ta);
   if(ta)ensureAccent(ta);
   else if(view==='col'){Object.values(db.albums).forEach(ensureAccent);bindSwipe()}
+  navSync();
 }
 
 /* ---------- live refresh (no full re-render, keeps slider focus) ---------- */
@@ -1679,7 +1722,7 @@ document.addEventListener('click',async e=>{
   else if(act==='ppback'){pp=null;render()}
   else if(act==='pvis'){const pr=prof();pr.vis=el.dataset.v;pr.u=Date.now();save();render()}
   else if(act==='fprofile'){openFProfile(el.dataset.uid,el.dataset.n)}
-  else if(act==='fpback'){const pub=fp&&fp.pub;fp=null;if(pub){try{history.replaceState(null,'',location.pathname)}catch(_){}view=me?'profile':'col'}else view='friends';window.scrollTo(0,0);render()}
+  else if(act==='fpback'){const pub=fp&&fp.pub;fp=null;if(pub){try{history.replaceState(history.state,'',location.pathname)}catch(_){}view=me?'profile':'col'}else view='friends';window.scrollTo(0,0);render()}
   else if(act==='follow'){toggleFollow()}
   else if(act==='fpall'){fpall=!fpall;render()}
   else if(act==='openpub'){openPublic(el.dataset.n)}
@@ -1824,6 +1867,14 @@ initCloud();
 render();
 {const u=new URLSearchParams(location.search).get('u');if(u)openPublic(u)}
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+let errT=0;
+function reportErr(m){m=String(m||'');if(/ResizeObserver|Script error\.?$|AbortError|play\(\) request/.test(m))return;(window.__errs=window.__errs||[]).push({t:Date.now(),m:m.slice(0,200)});try{console.warn('[hearworm]',m)}catch(e){}
+  if(Date.now()-errT>8000){errT=Date.now();toast('Something went wrong. Please try again.')}}
+window.addEventListener('error',e=>{if(e.target&&e.target!==window)return;reportErr(e.message)});
+window.addEventListener('unhandledrejection',e=>reportErr(e.reason&&e.reason.message||e.reason));
+(function(){const b=document.createElement('div');b.id='offb';b.textContent='You’re offline. Ratings save on this device and sync when you’re back.';document.body.appendChild(b);
+  const up=()=>{const off=navigator.onLine===false;b.classList.toggle('on',off);document.body.classList.toggle('offl',off)};
+  window.addEventListener('offline',up);window.addEventListener('online',()=>{up();try{schedSync()}catch(e){}});up()})();
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
 </script>
 </body>
