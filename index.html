@@ -264,7 +264,7 @@ const pathOf=run=>'M'+run.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L');
 function albumGraph(a,o){
   o=o||{};const mini=!!o.mini,slim=!!o.slim;
   if(mini&&o.nums&&a.tracks.length>12){o=Object.assign({},o,{nums:false,dense:true})}
-  const W=340,H=mini?(o.nums?74:50):slim?92:(o.h||180),pl=mini?2:slim?4:22,pr=mini?2:slim?4:8,pt=mini?3:slim?8:8,pb=mini?(o.nums?26:4):slim?16:20;
+  const W=340,H=mini?(o.nums?74:o.dense?64:50):slim?92:(o.h||180),pl=mini?2:slim?4:22,pr=mini?2:slim?4:8,pt=mini?3:slim?8:8,pb=mini?(o.nums?26:o.dense?16:4):slim?16:20;
   const total=a.tracks.reduce((s,t)=>s+t.len,0)||1;
   const X=off=>pl+off/total*(W-pl-pr),Y=v=>pt+(10-v)/10*(H-pt-pb);
   const offs=[];let acc=0;a.tracks.forEach(t=>{offs.push(acc);acc+=t.len});
@@ -294,7 +294,8 @@ function albumGraph(a,o){
       if(v!=null)s+=`<text x="${cx}" y="${H-4}" text-anchor="middle" font-size="${w>=20?9:7.5}" font-weight="700" fill="#c4c4cc">${w>=20?sc(v):Math.round(v)}</text>`}});
   if(mini&&part&&o.dense)a.tracks.forEach((t,i)=>{const x0=X(offs[i]),x1=X(offs[i]+t.len),w=Math.max(x1-x0-1.4,1);
     if(verts(t))s+=`<rect x="${x0.toFixed(1)}" y="0" width="${(x1-x0).toFixed(1)}" height="${H}" fill="#fff" opacity=".06"/>`;
-    else s+=`<rect x="${(x0+.7).toFixed(1)}" y="${H-4}" width="${w.toFixed(1)}" height="2" rx="1" fill="#fff" opacity=".16"/>`});
+    else s+=`<rect x="${(x0+.7).toFixed(1)}" y="${Y(0)}" width="${w.toFixed(1)}" height="2" rx="1" fill="#fff" opacity=".16"/>`});
+  if(mini&&o.dense){const st=a.tracks.length<=24?2:3;a.tracks.forEach((t,i)=>{if(i%st)return;s+=`<text x="${((X(offs[i])+X(offs[i]+t.len))/2).toFixed(1)}" y="${H-3}" text-anchor="middle" font-size="7" fill="#6e6e78">${i+1}</text>`})}
   const y0=Y(0);
   (o.friends||[]).forEach(f=>{runs(f.tracks).forEach(r=>{s+=`<path d="${pathOf(r)}" fill="none" stroke="${f.color}" stroke-width="1.6" stroke-linejoin="round" opacity=".85"/>`})});
   runs(a.tracks).forEach(r=>{
