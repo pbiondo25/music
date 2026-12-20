@@ -46,8 +46,8 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mu);
 button{font:inherit;color:var(--tx);background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer}
 button.pri{background:var(--or);border-color:var(--or);color:var(--onor);font-weight:600}
 button.ghost{background:none}
-.phero{position:relative;margin:0 -14px;padding:62px 14px 0}.phero .phead h1{margin-top:38px}.phero canvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}
-.phero .phead{position:relative;margin-top:0}.phero .av{transform:scale(calc(1 + var(--bt,0)*.035));will-change:transform}
+.phero{position:relative;margin:0 -14px;padding:62px 14px 0}.phero .phead h1{margin-top:38px}.phero canvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;transform:translateZ(0)}
+.phero .phead{position:relative;margin-top:0}.phero .av{will-change:transform}
 .fstrip{display:flex;gap:14px;overflow-x:auto;margin:0 -14px;padding:2px 14px 8px;scrollbar-width:none}.fstrip::-webkit-scrollbar,.dscroll::-webkit-scrollbar{display:none}
 .fs{flex:none;width:66px;text-align:center;cursor:pointer}.fs .nm{font-size:12px;margin-top:6px}.fs.add .ci{width:60px;height:60px;border-radius:50%;border:1.5px dashed #4a4a52;display:grid;place-items:center;color:var(--mu);font-size:24px;margin:0 auto}
 .dscroll{display:flex;gap:10px;overflow-x:auto;margin:0 -14px;padding:2px 14px 8px;scroll-snap-type:x mandatory;scroll-padding:0 14px;scrollbar-width:none}
@@ -152,7 +152,7 @@ svg{display:block;width:100%;height:auto}
 .top5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;align-items:start}.top5>div{min-width:0}.ptile{position:relative;cursor:pointer;min-width:0}.ptile .art{width:100%;height:auto;aspect-ratio:1;border-radius:16px;font-size:20px}.ptile.slot{aspect-ratio:1;border:1.5px dashed var(--line);border-radius:16px;display:grid;place-items:center;color:var(--mu);font-size:22px}.ptile.rnd .art,.ptile.slot.rnd{border-radius:50%}
 .pbadge{position:absolute;right:4px;bottom:4px;background:rgba(0,0,0,.74);color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px}
 .pdel{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;background:#ff5a47;color:#fff;display:grid;place-items:center;font-size:12px;z-index:2}
-.avcam{position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;border-radius:50%;background:var(--or);color:#111;font-weight:800;font-size:15px;display:grid;place-items:center;border:2px solid var(--bg,#0b0b0c)}.plab{font-size:11px;color:var(--mu);text-align:center;margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.avcam{position:absolute;right:-2px;bottom:-2px;width:30px;height:30px;border-radius:50%;background:var(--or);color:#111;font-weight:800;font-size:15px;display:grid;place-items:center;border:2px solid var(--bg,#0b0b0c)}.plab{font-size:11px;color:var(--mu);text-align:center;margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rrow{display:grid;grid-template-columns:minmax(0,1fr) 42%;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}.rrow:last-child{border-bottom:0}.rrow .big{font-size:30px;font-weight:800;letter-spacing:-.5px;line-height:1}.rrow .rk{color:var(--mu);font-size:12px;font-weight:700;margin-right:6px}.rrow .gr{background:var(--bg2,#131316);border-radius:16px;padding:4px 2px;min-width:0}.rrow .gr svg{width:100%;height:auto;display:block}.rrow .bd{display:flex;flex-direction:column;gap:2px;margin-top:6px;font-size:12px;color:var(--mu);min-width:0}.rrow .bd b{color:var(--tx,#fff);font-weight:600}.rrow .bar{height:4px;border-radius:2px;background:var(--line);margin-top:8px;overflow:hidden}.rrow .bar i{display:block;height:100%;background:var(--or)}.dist{display:flex;gap:6px;height:70px}.dist .db{flex:1;display:flex;align-items:flex-end}.dist i{display:block;width:100%;background:var(--or);border-radius:4px 4px 2px 2px}.dlab{display:flex;justify-content:space-between;color:var(--mu);font-size:11px;margin-top:6px}
 .qwrap{flex:1;display:flex;flex-direction:column;justify-content:center;gap:clamp(10px,2.4vh,22px)}.qwrap .rbig{font-size:112px;letter-spacing:-6px;margin:0}
 .mscore{display:flex;align-items:baseline;gap:7px;flex:none}.mscore b{font-size:30px;font-weight:800;letter-spacing:-1px;color:var(--or)}
@@ -1163,10 +1163,10 @@ function profPicker(p){
 function profileView(){
   const p=prof();if(pp)return profPicker(p);
   const R=ratedAlbums(),songs=Object.values(db.albums).reduce((n,a)=>n+a.tracks.filter(t=>avg(t)!=null).length,0),mean=R.length?R.reduce((x,a)=>x+albumScore(a.tracks),0)/R.length:null,name=db.me||(me&&me.username)||'Your profile';
-  let s=`<div class="phero">${vizMode()==='off'?'':'<canvas id="hbg" aria-hidden="true"></canvas>'}<div class="phead">${me&&me.username?`<span data-act="avpick" style="position:relative;cursor:pointer;flex:none">${avatar(name,'var(--or)',104,avUrl(p.avatar))}<span class="avcam">＋</span></span><input type="file" id="avfile" accept="image/*" hidden>`:avatar(name,'var(--or)',104)}<h1 class="ell">${esc(name)}</h1><div class="mu small ell" style="max-width:100%">${me&&me.username?'@'+esc(me.username):'On this device · sign in under Friends to sync'}</div></div></div>
+  let s=`<div class="phero">${vizMode()==='off'?'':'<canvas id="hbg" aria-hidden="true"></canvas>'}<div class="phead"><span data-act="avpick" style="position:relative;cursor:pointer;flex:none">${avatar(name,'var(--or)',104,p.pic||avUrl(p.avatar))}<span class="avcam"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.3"/></svg></span></span><input type="file" id="avfile" accept="image/*" hidden><h1 class="ell">${esc(name)}</h1><div class="mu small ell" style="max-width:100%">${me&&me.username?'@'+esc(me.username):'On this device · sign in under Friends to sync'}</div></div></div>
   <div class="pact"><button class="sm pri" data-act="top5card" style="display:inline-flex;align-items:center;gap:6px"><svg class="bi" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M12 3v12M8 7l4-4 4 4M5 12v8h14v-8"/></svg>Share Top 5</button><button class="accbtn" data-act="acctoggle" aria-label="App color" aria-expanded="${accOpen}"><i style="background:${accHex()}"></i></button><button class="sm ${profEdit?'pri':''}" data-act="profedit">${profEdit?'Done':'Edit'}</button></div>
   ${accOpen?`<div class="card pedit"><div class="mu small" style="margin-bottom:10px">App color</div><div class="swz">${ACCS.map(c=>`<button class="sw2${accHex().toLowerCase()===c?' on':''}" data-act="accset" data-c="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')}<label class="sw2 cust" title="Custom"><input type="color" id="accpick" value="${accHex()}"></label></div></div>`:''}
-  ${pmsg?`<div class="msg">${esc(pmsg)}</div>`:''}${profEdit?`<div class="card pedit"><div class="mu small" style="margin-bottom:6px">Your name</div><input type="text" id="me" placeholder="Your name" value="${esc(db.me||'')}" maxlength="40"><div class="mu small" style="margin:14px 0 8px">Header animation</div><div class="seg">${[['lively','Lively'],['calm','Calm'],['off','Off']].map(([v,l])=>`<button data-act="vizset" data-v="${v}" class="${vizMode()===v?'on':''}">${l}</button>`).join('')}</div>${me&&me.username?`<div class="mu small" style="margin:14px 0 8px">Who can open your profile</div><div class="seg">${[['public','Public'],['friends','Friends'],['private','Only me']].map(([v,l])=>`<button data-act="pvis" data-v="${v}" class="${(p.vis||'friends')===v?'on':''}">${l}</button>`).join('')}</div>${(p.vis||'friends')==='public'?`<button class="sm" data-act="plink" style="margin-top:12px;display:inline-flex;align-items:center;gap:6px"><svg class="bi" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Copy profile link</button>`:''}`:''}</div>`:''}`;
+  ${pmsg?`<div class="msg">${esc(pmsg)}</div>`:''}${profEdit?`<div class="card pedit"><div class="mu small" style="margin-bottom:6px">Your name</div><input type="text" id="me" placeholder="Your name" value="${esc(db.me||'')}" maxlength="40"><div class="mu small" style="margin:14px 0 8px">Profile photo</div><div class="row" style="gap:8px"><button class="sm" data-act="avpick">${p.pic||p.avatar?'Change photo':'Upload photo'}</button>${p.pic||p.avatar?'<button class="sm ghost" data-act="avrm">Remove</button>':''}</div><div class="mu small" style="margin:14px 0 8px">Header animation</div><div class="seg">${[['lively','Lively'],['calm','Calm'],['off','Off']].map(([v,l])=>`<button data-act="vizset" data-v="${v}" class="${vizMode()===v?'on':''}">${l}</button>`).join('')}</div>${me&&me.username?`<div class="mu small" style="margin:14px 0 8px">Who can open your profile</div><div class="seg">${[['public','Public'],['friends','Friends'],['private','Only me']].map(([v,l])=>`<button data-act="pvis" data-v="${v}" class="${(p.vis||'friends')===v?'on':''}">${l}</button>`).join('')}</div>${(p.vis||'friends')==='public'?`<button class="sm" data-act="plink" style="margin-top:12px;display:inline-flex;align-items:center;gap:6px"><svg class="bi" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Copy profile link</button>`:''}`:''}</div>`:''}`;
   s+=`<h2>Top 5 albums</h2><div class="top5">${p.albums.map((id,i)=>{const a=id&&db.albums[id];
     return a?`<div class="ptile" data-act="${profEdit?'ppick':'album'}" data-k="albums" data-s="${i}" data-id="${esc(a.id)}">${artHTML(a)}${albumScore(a.tracks)!=null?`<span class="pbadge">${sc(albumScore(a.tracks))}</span>`:''}${profEdit?`<span class="pdel" data-act="ppdel" data-k="albums" data-s="${i}">✕</span>`:''}</div>`
       :`<div class="ptile slot" data-act="ppick" data-k="albums" data-s="${i}">＋</div>`}).join('')}</div>`;
@@ -1379,18 +1379,46 @@ function fprofileView(){
   s+=`<div style="text-align:center;margin-top:16px"><button class="sm ghost" data-act="unfriend" data-fid="${esc(f.fid)}">Remove friend</button></div>`;
   return s;
 }
-async function uploadAvatar(f){
-  try{
-    const img=await new Promise((res,rej)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{URL.revokeObjectURL(u);res(i)};i.onerror=rej;i.src=u});
-    const m=Math.min(img.width,img.height),cv=document.createElement('canvas');cv.width=cv.height=256;
-    cv.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,256,256);
-    const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.85));
-    const path=me.id+'/'+Date.now()+'.jpg',{error}=await sb.storage.from('avatars').upload(path,blob,{contentType:'image/jpeg'});
-    if(error)throw error;
-    const pr=prof(),old=pr.avatar;pr.avatar=path;pr.u=Date.now();pmsg='';save();
-    if(old)Promise.resolve(sb.storage.from('avatars').remove([old])).catch(()=>{});
-  }catch(e){pmsg='Couldn’t upload that photo. Try a different one.'}
-  render();
+function uploadAvatar(f){
+  if(!f||!/^image\//.test(f.type||'image/'))return;
+  const u=URL.createObjectURL(f),img=new Image();
+  img.onload=()=>{URL.revokeObjectURL(u);openCrop(img)};
+  img.onerror=()=>{URL.revokeObjectURL(u);pmsg='Couldn’t read that photo. Try a different one.';render()};
+  img.src=u;
+}
+function openCrop(img){
+  const old=document.getElementById('crop');if(old)old.remove();
+  const D=280,ov=document.createElement('div');ov.id='crop';
+  ov.style.cssText='position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;-webkit-user-select:none;user-select:none';
+  ov.innerHTML='<div style="color:#fff;font-weight:700;font-size:18px">Move and zoom</div><canvas id="cc" width="'+D*2+'" height="'+D*2+'" style="width:'+D+'px;height:'+D+'px;border-radius:50%;touch-action:none;background:#111;box-shadow:0 0 0 2px rgba(255,255,255,.25)"></canvas><input type="range" id="cz" min="1" max="3" step="0.01" value="1" style="width:240px"><div class="row" style="gap:10px"><button class="ghost" id="cx">Cancel</button><button class="pri" id="cs">Save photo</button></div><div id="cerr" class="mu small"></div>';
+  document.body.appendChild(ov);
+  const cv=ov.querySelector('#cc'),cx=cv.getContext('2d'),zs=ov.querySelector('#cz');
+  const s0=Math.max(D/img.width,D/img.height);let ox=0,oy=0,z=1;
+  const clamp=()=>{const w=img.width*s0*z,h=img.height*s0*z,mx=Math.max(0,(w-D)/2),my=Math.max(0,(h-D)/2);ox=Math.max(-mx,Math.min(mx,ox));oy=Math.max(-my,Math.min(my,oy))};
+  const paint=(ctx,k)=>{const sc=s0*z*k,w=img.width*sc,h=img.height*sc;ctx.fillStyle='#111';ctx.fillRect(0,0,D*k,D*k);ctx.drawImage(img,D*k/2-w/2+ox*k,D*k/2-h/2+oy*k,w,h)};
+  const draw=()=>{clamp();cx.setTransform(1,0,0,1,0,0);paint(cx,2)};draw();
+  let drag=null;
+  cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,ox,oy};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+  cv.addEventListener('pointermove',e=>{if(!drag)return;ox=drag.ox+(e.clientX-drag.x);oy=drag.oy+(e.clientY-drag.y);draw()});
+  const end=()=>{drag=null};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  zs.addEventListener('input',()=>{z=+zs.value;draw()});
+  ov.querySelector('#cx').onclick=()=>ov.remove();
+  ov.querySelector('#cs').onclick=async()=>{
+    const btn=ov.querySelector('#cs');btn.disabled=true;btn.textContent='Saving…';
+    const out=document.createElement('canvas');out.width=out.height=256;paint(out.getContext('2d'),256/D);
+    const blob=await new Promise(r=>out.toBlob(r,'image/jpeg',.85));
+    const pr=prof();pr.pic=out.toDataURL('image/jpeg',.8);pr.u=Date.now();pmsg='';
+    if(me&&me.username&&sb){
+      try{const path=me.id+'/'+Date.now()+'.jpg',{error}=await sb.storage.from('avatars').upload(path,blob,{contentType:'image/jpeg'});if(error)throw error;
+        const oldp=pr.avatar;pr.avatar=path;if(oldp)Promise.resolve(sb.storage.from('avatars').remove([oldp])).catch(()=>{})}
+      catch(e){pmsg='Saved on this device. Couldn’t upload it for friends yet.'}
+    }
+    save();ov.remove();render();
+  };
+}
+async function removeAvatar(){
+  const pr=prof(),oldp=pr.avatar;pr.pic=null;pr.avatar=null;pr.u=Date.now();pmsg='';save();render();
+  if(oldp&&sb)Promise.resolve(sb.storage.from('avatars').remove([oldp])).catch(()=>{});
 }
 async function copyProfileLink(){
   const url=location.origin+location.pathname+'?u='+encodeURIComponent(me.username);
@@ -1695,7 +1723,7 @@ function bindRate(){
 
 /* ---------- profile hero: audio-style visualizer ---------- */
 let HERO=null;
-const vizMode=()=>db.viz||((window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)?'calm':'lively');
+const vizMode=()=>db.viz||'lively';
 const VZ={
   lively:{bpm:112,dec:5,sp:(n,u,t,beat,hat,e)=>.12+.4*n(u*7,t*1.6)*(.55+.45*Math.sin(u*3-t))+beat*Math.pow(1-u,1.6)*.55+hat*u*.3+e*.4*n(u*11,t*3),hatOn:1,L:38,sm:1,amp:[8,16,.9,.25,26],sp1:1.1,sp2:.55,sp3:2.2,bt:[.8,.6],rot:.07},
   calm:{bpm:66,dec:3.2,sp:(n,u,t,beat,hat,e)=>.14+.34*n(u*4,t*.7)*(.6+.4*Math.sin(u*2.5-t*.5))+beat*Math.pow(1-u,1.6)*.32+e*.4*n(u*6,t*1.6),hatOn:0,L:34,sm:.12,amp:[8,10,.7,.25,22],sp1:.7,sp2:.35,sp3:1.2,bt:[.55,.5],rot:.05}
@@ -1711,11 +1739,11 @@ function heroSync(){
   const lift=k=>`${Math.round(R+(255-R)*k)},${Math.round(G+(255-G)*k)},${Math.round(B+(255-B)*k)}`;
   const size=()=>{const r=h.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);st.w=r.width;st.h=r.height;c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);
     const av=h.querySelector('.av');if(av){const a=av.getBoundingClientRect();st.cx=a.left-r.left+a.width/2;st.cy=a.top-r.top+a.height/2;st.r=a.width/2/1.0}else{st.cx=st.w/2;st.cy=96;st.r=52}};
-  size();window.addEventListener('resize',size);
+  size();st.av=h.querySelector('.av');st.fade=null;const rs=()=>{size();st.fade=null};window.addEventListener('resize',rs);st.off=()=>window.removeEventListener('resize',rs);
   const n=(a,t)=>((Math.sin(a+t)+Math.sin(a*1.7+t*1.3+1.3)+Math.sin(a*2.9-t*.8+.4))/3)*.5+.5;
   const draw=now=>{
     const t=(now-st.t0)/1000,V=VZ[st.mode],ph=t*V.bpm/60,beat=Math.exp(-V.dec*(ph%1)),hat=V.hatOn?Math.exp(-9*(((ph*2)+.5)%1))*.5:0,e=st.e;
-    ctx.clearRect(0,0,st.w,st.h);ctx.globalCompositeOperation='lighter';
+    ctx.clearRect(0,0,st.w,st.h);
     const spec=u=>Math.min(1,V.sp(n,u,t,beat,hat,e));
     // ribbons
     for(let k=0;k<3;k++){
@@ -1730,10 +1758,12 @@ function heroSync(){
     // touch ripples
     st.rip=st.rip.filter(q=>now-q.t<900);
     st.rip.forEach(q=>{const g=(now-q.t)/900;ctx.beginPath();ctx.arc(q.x,q.y,g*170,0,7);ctx.strokeStyle=`rgba(${lift(.25)},${.5*(1-g)})`;ctx.lineWidth=2.5*(1-g)+.5;ctx.stroke()});
-    ctx.globalCompositeOperation='source-over';
-    h.style.setProperty('--bt',(beat*V.bt[0]+e*V.bt[1]).toFixed(3));st.e*=.94;
+    ctx.globalCompositeOperation='destination-out';
+    if(!st.fade){st.fade=ctx.createLinearGradient(0,0,0,st.h);st.fade.addColorStop(0,'rgba(0,0,0,0)');st.fade.addColorStop(.72,'rgba(0,0,0,0)');st.fade.addColorStop(1,'rgba(0,0,0,1)')}
+    ctx.fillStyle=st.fade;ctx.fillRect(0,0,st.w,st.h);ctx.globalCompositeOperation='source-over';
+    if(st.av)st.av.style.transform='scale('+(1+(beat*V.bt[0]+e*V.bt[1])*.035).toFixed(4)+')';st.e*=.94;
   };
-  const loop=now=>{if(st.stop||!c.isConnected)return;
+  const loop=now=>{if(st.stop||!c.isConnected){if(st.off)st.off();return}
     requestAnimationFrame(loop);
     if(!document.hidden&&now-st.last>=33){st.last=now;try{draw(performance.now())}catch(e){reportErr&&reportErr(e.message)}}};
   requestAnimationFrame(loop);
@@ -1862,6 +1892,7 @@ document.addEventListener('click',async e=>{
   else if(act==='fptab'){fptab=el.dataset.v;render()}
   else if(act==='fpall'){fpall=!fpall;render()}
   else if(act==='openpub'){openPublic(el.dataset.n)}
+  else if(act==='avrm'){removeAvatar()}
   else if(act==='avpick'){const f=$('#avfile');if(f)f.click()}
   else if(act==='plink'){copyProfileLink()}
   else if(act==='top5card'){openTop5Share()}
@@ -1886,7 +1917,7 @@ document.addEventListener('click',async e=>{
       try{const {data:fl}=await sb.storage.from('avatars').list(me.id);if(fl&&fl.length)await sb.storage.from('avatars').remove(fl.map(x=>me.id+'/'+x.name))}catch(_){}
       const {error}=await sb.rpc('delete_my_account');if(error)throw error;
       try{await sb.auth.signOut({scope:'local'})}catch(_){}
-      me=null;fing=[];db.friends=db.friends.filter(f=>!f.cloud);cf={list:[],inc:[],out:[]};syncState='';db.sync={};if(db.profile){db.profile.av=null;db.profile.avatar=null;db.profile.u=0}
+      me=null;fing=[];db.friends=db.friends.filter(f=>!f.cloud);cf={list:[],inc:[],out:[]};syncState='';db.sync={};if(db.profile){db.profile.av=null;db.profile.avatar=null;db.profile.pic=null;db.profile.u=0}
       delOpen=false;cmsg='';rawSave();render();toast('Your account was deleted.');
     }catch(err){cmsg='Couldn’t delete your account. Check your connection and try again.';render()}
   }
@@ -1997,7 +2028,7 @@ document.addEventListener('pointerdown',e=>{
   const up=()=>{repStop();document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up)};
   document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
 });
-document.addEventListener('change',e=>{if(e.target.id==='avfile'&&e.target.files[0])uploadAvatar(e.target.files[0])});
+document.addEventListener('change',e=>{if(e.target.id==='avfile'&&e.target.files[0]){uploadAvatar(e.target.files[0]);e.target.value=''}});
 function rtypeDone(){const i=$('#rtin');if(!i||!rate)return;const raw=i.value.replace(',','.').trim(),n=parseFloat(raw);const a=db.albums[rate.id];
   if(a&&raw!==''&&isFinite(n)){rate.snap=null;setRate(Math.round(clamp(n,0,10)*100)/100,true,true)}
   const e=$('#rscore');if(e)e.textContent=scq(a?rateVal(a):null)}
