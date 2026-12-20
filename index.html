@@ -16,7 +16,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg);touch-action:manipulation;-webkit-text-size-adjust:100%}
 input,textarea,select{font-size:16px!important}
-#offb{position:fixed;top:0;left:0;right:0;z-index:50;background:#3a2410;color:#ffd9b8;font-size:13px;text-align:center;padding:calc(6px + env(safe-area-inset-top)) 14px 6px;transform:translateY(-110%);transition:transform .25s}#offb.on{transform:none}
+#offb{position:fixed;top:0;left:0;right:0;z-index:50;background:#26262c;color:#fff;border-bottom:1px solid var(--line);font-size:13px;text-align:center;padding:calc(6px + env(safe-area-inset-top)) 14px 6px;transform:translateY(-110%);transition:transform .25s}#offb.on{transform:none}
 .sm,.chip,.lnk,.accbtn,.sw2,.seg button,.stp button{position:relative}
 .sm::after,.chip::after,.lnk::after{content:'';position:absolute;left:-4px;right:-4px;top:-8px;bottom:-8px}
 .lnk{display:inline-block}
@@ -46,6 +46,8 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mu);
 button{font:inherit;color:var(--tx);background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer}
 button.pri{background:var(--or);border-color:var(--or);color:var(--onor);font-weight:600}
 button.ghost{background:none}
+.adbg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:80}.adsh{position:fixed;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:26px 26px 0 0;padding:10px 16px calc(22px + env(safe-area-inset-bottom));z-index:81;max-height:82vh;overflow:auto}.adgrab{width:38px;height:4px;border-radius:2px;background:#3a3a42;margin:0 auto 10px}
+.adrow{display:flex;align-items:center;gap:12px;padding:13px 4px;border-top:1px solid var(--line);cursor:pointer}.adrow:first-of-type{border-top:0}.adic{width:40px;height:40px;border-radius:50%;background:var(--or2);color:var(--or);display:grid;place-items:center;flex:none}
 .rr2{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer}.rr2:last-child{border-bottom:0}.rr2 .rk{width:16px;text-align:center;color:var(--mu);font-size:13px;flex:none}.rr2 .art{flex:none}.rr2 .rtx{flex:1;min-width:0}.rr2 .rg{flex:none;width:92px;height:34px}.rr2 .rg svg{width:100%;height:100%;display:block}.rr2 .rsc{flex:none;width:44px;text-align:right;font-size:22px;font-weight:800;letter-spacing:-.5px;color:var(--or)}
 .phero{position:relative;margin:0 -14px;padding:62px 14px 0}.phero .phead h1{margin-top:38px}.phero canvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;transform:translateZ(0)}
 .phero .phead{position:relative;margin-top:0}.phero .av{will-change:transform}
@@ -100,7 +102,7 @@ svg{display:block;width:100%;height:auto}
 .pt{display:flex;gap:6px;align-items:center;margin-bottom:6px}
 .pt input[type=text]{width:72px}.pt input[type=number]{width:70px}
 .pt label{font-size:12px;color:var(--mu);display:flex;align-items:center;gap:4px;white-space:nowrap}
-.msg{padding:10px 14px;border-radius:18px;background:var(--or2);color:#ffb59c;font-size:13px;margin:10px 0}
+.msg{padding:12px 14px;border-radius:18px;background:var(--card2);border:1px solid var(--line);color:#fff;font-size:14px;line-height:1.4;margin:10px 0}
 .empty{text-align:center;padding:34px 10px;color:var(--mu)}
 .seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px;margin:0 0 14px}
 .seg button{flex:1;border:0;background:none;color:var(--mu);padding:8px;border-radius:999px}
@@ -466,7 +468,7 @@ async function ensureAccent(a){
   accBusy.add(a.id);
   const c=await extractAccent(a.art.replace(/\d+x\d+bb/,'100x100bb'));
   a.acc=c||'x';save();accBusy.delete(a.id);
-  if(((view==='album'||view==='rate'||view==='cmp')&&curId===a.id)||(view==='fview'&&fcur&&fcur.id===a.id))setTheme(a);
+  if(((view==='album'||view==='rate'||view==='cmp')&&curId===a.id)||((view==='fview'||view==='fsong')&&fcur&&fcur.id===a.id))setTheme(a);
   else if(view==='col')document.querySelectorAll('.swipe[data-id="'+CSS.escape(a.id)+'"] .card').forEach(el=>applyVars(el,a,true));
 }
 
@@ -1017,13 +1019,35 @@ function sortF(l){
   const by=fsort==='az'?(a,b)=>(a.title||'').localeCompare(b.title||''):fsort==='score'?(a,b)=>sv(b)-sv(a)||fkey(b)-fkey(a):fsort==='overlap'?(a,b)=>myState(b)-myState(a)||fkey(b)-fkey(a):(a,b)=>fkey(b)-fkey(a);
   return l.slice().sort(by);
 }
-function distHtml(R){
-  const bk=Array(10).fill(0);R.forEach(a=>{bk[Math.min(9,Math.floor(albumScore(a.tracks)))]++});const mx=Math.max(1,...bk);
-  return `<div class="card"><div class="dist">${bk.map(n=>`<div class="db"><i style="height:${n?Math.max(10,n/mx*100):3}%;opacity:${n?.95:.25}"></i></div>`).join('')}</div><div class="dlab"><span>0</span><span>5</span><span>10</span></div></div>`;
+function distHtml(R,col){
+  const sc10=R.map(a=>albumScore(a.tracks)).filter(v=>v!=null);if(!sc10.length)return '';
+  const bk=Array(10).fill(0);sc10.forEach(v=>{bk[Math.min(9,Math.floor(v))]++});
+  const sm=bk.map((_,i)=>{let t=0,w=0;for(let d=-2;d<=2;d++){const j=i+d;if(j<0||j>9)continue;const k=[.1,.2,.4,.2,.1][d+2];t+=bk[j]*k;w+=k}return t/w});
+  const W=340,H=112,pl=6,pr=6,pt=14,pb=20,mx=Math.max(...sm,.001),X=i=>pl+(i+.5)/10*(W-pl-pr),Y=v=>pt+(1-v/mx)*(H-pt-pb);
+  const pts=sm.map((v,i)=>[X(i),Y(v)]);pts.unshift([pl,Y(sm[0]*.6)]);pts.push([W-pr,Y(sm[9]*.6)]);
+  let d='M'+pts[0][0]+','+pts[0][1];for(let i=1;i<pts.length;i++){const q=pts[i-1],c=pts[i],mx2=(q[0]+c[0])/2;d+=`C${mx2},${q[1]} ${mx2},${c[1]} ${c[0]},${c[1]}`}
+  const base=H-pb,mean=sc10.reduce((x,y)=>x+y,0)/sc10.length,mxp=pl+mean/10*(W-pl-pr);
+  const bars=bk.map((n,i)=>{const h=n?Math.max(3,n/Math.max(...bk)*(H-pt-pb)):0;const bw=(W-pl-pr)/10;return n?`<rect x="${pl+i*bw+4}" y="${base-h}" width="${bw-8}" height="${h}" rx="4" fill="var(--or)" opacity=".16"/>`:''}).join('');
+  const gid='dg'+Math.floor(Math.random()*1e6);
+  return `<div class="card" style="padding:12px 10px 8px;${col?`--or:${col};`:''}"><div class="row" style="margin:0 6px 2px"><span class="mu small sp">${sc10.length} album${sc10.length===1?'':'s'} rated</span><span class="mu small">avg ${sc(mean)}</span></div><svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block" role="img" aria-label="Spread of album scores"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--or)" stop-opacity=".55"/><stop offset="1" stop-color="var(--or)" stop-opacity="0"/></linearGradient></defs>${bars}<path d="${d}L${W-pr},${base}L${pl},${base}Z" fill="url(#${gid})"/><path d="${d}" fill="none" stroke="var(--or)" stroke-width="2.4" stroke-linecap="round"/><line x1="${mxp}" x2="${mxp}" y1="${pt-4}" y2="${base}" stroke="#fff" stroke-opacity=".55" stroke-dasharray="3 3"/>${[0,5,10].map(v=>`<text x="${pl+v/10*(W-pl-pr)}" y="${H-5}" class="gt" text-anchor="${v===0?'start':v===10?'end':'middle'}">${v}</text>`).join('')}</svg></div>`;
 }
 function friendRow(f,fa,col,rank,date){
   const mine=db.albums[fa.id],ms=mine?albumScore(mine.tracks):null;
-  return `<div class="trk"><div class="th" data-act="falbum" data-n="${esc(f.name)}" data-id="${esc(fa.id)}">${rank?`<span class="n">${rank}</span>`:''}${artWrap(fa)}<div class="sp"><div class="ell"><b>${esc(fa.title)}</b></div><div class="ell mu small">${esc(fa.artist)}${mine?` · <span style="color:var(--or)">${ms!=null?'you '+sc(ms):'in your collection'}</span>`:''}</div></div>${date?`<span class="mu small">${fdate(when(fa))}</span>`:''}<span class="pill" style="background:${col}2e;color:${col}">${sc(albumScore(fa.tracks))}</span>${date?'':'<span class="mu">›</span>'}</div></div>`;
+  return `<div class="trk"><div class="th" data-act="falbum" data-n="${esc(f.name)}" data-id="${esc(fa.id)}">${rank?`<span class="n">${rank}</span>`:''}${artWrap(fa)}<div class="sp"><div class="ell"><b>${esc(fa.title)}</b></div><div class="ell mu small">${esc(fa.artist)}</div></div>${date?`<span class="mu small">${fdate(when(fa))}</span>`:''}<span class="pill" style="background:${col}2e;color:${col}">${sc(albumScore(fa.tracks))}</span>${date?'':'<span class="mu">›</span>'}</div></div>`;
+}
+let fsI=0,fsMine=false;
+function fsongView(){
+  const {f,fa,ci}=fAlbum(),col=COL[ci%COL.length],i=Math.max(0,Math.min(fsI,fa.tracks.length-1)),t=fa.tracks[i],hs=avg(t);
+  const mine=db.albums[fa.id],m=mine&&mine.tracks.find(x=>String(x.id)===String(t.id)),ms=m?avg(m):null,hasMine=ms!=null;
+  const nm=(f.cloud?'@':'')+esc(f.name),ov=fsMine&&hasMine?[{color:'#e9e9ee',tr:Object.assign({},m,{len:t.len})}]:[];
+  const nav=`<div class="row" style="gap:8px;margin-top:14px"><button class="sm ghost" data-act="fsnav" data-d="-1" ${i<=0?'disabled style="opacity:.35"':''}>‹ Prev</button><span class="sp mu small" style="text-align:center">${i+1} of ${fa.tracks.length}</span><button class="sm ghost" data-act="fsnav" data-d="1" ${i>=fa.tracks.length-1?'disabled style="opacity:.35"':''}>Next ›</button></div>`;
+  return `<div class="row" style="margin-bottom:12px"><button class="sm ghost" data-act="fsback">‹ ${esc(fa.title)}</button></div>
+  <div class="row" style="gap:12px">${artWrap(fa)}<div class="sp" style="min-width:0"><h1 style="margin:0;font-size:22px">${esc(t.name)}</h1><div class="mu ell">${esc(fa.artist)}</div><div class="mu small ell">${nm}’s rating</div></div></div>
+  <div class="row" style="align-items:flex-end;gap:22px;margin:16px 0 6px"><div><div class="score" style="color:${col}">${sc(hs)}</div><div class="mu small">${nm}</div></div>${fsMine&&hasMine?`<div><div class="score" style="color:#e9e9ee;font-size:34px">${sc(ms)}</div><div class="mu small">you</div></div>`:''}</div>
+  ${hs==null?`<div class="card mu small" style="margin-top:10px">${nm} hasn’t rated this song yet.</div>`:`<div class="card" style="padding:10px;--or:${col};--or2:${col}2e">${songGraph(t,ov)}</div>`}
+  ${hasMine?`<div class="row" style="margin-top:10px"><button class="sm ${fsMine?'pri':''}" data-act="fsmine">${fsMine?'Hide my rating':'Show my rating'}</button><span class="mu small">You rated this ${sc(ms)}</span></div>`:''}
+  <button class="pri big" data-act="frate" data-i="${i}" style="width:100%;margin-top:16px">${hasMine?'Rate it again':'Rate it myself'}</button>
+  ${nav}`;
 }
 function friendAlbumView(){
   const {f,fa,ci}=fAlbum(),mine=db.albums[fa.id],col=COL[ci%COL.length];
@@ -1037,9 +1061,9 @@ function friendAlbumView(){
   <div class="card" style="padding:4px 12px">${cmpRow(avatar(f.name,col,28,f.pic),nm,fs,'','',false,col)}${showMine?cmpRow(avatar('You','#e9e9ee',28),'You',ms,'','',false,'#e9e9ee'):''}</div>
   <h2>Songs</h2><div class="card" style="padding:4px 12px">`;
   fa.tracks.forEach((t,i)=>{const m=mtr[i],ma=m?avg(m):null;
-    s+=`<div class="trk"><div class="th" data-act="frate" data-i="${i}"><span class="n">${t.n||i+1}</span><span class="sp ell">${esc(t.name)}</span>${showMine&&ma!=null?`<span class="pill" style="background:#e9e9ee2e;color:#e9e9ee">${sc(ma)}</span>`:''}<span class="pill ${avg(t)==null?'none':''}"${avg(t)==null?'':` style="background:${col}2e;color:${col}"`}>${sc(avg(t))}</span>${showMine&&ma!=null?'':'<span class="mu" style="font-size:18px;margin-left:2px">›</span>'}</div></div>`});
+    s+=`<div class="trk"><div class="th" data-act="fsong" data-i="${i}"><span class="n">${t.n||i+1}</span><span class="sp ell">${esc(t.name)}</span>${showMine&&ma!=null?`<span class="pill" style="background:#e9e9ee2e;color:#e9e9ee">${sc(ma)}</span>`:''}<span class="pill ${avg(t)==null?'none':''}"${avg(t)==null?'':` style="background:${col}2e;color:${col}"`}>${sc(avg(t))}</span>${showMine&&ma!=null?'':'<span class="mu" style="font-size:18px;margin-left:2px">›</span>'}</div></div>`});
   s+='</div>';
-  s+=`<div class="mu small" style="text-align:center;margin-top:10px">Tap a song to rate it yourself${mine?'':'. It will be added to your collection'}.</div>`;
+  s+=`<div class="mu small" style="text-align:center;margin-top:10px">Tap a song to see ${esc(f.name)}’s graph for it.</div>`;
   return s;
 }
 const artHTML=(a,big)=>`<div class="art${big?' big':''}">${a.art?`<img src="${esc(a.art)}" alt="" onerror="this.remove()">`:''}<span style="position:absolute;opacity:${a.art?0:1}">${esc((a.title||'?')[0])}</span></div>`;
@@ -1352,22 +1376,20 @@ function fprofileView(){
   const common=R.filter(fa=>db.albums[fa.id]&&albumScore(db.albums[fa.id].tracks)!=null);
   const mps=common.map(fa=>{const m=db.albums[fa.id],x=friendSeries(m).find(q=>q.name===f.name);return x?matchPct(m,x):null}).filter(v=>v!=null);
   const match=mps.length?Math.round(mps.reduce((x,y)=>x+y,0)/mps.length):null;
+  s+=`<div class="stats" style="margin-top:6px"><div><b>${stt.n}</b><span>Albums</span></div><div><b>${songs}</b><span>Songs</span></div><div><b style="color:${col}">${stt.avg==null?'—':sc(stt.avg)}</b><span>Avg score</span></div></div>`;
+  if(R.length)s+=`<h2>How they rate</h2>`+distHtml(R,col);
   const topA=al.length?al.map(x=>({x,fid:f.albums[x.id]?x.id:null})):R.slice().sort((p,q)=>albumScore(q.tracks)-albumScore(p.tracks)).slice(0,5).map(fa=>({x:{t:fa.title,art:safeArt(fa.art),s:albumScore(fa.tracks)},fid:fa.id}));
   if(topA.length)s+=`<h2>${al.length?'Top 5 albums':'Highest rated'}</h2><div class="top5">${topA.map(o=>`<div>${tile(o.x,0,o.fid)}<div class="plab">${esc(o.x.t)}</div></div>`).join('')}</div>`;
   if(ar.length)s+=`<h2>Top 5 artists</h2><div class="top5">${ar.map(x=>`<div>${tile(x,1)}<div class="plab">${esc(x.n)}</div></div>`).join('')}</div>`;
-  s+=`<div class="stats4" style="margin-top:20px"><div><b>${stt.n}</b><span>Albums</span></div><div><b>${stt.avg==null?'—':sc(stt.avg)}</b><span>Avg score</span></div><div><b>${common.length}</b><span>In common</span></div><div><b style="color:${col}">${match==null?'—':match+'%'}</b><span>Match</span></div></div>`;
   if(!R.length)s+='<div class="empty">No rated albums yet.</div>';
   else{
-    const tabs=[['diary','Diary'],['ratings','Ratings']];if(common.length)tabs.push(['both','In common']);
+    const tabs=[['diary','Diary'],['ratings','Ratings']];
     if(!tabs.some(t=>t[0]===fptab))fptab='diary';
     s+=`<div class="seg" style="margin:20px 0 12px">${tabs.map(([v,l])=>`<button data-act="fptab" data-v="${v}" class="${fptab===v?'on':''}">${l}</button>`).join('')}</div>`;
     if(fptab==='ratings'){
       const all=R.slice().sort((p,q)=>albumScore(q.tracks)-albumScore(p.tracks));
-      s+=distHtml(R);
       s+=`<div class="card" style="padding:4px 12px">${(fpall?all:all.slice(0,10)).map((fa,i)=>friendRow(f,fa,col,i+1)).join('')}</div>`;
       if(all.length>10)s+=`<button class="ghost" data-act="fpall" style="width:100%;margin-top:4px">${fpall?'Show less':`See all ${all.length} ›`}</button>`;
-    }else if(fptab==='both'){
-      s+=`<div class="card" style="padding:4px 12px">${common.slice().sort((p,q)=>albumScore(q.tracks)-albumScore(p.tracks)).map(fa=>friendRow(f,fa,col)).join('')}</div>`;
     }else{
       const D=R.slice().sort((p,q)=>when(q)-when(p)).slice(0,30);
       s+=`<div class="card" style="padding:4px 12px">${D.map(fa=>friendRow(f,fa,col,0,true)).join('')}</div>`;
@@ -1461,25 +1483,37 @@ function searchUsers(){
 }
 async function loadDiscover(){try{const {data,error}=await sb.rpc('discover_people');if(error)throw error;disc=Array.isArray(data)?data:[];if(view==='friends'&&!(document.activeElement&&document.activeElement.id==='fsq'))softRender()}catch(e){}}
 const fStats=f=>{const R=Object.values(f.albums).filter(fa=>albumScore(fa.tracks)!=null);return {R,n:R.length,avg:R.length?R.reduce((x,fa)=>x+albumScore(fa.tracks),0)/R.length:null}};
+const codeBoxHtml=()=>`<div class="mu small" style="margin-bottom:6px">Your name on shared codes</div><input type="text" id="me" placeholder="Name your friends will see" value="${esc(db.me)}">
+  <div class="mu small" style="margin:12px 0 8px">Make a code and send it to a friend. They paste it below to see your ratings.</div><button class="pri" data-act="share">Make my code</button>${shareCode?`<textarea id="code" readonly style="margin-top:10px">${esc(shareCode)}</textarea><button class="sm" data-act="copy" style="margin-top:6px">Copy</button>`:''}
+  <div class="mu small" style="margin:16px 0 8px">Add a friend’s code</div><textarea id="fcode" placeholder="Paste a friend's code (starts with HW1:)"></textarea>${msg?`<div class="msg">${esc(msg)}</div>`:''}<button class="pri" data-act="addfriend" style="margin-top:8px">Add friend</button>`;
+let addSheet=null,fdMore=false;
+function addSheetHtml(){
+  if(!addSheet)return '';
+  const row=(act,ic,t,sub)=>`<div class="adrow" data-act="${act}"><span class="adic">${ic}</span><div class="sp"><b>${t}</b><div class="mu small">${sub}</div></div><span class="mu" style="font-size:20px">›</span></div>`;
+  const I=p=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+  let h=`<div class="adbg" data-act="addclose"></div><div class="adsh"><div class="adgrab"></div>`;
+  if(addSheet==='code')h+=`<div class="row" style="margin-bottom:10px"><button class="sm ghost" data-act="addmenu">‹ Back</button><b class="sp" style="text-align:center;margin-right:56px">Friend code</b></div>${codeBoxHtml()}`;
+  else h+=`<h3 style="margin:4px 0 12px;font-size:19px">Add friends</h3>${row('addsearch',I('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'),'Search by username','Find someone already on Hearworm')}${row('invite',I('<path d="M12 3v12M8 7l4-4 4 4M5 12v8h14v-8"/>'),'Send an invite link','Share Hearworm with a friend')}${row('addcode',I('<rect x="3" y="6" width="18" height="12" rx="3"/><path d="M7 10h4M7 14h8"/>'),'Share by friend code','Swap codes, no account needed')}`;
+  return h+'</div>';
+}
 function friendsView(){
   const cloud=!!(me&&me.username);
   let s='<h1>Friends</h1>';
   if(!cloud)s+=accountCard();
   else{
     const cl=db.friends.filter(f=>f.cloud),srch=fsq.trim().length>=2;
-    const inviteBtn=`<button class="sm ghost" data-act="invite">Invite</button>`;
     s+=`<input type="text" id="fsq" autocapitalize="none" autocomplete="off" placeholder="Search people by username" value="${esc(fsq)}">${cmsg?`<div class="msg">${esc(cmsg)}</div>`:''}<div id="fsres">${searchResHtml()}</div><div id="fhome"${srch?' style="display:none"':''}>`;
     if(cf.inc.length)s+=`<h2>Requests · ${cf.inc.length}</h2>`+cf.inc.map(r=>`<div class="card"><div class="row">${avatar(r.name,'var(--or)',40)}<b class="sp">@${esc(r.name)}</b><button class="pri sm" data-act="accept" data-fid="${r.fid}">Accept</button><button class="sm ghost" data-act="decline" data-fid="${r.fid}">Decline</button></div></div>`).join('');
     if(cf.out.length)s+=`<div class="mu small" style="margin:10px 2px 0">Waiting on: ${cf.out.map(r=>'@'+esc(r.name)).join(', ')}</div>`;
     if(!cl.length){
-      s+=`<div class="card fempty"><div class="feic"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16.5 5.2a3.2 3.2 0 0 1 0 5.6M18 14.4c1.8.8 3 2.6 3 5.6"/></svg></div><b style="font-size:18px">Find your people</b><div class="mu small" style="margin:6px 0 14px">Search a username above, or send friends an invite. Once they accept, you’ll see what they’re rating and how your taste lines up.</div><div class="row" style="gap:8px;justify-content:center"><button class="pri" data-act="invite">Invite friends</button><button data-act="fsfocus">Search</button></div></div>`;
+      s+=`<div class="card fempty"><div class="feic"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16.5 5.2a3.2 3.2 0 0 1 0 5.6M18 14.4c1.8.8 3 2.6 3 5.6"/></svg></div><b style="font-size:18px">Find your people</b><div class="mu small" style="margin:6px 0 14px">Search a username above, or send friends an invite. Once they accept, you’ll see what they’re rating and how your taste lines up.</div><div class="row" style="gap:8px;justify-content:center"><button class="pri" data-act="fsadd">Add friends</button></div></div>`;
     }else{
-      s+=`<div class="row" style="margin:22px 0 8px"><h2 class="sp" style="margin:0">Your friends · ${cl.length}</h2>${inviteBtn}</div><div class="fstrip">`+cl.map(f=>{const col=COL[db.friends.indexOf(f)%COL.length];
-        return `<div class="fs" data-act="fprofile" data-uid="${esc(f.uid)}" data-n="${esc(f.name)}">${avatar(f.name,col,60,f.pic)}<div class="nm ell">${esc(f.name)}</div></div>`}).join('')+`<div class="fs add" data-act="fsfocus"><div class="ci">＋</div><div class="nm mu">Add</div></div></div>`;
+      s+=`<div class="row" style="margin:22px 0 8px"><h2 class="sp" style="margin:0">Your friends · ${cl.length}</h2></div><div class="fstrip"><div class="fs add" data-act="fsadd"><div class="ci">＋</div><div class="nm mu">Add</div></div>`+cl.map(f=>{const col=COL[db.friends.indexOf(f)%COL.length];
+        return `<div class="fs" data-act="fprofile" data-uid="${esc(f.uid)}" data-n="${esc(f.name)}">${avatar(f.name,col,60,f.pic)}<div class="nm ell">${esc(f.name)}</div></div>`}).join('')+`</div>`;
       const feed=[];cl.forEach(f=>Object.values(f.albums||{}).forEach(fa=>{if(fa&&Array.isArray(fa.tracks)&&albumScore(fa.tracks)!=null)feed.push({f,fa,t:fa.ratedAt||fa.u||fa.added||0})}));
       feed.sort((x,y)=>y.t-x.t);
-      if(feed.length)s+=`<h2>Friend activity</h2><div class="card" style="padding:4px 12px">${feed.slice(0,12).map(({f,fa,t})=>{const col=COL[db.friends.indexOf(f)%COL.length];
-        return `<div class="fdrow" data-act="falbum" data-n="${esc(f.name)}" data-id="${esc(fa.id)}">${avatar(f.name,col,34,f.pic)}<div class="sp" style="min-width:0"><div class="ell small"><b>@${esc(f.name)}</b> <span class="mu">rated${t?' · '+ago(t):''}</span></div><div class="ell"><b>${esc(fa.title)}</b> <span class="mu small">${esc(fa.artist)}</span></div></div><span class="pill" style="background:${col}2e;color:${col}">${sc(albumScore(fa.tracks))}</span></div>`}).join('')}</div>`;
+      if(feed.length)s+=`<h2>Friend activity</h2><div class="card" style="padding:4px 12px">${feed.slice(0,fdMore?20:5).map(({f,fa,t})=>{const col=COL[db.friends.indexOf(f)%COL.length];
+        return `<div class="fdrow" data-act="falbum" data-n="${esc(f.name)}" data-id="${esc(fa.id)}">${avatar(f.name,col,34,f.pic)}<div class="sp" style="min-width:0"><div class="ell small"><b>@${esc(f.name)}</b>${t?` <span class="mu">· ${ago(t)}</span>`:''}</div><div class="ell"><b>${esc(fa.title)}</b> <span class="mu small">${esc(fa.artist)}</span></div></div><span class="pill" style="background:${col}2e;color:${col}">${sc(albumScore(fa.tracks))}</span></div>`}).join('')}</div>${feed.length>5?`<button class="ghost" data-act="fdmore" style="width:100%;margin-top:4px">${fdMore?'Show less':'Show more'}</button>`:''}`;
       else s+=`<div class="mu small" style="margin:14px 2px">Nothing rated yet. When your friends rate albums, they show up here.</div>`;
     }
     if(fing.length)s+=`<h2>Following · ${fing.length}</h2><div class="fstrip">`+fing.map(f=>`<div class="fs" data-act="openpub" data-n="${esc(f.username)}">${avatar(f.display_name||f.username,'var(--or)',60,avUrl(f.avatar))}<div class="nm ell">${esc(f.display_name||f.username)}</div></div>`).join('')+`</div>`;
@@ -1495,11 +1529,8 @@ function friendsView(){
       const list=sortF(Object.values(f.albums).filter(fa=>albumScore(fa.tracks)!=null));
       s+=list.length?'<div style="margin-top:4px">'+list.map(fa=>friendRow(f,fa,col)).join('')+'</div>':'<div class="mu small" style="margin-top:6px">No rated albums yet.</div>';
       s+='</div>'})}
-  s+=`<details class="card" ${codeOpen?'open':''} ontoggle="codeOpen=this.open"><summary class="mu">Share by code (no account needed)</summary><div style="margin-top:10px">
-  <div class="mu small" style="margin-bottom:6px">Your name on shared codes</div><input type="text" id="me" placeholder="Name your friends will see" value="${esc(db.me)}">
-  <div class="mu small" style="margin:12px 0 8px">Make a code and send it to a friend. They paste it below to see your ratings.</div><button class="pri" data-act="share">Make my code</button>${shareCode?`<textarea id="code" readonly style="margin-top:10px">${esc(shareCode)}</textarea><button class="sm" data-act="copy" style="margin-top:6px">Copy</button>`:''}
-  <div class="mu small" style="margin:16px 0 8px">Add a friend’s code</div><textarea id="fcode" placeholder="Paste a friend's code (starts with HW1:)"></textarea>${msg?`<div class="msg">${esc(msg)}</div>`:''}<button class="pri" data-act="addfriend" style="margin-top:8px">Add friend</button></div></details>`;
-  if(cloud)s+='<h2>Account</h2>'+accountCard();
+  if(!cloud)s+=`<details class="card" ${codeOpen?'open':''} ontoggle="codeOpen=this.open"><summary class="mu">Share by code (no account needed)</summary><div style="margin-top:10px">${codeBoxHtml()}</div></details>`;
+  if(cloud)s+='<h2>Account</h2>'+accountCard()+addSheetHtml();
   return s;
 }
 
@@ -1518,7 +1549,7 @@ function valAt(t,x){const v=verts(t);if(!v)return null;x=clamp(x,0,t.len);for(le
 function parseTime(s){s=String(s).trim();let m=/^(\d+)[:.](\d{1,2})$/.exec(s);if(m)return+m[1]*60+Math.min(59,+m[2]);m=/^\d+$/.exec(s);return m?+s:null}
 function rateEnter(a,i){const t0=a.tracks[i];rate.modes=rate.modes||{};rate.mode=rate.modes[i]||((avg(t0)!=null&&t0.pts.length)||(a.pass||0)>=1?'flow':'quick');stopRateTimer();rate.i=i;rate.selObj=null;rate.snap=null;rate.cur=null;rate.run=false;rate.base=0;rate.ts=0;openTrack=i;stopAudio()}
 function startRate(a,i,o){rate=Object.assign({modes:{},id:a.id,i:0,done:false,run:false,base:0,ts:0,cur:null,add:false,selObj:null,snap:null,single:false,back:'album'},o||{});curId=a.id;rateEnter(a,i);view='rate';window.scrollTo(0,0);render()}
-function rateExit(){stopRateTimer();stopAudio();const b=rate&&rate.back;rate=null;if(b==='search'){view='search';openTrack=null}else if(b==='songs'){view='col';sub='songs';openTrack=null}else if(b==='fview'&&fAlbum()){view='fview';openTrack=null}else{view='album';openTrack=null}window.scrollTo(0,0);render()}
+function rateExit(){stopRateTimer();stopAudio();const b=rate&&rate.back;rate=null;if(b==='search'){view='search';openTrack=null}else if(b==='songs'){view='col';sub='songs';openTrack=null}else if(b==='fview'&&fAlbum()){view='fview';openTrack=null}else if(b==='fsong'&&fAlbum()){view='fsong';openTrack=null}else{view='album';openTrack=null}window.scrollTo(0,0);render()}
 /* ---------- Apple Music (MusicKit) ----------
    Off until APPLE_MUSIC is true. Test early with ?mk=1 on the URL. Needs the musickit-token edge function + Apple secrets. */
 const APPLE_MUSIC=(()=>{try{if(/[?&]mk=1/.test(location.search))localStorage.setItem('hearworm.mk','1');if(/[?&]mk=0/.test(location.search))localStorage.removeItem('hearworm.mk');return localStorage.getItem('hearworm.mk')==='1'}catch(e){return false}})()||false; // set to true at launch
@@ -1768,8 +1799,8 @@ function heroSync(){
 /* ---------- history: phone Back button and swipe-back ---------- */
 const ROOTS=['col','search','friends','profile'];
 let NAV=[],navLock=false,navSkip=0;
-const snapNow=()=>({v:view,id:['album','rate','cmp'].includes(view)?curId:null,fo:view==='folder'?curFolder:null,fc:fcur&&(view==='fview'||view==='cmp')?{n:fcur.name,i:fcur.id,f:fcur.from}:null,fpu:fp&&view==='fprofile'?{u:fp.uid,n:fp.name,p:!!fp.pub}:null,pv:view==='search'&&!!pv,ar:view==='search'&&curArtist?curArtist.id:null,cm:view==='cmp'?(cmpS&&cmpS.back==='fview'?'fview':'album'):null});
-const snapKey=q=>JSON.stringify([q.v,q.id,q.fo,q.fc&&q.fc.i,q.fc&&q.fc.n,q.fpu&&q.fpu.u,q.pv,q.ar,q.cm]);
+const snapNow=()=>({v:view,id:['album','rate','cmp'].includes(view)?curId:null,fo:view==='folder'?curFolder:null,fc:fcur&&(view==='fview'||view==='fsong'||view==='cmp')?{n:fcur.name,i:fcur.id,f:fcur.from}:null,fpu:fp&&view==='fprofile'?{u:fp.uid,n:fp.name,p:!!fp.pub}:null,pv:view==='search'&&!!pv,ar:view==='search'&&curArtist?curArtist.id:null,cm:view==='cmp'?(cmpS&&cmpS.back==='fview'?'fview':'album'):null,fi:view==='fsong'?fsI:null});
+const snapKey=q=>JSON.stringify([q.v,q.id,q.fo,q.fc&&q.fc.i,q.fc&&q.fc.n,q.fpu&&q.fpu.u,q.pv,q.ar,q.cm,q.fi]);
 function navSync(){
   if(navLock||ob)return;
   const sn=snapNow(),k=snapKey(sn),top=NAV[NAV.length-1];
@@ -1789,7 +1820,8 @@ function applySnap(q){
   if(view==='fprofile'){if(fp&&fp.uid===q.fpu.u)late=null;else{late=q.fpu;view='friends'}}
   if(view==='album'&&!db.albums[curId])view='col';
   if(view==='folder'&&!curFolderObj())view='col';
-  if(view==='fview'&&!fAlbum())view=fp&&fp.uid?'friends':'friends';
+  if(q.fi!=null)fsI=q.fi;
+  if((view==='fview'||view==='fsong')&&!fAlbum())view='friends';
   navLock=true;window.scrollTo(0,0);render();navLock=false;
   const cur=snapNow();NAV[NAV.length-1]={s:cur,k:snapKey(cur)};
   if(late){navLock=true;(late.p?openPublic(late.n):openFProfile(late.u,late.n)).finally(()=>{navLock=false;const c=snapNow();NAV[NAV.length-1]={s:c,k:snapKey(c)}})}
@@ -1807,12 +1839,12 @@ function render(){applyAccent();
   const y=window.scrollY;
   const a=db.albums[curId];
   let h;
-  if(view==='folder'&&curFolderObj())h=folderView(curFolderObj());else if(view==='album'&&a)h=albumView(a);else if(view==='cmp'&&a&&cmpS)h=compareView(a);else if(view==='search')h=searchView();else if(view==='rate'&&a&&rate)h=rateView(a);else if(view==='fview'&&fAlbum())h=friendAlbumView();else if(view==='friends')h=friendsView();else if(view==='profile')h=profileView();else if(view==='ratings')h=ratingsView();else if(view==='privacy')h=privacyView();else if(view==='fprofile'&&fp)h=fprofileView();else{view='col';h=collectionView()}
+  if(view==='folder'&&curFolderObj())h=folderView(curFolderObj());else if(view==='album'&&a)h=albumView(a);else if(view==='cmp'&&a&&cmpS)h=compareView(a);else if(view==='search')h=searchView();else if(view==='rate'&&a&&rate)h=rateView(a);else if(view==='fview'&&fAlbum())h=friendAlbumView();else if(view==='fsong'&&fAlbum())h=fsongView();else if(view==='friends')h=friendsView();else if(view==='profile')h=profileView();else if(view==='ratings')h=ratingsView();else if(view==='privacy')h=privacyView();else if(view==='fprofile'&&fp)h=fprofileView();else{view='col';h=collectionView()}
   $('#app').innerHTML=h;
-  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===(view==='cmp'?(cmpS&&cmpS.back==='fview'?'friends':'col'):view==='album'||view==='folder'||view==='rate'?'col':view==='fview'||view==='fprofile'?'friends':view==='ratings'||view==='privacy'?'profile':view)));
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===(view==='cmp'?(cmpS&&cmpS.back==='fview'?'friends':'col'):view==='album'||view==='folder'||view==='rate'?'col':view==='fview'||view==='fsong'||view==='fprofile'?'friends':view==='ratings'||view==='privacy'?'profile':view)));
   bindRate();document.body.classList.toggle('focus',view==='rate');window.scrollTo(0,y);
   document.querySelector('.tabs button[data-v=friends]').classList.toggle('has',cf.inc.length>0);
-  const ta=(view==='album'||view==='rate'||view==='cmp')&&a?a:view==='fview'&&fAlbum()?fAlbum().fa:null;
+  const ta=(view==='album'||view==='rate'||view==='cmp')&&a?a:(view==='fview'||view==='fsong')&&fAlbum()?fAlbum().fa:null;
   setTheme(ta);
   if(ta)ensureAccent(ta);
   else if(view==='col'){Object.values(db.albums).forEach(ensureAccent);bindSwipe()}
@@ -1894,8 +1926,14 @@ document.addEventListener('click',async e=>{
   else if(act==='tdtoggle'){tdr=!tdr;render();if(tdr){const t=$('#rthoughts');if(t)t.focus()}}
   else if(act==='ovl'){const n=el.dataset.n;if(ovl.has(n))ovl.delete(n);else{ovl.add(n);lastOvl=n}render()}
   else if(act==='ratings'){view='ratings';window.scrollTo(0,0);render()}
+  else if(act==='fsadd'){addSheet='menu';render()}
+  else if(act==='addclose'){addSheet=null;render()}
+  else if(act==='addmenu'){addSheet='menu';render()}
+  else if(act==='addcode'){addSheet='code';render()}
+  else if(act==='addsearch'){addSheet=null;render();window.scrollTo(0,0);const i=$('#fsq');if(i)i.focus()}
+  else if(act==='fdmore'){fdMore=!fdMore;render()}
   else if(act==='fsfocus'){window.scrollTo(0,0);const i=$('#fsq');if(i)i.focus()}
-  else if(act==='invite'){const url=location.origin+location.pathname.replace(/index\.html$/,''),txt='Rate albums with me on Hearworm. Find me at @'+((me&&me.username)||'')+'.';
+  else if(act==='invite'){if(addSheet){addSheet=null;render()}const url=location.origin+location.pathname.replace(/index\.html$/,''),txt='Rate albums with me on Hearworm. Find me at @'+((me&&me.username)||'')+'.';
     try{if(navigator.share){await navigator.share({text:txt,url});return}}catch(e){if(e&&e.name==='AbortError')return}
     try{await navigator.clipboard.writeText(txt+' '+url);toast('Invite copied. Paste it to a friend.')}catch(e){toast(txt+' '+url)}}
   else if(act==='privacy'){privFrom=view;view='privacy';window.scrollTo(0,0);render()}
@@ -1963,12 +2001,16 @@ document.addEventListener('click',async e=>{
   else if(act==='fsort'){fsort=el.dataset.v;render()}
   else if(act==='falbum'){fcur={name:el.dataset.n,id:el.dataset.id,from:view};view='fview';window.scrollTo(0,0);render()}
   else if(act==='fback'){view=fcur&&fcur.from==='fprofile'&&fp?'fprofile':'friends';window.scrollTo(0,0);render()}
+  else if(act==='fsong'){fsI=+el.dataset.i;fsMine=false;view='fsong';window.scrollTo(0,0);render()}
+  else if(act==='fsback'){view='fview';window.scrollTo(0,0);render()}
+  else if(act==='fsnav'){const x=fAlbum();if(x){fsI=Math.max(0,Math.min(x.fa.tracks.length-1,fsI+(+el.dataset.d)));window.scrollTo(0,0);render()}}
+  else if(act==='fsmine'){fsMine=!fsMine;render()}
   else if(act==='frate'){const x=fAlbum();if(x){const fa=x.fa,i=+el.dataset.i;
     if(!db.albums[fa.id]){let ok=false;
       if(!fa.partial&&/^\d+$/.test(String(fa.id))){try{await addAlbum({collectionId:fa.id,collectionName:fa.title,artistName:fa.artist,artworkUrl100:fa.art});ok=true}catch(err){}}
       if(!ok){const t=fa.tracks.map(q=>({id:String(q.id),name:q.name,len:q.len,preview:'',n:q.n||0,d:q.d||1,r:null,pts:[]}));
         db.albums[fa.id]={id:fa.id,title:fa.title,artist:fa.artist,art:fa.art,added:Date.now(),partial:!!fa.partial,total:fa.total||t.length,tracks:t};save()}}
-    const m=db.albums[fa.id];if(m){let k=m.tracks.findIndex(q=>String(q.id)===String(fa.tracks[i].id));if(k<0)k=Math.min(i,m.tracks.length-1);startRate(m,k,{back:'fview'})}}}
+    const m=db.albums[fa.id];if(m){let k=m.tracks.findIndex(q=>String(q.id)===String(fa.tracks[i].id));if(k<0)k=Math.min(i,m.tracks.length-1);startRate(m,k,{back:view==='fsong'?'fsong':'fview'})}}}
   else if(act==='addfa'){const x=fAlbum();if(x){const fa=x.fa;let ok=false;
     if(!fa.partial&&/^\d+$/.test(String(fa.id))){try{await addAlbum({collectionId:fa.id,collectionName:fa.title,artistName:fa.artist,artworkUrl100:fa.art});ok=true}catch(err){}}
     if(!ok){const t=fa.tracks.map(q=>({id:String(q.id),name:q.name,len:q.len,preview:'',n:q.n||0,d:q.d||1,r:null,pts:[]}));
