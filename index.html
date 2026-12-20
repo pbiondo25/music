@@ -271,11 +271,14 @@ function albumGraph(a,o){
   const runs=tracks=>{const out=[];let cur=null;
     tracks.forEach((tr,i)=>{const v=tr&&verts(tr);if(!v){cur=null;return}
       if(!cur){cur=[];out.push(cur)}v.forEach(p=>cur.push([X(offs[i]+p[0]),Y(p[1])]))});return out};
-  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Album flow graph">`+(slim?'<defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--or)" stop-opacity=".42"/><stop offset="1" style="stop-color:var(--or)" stop-opacity="0"/></linearGradient></defs>':'');
+  const nRated=a.tracks.filter(t=>t&&verts(t)).length,part=nRated>0&&nRated<a.tracks.length;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Album flow graph${part?`, ${nRated} of ${a.tracks.length} songs rated`:''}">`+(part&&!mini?'<defs><pattern id="unr" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#fff" stroke-opacity=".045" stroke-width="2"/></pattern></defs>':'')+(slim?'<defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--or)" stop-opacity=".42"/><stop offset="1" style="stop-color:var(--or)" stop-opacity="0"/></linearGradient></defs>':'');
   if(!mini){
     s+=slim?`<line x1="${pl}" x2="${W-pr}" y1="${Y(5)}" y2="${Y(5)}" stroke="#2a2a30" stroke-dasharray="1 4"/>`:grid(W,H,pl,pr,pt,pb);
     if(o.sel!=null&&a.tracks[o.sel]){const x0=X(offs[o.sel]),x1=X(offs[o.sel]+a.tracks[o.sel].len);
       s+=`<rect x="${x0}" y="${pt}" width="${x1-x0}" height="${H-pt-pb}" class="selr"/>`}
+    if(part&&!o.bounds)a.tracks.forEach((t,i)=>{if(verts(t))return;const x0=X(offs[i]),x1=X(offs[i]+t.len);
+      s+=`<rect x="${x0.toFixed(1)}" y="${pt}" width="${(x1-x0).toFixed(1)}" height="${H-pt-pb}" fill="url(#unr)"/>`});
     const step=Math.ceil(a.tracks.length/14);
     a.tracks.forEach((t,i)=>{
       if(o.bounds){if(i>0&&o.bounds.includes(i))s+=`<line x1="${X(offs[i])}" x2="${X(offs[i])}" y1="${pt}" y2="${H-pb}" stroke="#55555c" stroke-width="1.2"/>`;return}
@@ -289,13 +292,18 @@ function albumGraph(a,o){
     if(o.nums&&w>=9){const cx=((x0+x1)/2).toFixed(1);
       s+=`<text x="${cx}" y="${H-15}" text-anchor="middle" font-size="7" fill="#6e6e78">${i+1}</text>`;
       if(v!=null)s+=`<text x="${cx}" y="${H-4}" text-anchor="middle" font-size="${w>=20?9:7.5}" font-weight="700" fill="#c4c4cc">${w>=20?sc(v):Math.round(v)}</text>`}});
+  if(mini&&part&&o.dense)a.tracks.forEach((t,i)=>{const x0=X(offs[i]),x1=X(offs[i]+t.len),w=Math.max(x1-x0-1.4,1);
+    if(verts(t))s+=`<rect x="${x0.toFixed(1)}" y="0" width="${(x1-x0).toFixed(1)}" height="${H}" fill="#fff" opacity=".06"/>`;
+    else s+=`<rect x="${(x0+.7).toFixed(1)}" y="${H-4}" width="${w.toFixed(1)}" height="2" rx="1" fill="#fff" opacity=".16"/>`});
   const y0=Y(0);
   (o.friends||[]).forEach(f=>{runs(f.tracks).forEach(r=>{s+=`<path d="${pathOf(r)}" fill="none" stroke="${f.color}" stroke-width="1.6" stroke-linejoin="round" opacity=".85"/>`})});
   runs(a.tracks).forEach(r=>{
-    s+=`<path d="${pathOf(r)}L${r[r.length-1][0].toFixed(1)},${y0}L${r[0][0].toFixed(1)},${y0}Z" class="ar"${slim?' style="fill:url(#hg)"':''}/>`;
-    s+=`<path d="${pathOf(r)}" class="ln" stroke-width="${mini?1.6:slim?2.2:2.4}"/>`});
+    const rw=r[r.length-1][0]-r[0][0],short=part&&rw<28;
+    s+=`<path d="${pathOf(r)}L${r[r.length-1][0].toFixed(1)},${y0}L${r[0][0].toFixed(1)},${y0}Z" class="ar"${slim?' style="fill:url(#hg)"':''}${short?' opacity=".7"':''}/>`;
+    s+=`<path d="${pathOf(r)}" class="ln" stroke-width="${mini?1.6:slim?2.2:2.4}"/>`;
+    if(short){const cr=mini?2.2:3;[r[0],r[r.length-1]].forEach(q=>{s+=`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${cr}" style="fill:var(--or)" stroke="#0b0b0c" stroke-width="1.2"/>`})}});
   if(!mini&&!o.noHit)a.tracks.forEach((t,i)=>{s+=`<rect data-act="opensong" data-i="${i}" x="${X(offs[i])}" y="0" width="${X(offs[i]+t.len)-X(offs[i])}" height="${H-pb}" fill="transparent"/>`});
-  if(o.dense){let pk=null;a.tracks.forEach((t,i)=>{const v=verts(t);if(v)v.forEach(q=>{if(!pk||q[1]>pk.v)pk={v:q[1],x:X(offs[i]+q[0]),y:Y(q[1])}})});
+  if(o.dense&&nRated>=3){let pk=null;a.tracks.forEach((t,i)=>{const v=verts(t);if(v)v.forEach(q=>{if(!pk||q[1]>pk.v)pk={v:q[1],x:X(offs[i]+q[0]),y:Y(q[1])}})});
     if(pk)s+=`<circle cx="${pk.x.toFixed(1)}" cy="${pk.y.toFixed(1)}" r="3.2" style="fill:var(--or)" stroke="#0b0b0c" stroke-width="1.5"/>`}
   return s+'</svg>';
 }
@@ -1247,7 +1255,7 @@ function searchView(){
 function albumView(a){
   const rated=albumScore(a.tracks)!=null,fr=friendSeries(a),on=fr.filter(f=>ovl.has(f.name)),mins=Math.round(a.tracks.reduce((q,t)=>q+t.len,0)/60),cur=on.find(f=>f.name===lastOvl)||on[on.length-1],inF=db.folders.filter(f=>f.albumIds.includes(a.id));
   const top=`<div class="row" style="margin-bottom:10px"><button class="sm ghost" data-act="back">‹ Back</button></div>
-  <div class="card hero"><div class="row" style="align-items:center;gap:14px">${artHTML(a).replace('class="art"','class="art hb"')}<div class="sp" style="min-width:0"><div class="ttl" style="font-size:21px">${esc(a.title)}</div><div class="mu ell" style="margin-top:2px">${esc(a.artist)}</div><div class="hmeta">${a.tracks.length} songs · ${mins} min</div><div style="display:flex;align-items:baseline;gap:6px;margin-top:6px"><span class="score" id="score">${sc(albumScore(a.tracks))}</span><span class="mu small">your score</span></div></div></div>
+  <div class="card hero"><div class="row" style="align-items:center;gap:14px">${artHTML(a).replace('class="art"','class="art hb"')}<div class="sp" style="min-width:0"><div class="ttl" style="font-size:21px">${esc(a.title)}</div><div class="mu ell" style="margin-top:2px">${esc(a.artist)}</div><div class="hmeta">${a.tracks.length} songs · ${mins} min</div><div style="display:flex;align-items:baseline;gap:6px;margin-top:6px"><span class="score" id="score">${sc(albumScore(a.tracks))}</span><span class="mu small">${(()=>{const n=a.tracks.filter(t=>avg(t)!=null).length;return n&&n<a.tracks.length?`based on ${n} of ${a.tracks.length} songs`:'your score'})()}</span></div></div></div>
   <div id="agraph" style="margin-top:10px">${albumGraph(a,{slim:true,sel:openTrack,friends:on})}</div>
   <label class="wt" style="margin-top:6px;padding-top:8px"><span><b>Weight by song length</b></span><input type="checkbox" class="tgl" data-act="weighted" ${db.weighted?'checked':''}></label></div>`;
   const ic={share:'<svg class="bi" viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4M5 12v8h14v-8"/></svg>',folder:'<svg class="bi" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',note:'<svg class="bi" viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 9h8M8 13h8M8 17h5"/></svg>',play:'<svg class="bi" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>'};
