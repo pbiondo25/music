@@ -46,6 +46,14 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mu);
 button{font:inherit;color:var(--tx);background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer}
 button.pri{background:var(--or);border-color:var(--or);color:var(--onor);font-weight:600}
 button.ghost{background:none}
+.fstrip{display:flex;gap:14px;overflow-x:auto;margin:0 -14px;padding:2px 14px 8px;scrollbar-width:none}.fstrip::-webkit-scrollbar,.dscroll::-webkit-scrollbar{display:none}
+.fs{flex:none;width:66px;text-align:center;cursor:pointer}.fs .nm{font-size:12px;margin-top:6px}.fs.add .ci{width:60px;height:60px;border-radius:50%;border:1.5px dashed #4a4a52;display:grid;place-items:center;color:var(--mu);font-size:24px;margin:0 auto}
+.dscroll{display:flex;gap:10px;overflow-x:auto;margin:0 -14px;padding:2px 14px 8px;scroll-snap-type:x mandatory;scroll-padding:0 14px;scrollbar-width:none}
+.dcard{flex:none;width:178px;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px 12px;text-align:center}.dcard .avatar,.dcard>div>.av{margin:0 auto}
+.fempty{text-align:center;padding:26px 18px;margin-top:18px}.feic{width:60px;height:60px;border-radius:50%;background:var(--bgt,#2a1a10);color:var(--or);display:grid;place-items:center;margin:0 auto 12px}
+.phead{display:flex;flex-direction:column;align-items:center;text-align:center;margin:6px 0 14px}.phead h1{margin:12px 0 2px;font-size:30px;max-width:100%}
+.pact{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}.pact .accbtn{margin-left:0}
+.pedit{margin:10px 0 4px}
 button.danger{background:#4a1a1a;color:#ffb4b4;border:1px solid #7a2a2a}
 .pvt p,.pvt li{color:#c4c4cc;font-size:15px;line-height:1.5}.pvt ul{padding-left:20px;margin:6px 0}.pvt h2{margin-top:22px}
 .fdrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}.fdrow:first-child{border-top:0}
@@ -1006,9 +1014,13 @@ function sortF(l){
   const by=fsort==='az'?(a,b)=>(a.title||'').localeCompare(b.title||''):fsort==='score'?(a,b)=>sv(b)-sv(a)||fkey(b)-fkey(a):fsort==='overlap'?(a,b)=>myState(b)-myState(a)||fkey(b)-fkey(a):(a,b)=>fkey(b)-fkey(a);
   return l.slice().sort(by);
 }
-function friendRow(f,fa,col){
+function distHtml(R){
+  const bk=Array(10).fill(0);R.forEach(a=>{bk[Math.min(9,Math.floor(albumScore(a.tracks)))]++});const mx=Math.max(1,...bk);
+  return `<div class="card"><div class="dist">${bk.map(n=>`<div class="db"><i style="height:${n?Math.max(10,n/mx*100):3}%;opacity:${n?.95:.25}"></i></div>`).join('')}</div><div class="dlab"><span>0</span><span>5</span><span>10</span></div></div>`;
+}
+function friendRow(f,fa,col,rank,date){
   const mine=db.albums[fa.id],ms=mine?albumScore(mine.tracks):null;
-  return `<div class="trk"><div class="th" data-act="falbum" data-n="${esc(f.name)}" data-id="${esc(fa.id)}">${artWrap(fa)}<div class="sp"><div class="ell"><b>${esc(fa.title)}</b></div><div class="ell mu small">${esc(fa.artist)}${mine?` · <span style="color:var(--or)">${ms!=null?'you '+sc(ms):'in your collection'}</span>`:''}</div></div><span class="pill" style="background:${col}2e;color:${col}">${sc(albumScore(fa.tracks))}</span><span class="mu">›</span></div></div>`;
+  return `<div class="trk"><div class="th" data-act="falbum" data-n="${esc(f.name)}" data-id="${esc(fa.id)}">${rank?`<span class="n">${rank}</span>`:''}${artWrap(fa)}<div class="sp"><div class="ell"><b>${esc(fa.title)}</b></div><div class="ell mu small">${esc(fa.artist)}${mine?` · <span style="color:var(--or)">${ms!=null?'you '+sc(ms):'in your collection'}</span>`:''}</div></div>${date?`<span class="mu small">${fdate(when(fa))}</span>`:''}<span class="pill" style="background:${col}2e;color:${col}">${sc(albumScore(fa.tracks))}</span>${date?'':'<span class="mu">›</span>'}</div></div>`;
 }
 function friendAlbumView(){
   const {f,fa,ci}=fAlbum(),mine=db.albums[fa.id],col=COL[ci%COL.length];
@@ -1149,22 +1161,21 @@ function profPicker(p){
 function profileView(){
   const p=prof();if(pp)return profPicker(p);
   const R=ratedAlbums(),songs=Object.values(db.albums).reduce((n,a)=>n+a.tracks.filter(t=>avg(t)!=null).length,0),mean=R.length?R.reduce((x,a)=>x+albumScore(a.tracks),0)/R.length:null,name=db.me||(me&&me.username)||'Your profile';
-  let s=`<div class="row" style="gap:14px;margin-bottom:16px">${me&&me.username?`<span data-act="avpick" style="position:relative;cursor:pointer;flex:none">${avatar(name,'var(--or)',64,avUrl(p.avatar))}<span class="avcam">＋</span></span><input type="file" id="avfile" accept="image/*" hidden>`:avatar(name,'var(--or)',64)}<div class="sp" style="min-width:0"><h1 style="margin:0" class="ell">${esc(name)}</h1><div class="mu small ell">${me&&me.username?'@'+esc(me.username):'On this device · sign in under Friends to sync'}</div></div><button class="accbtn" data-act="acctoggle" aria-label="App color" aria-expanded="${accOpen}"><i style="background:${accHex()}"></i></button><button class="sm ${profEdit?'pri':''}" data-act="profedit">${profEdit?'Done':'Edit'}</button></div>${accOpen?`<div class="card" style="margin:-6px 0 14px"><div class="mu small" style="margin-bottom:10px">App color</div><div class="swz">${ACCS.map(c=>`<button class="sw2${accHex().toLowerCase()===c?' on':''}" data-act="accset" data-c="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')}<label class="sw2 cust" title="Custom"><input type="color" id="accpick" value="${accHex()}"></label></div></div>`:''}
-  <div class="row" style="gap:8px;margin:0 0 14px;flex-wrap:wrap"><button class="sm pri" data-act="top5card" style="display:inline-flex;align-items:center;gap:6px"><svg class="bi" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M12 3v12M8 7l4-4 4 4M5 12v8h14v-8"/></svg>Share Top 5</button>${me&&me.username&&(p.vis||'friends')==='public'?`<button class="sm" data-act="plink" style="display:inline-flex;align-items:center;gap:6px"><svg class="bi" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Copy link</button>`:''}</div>
-  ${me&&me.username?`<div class="mu small" style="margin:-6px 0 6px">Who can open your profile</div><div class="seg">${[['public','Public'],['friends','Friends'],['private','Only me']].map(([v,l])=>`<button data-act="pvis" data-v="${v}" class="${(p.vis||'friends')===v?'on':''}">${l}</button>`).join('')}</div>`:''}
-  ${pmsg?`<div class="msg">${esc(pmsg)}</div>`:''}${profEdit?`<input type="text" id="me" placeholder="Your name" value="${esc(db.me||'')}" maxlength="40" style="margin:0 0 10px">`:''}
-  <div class="stats"><div><b>${R.length}</b><span>Albums</span></div><div><b>${songs}</b><span>Songs</span></div><div><b>${mean==null?'—':sc(mean)}</b><span>Avg score</span></div></div>`;
+  let s=`<div class="phead">${me&&me.username?`<span data-act="avpick" style="position:relative;cursor:pointer;flex:none">${avatar(name,'var(--or)',104,avUrl(p.avatar))}<span class="avcam">＋</span></span><input type="file" id="avfile" accept="image/*" hidden>`:avatar(name,'var(--or)',104)}<h1 class="ell">${esc(name)}</h1><div class="mu small ell" style="max-width:100%">${me&&me.username?'@'+esc(me.username):'On this device · sign in under Friends to sync'}</div></div>
+  <div class="pact"><button class="sm pri" data-act="top5card" style="display:inline-flex;align-items:center;gap:6px"><svg class="bi" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M12 3v12M8 7l4-4 4 4M5 12v8h14v-8"/></svg>Share Top 5</button><button class="accbtn" data-act="acctoggle" aria-label="App color" aria-expanded="${accOpen}"><i style="background:${accHex()}"></i></button><button class="sm ${profEdit?'pri':''}" data-act="profedit">${profEdit?'Done':'Edit'}</button></div>
+  ${accOpen?`<div class="card pedit"><div class="mu small" style="margin-bottom:10px">App color</div><div class="swz">${ACCS.map(c=>`<button class="sw2${accHex().toLowerCase()===c?' on':''}" data-act="accset" data-c="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')}<label class="sw2 cust" title="Custom"><input type="color" id="accpick" value="${accHex()}"></label></div></div>`:''}
+  ${pmsg?`<div class="msg">${esc(pmsg)}</div>`:''}${profEdit?`<div class="card pedit"><div class="mu small" style="margin-bottom:6px">Your name</div><input type="text" id="me" placeholder="Your name" value="${esc(db.me||'')}" maxlength="40">${me&&me.username?`<div class="mu small" style="margin:14px 0 8px">Who can open your profile</div><div class="seg">${[['public','Public'],['friends','Friends'],['private','Only me']].map(([v,l])=>`<button data-act="pvis" data-v="${v}" class="${(p.vis||'friends')===v?'on':''}">${l}</button>`).join('')}</div>${(p.vis||'friends')==='public'?`<button class="sm" data-act="plink" style="margin-top:12px;display:inline-flex;align-items:center;gap:6px"><svg class="bi" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Copy profile link</button>`:''}`:''}</div>`:''}`;
   s+=`<h2>Top 5 albums</h2><div class="top5">${p.albums.map((id,i)=>{const a=id&&db.albums[id];
     return a?`<div class="ptile" data-act="${profEdit?'ppick':'album'}" data-k="albums" data-s="${i}" data-id="${esc(a.id)}">${artHTML(a)}${albumScore(a.tracks)!=null?`<span class="pbadge">${sc(albumScore(a.tracks))}</span>`:''}${profEdit?`<span class="pdel" data-act="ppdel" data-k="albums" data-s="${i}">✕</span>`:''}</div>`
       :`<div class="ptile slot" data-act="ppick" data-k="albums" data-s="${i}">＋</div>`}).join('')}</div>`;
   s+=`<h2>Top 5 artists</h2><div class="top5">${p.artists.map((n,i)=>{const ok=!!n;
     return ok?`<div><div class="ptile rnd" data-act="ppick" data-k="artists" data-s="${i}">${artHTML(artistArt(n))}${profEdit?`<span class="pdel" data-act="ppdel" data-k="artists" data-s="${i}">✕</span>`:''}</div><div class="plab">${esc(n)}</div></div>`
       :`<div class="ptile slot rnd" data-act="ppick" data-k="artists" data-s="${i}">＋</div>`}).join('')}</div>`;
+  s+=`<div class="stats" style="margin-top:20px"><div><b>${R.length}</b><span>Albums</span></div><div><b>${songs}</b><span>Songs</span></div><div><b>${mean==null?'—':sc(mean)}</b><span>Avg score</span></div></div>`;
   if(R.length){
     s+=`<div class="seg" style="margin:20px 0 12px"><button data-act="ptab" data-v="diary" class="${ptab==='diary'?'on':''}">Diary</button><button data-act="ptab" data-v="ratings" class="${ptab==='ratings'?'on':''}">Ratings</button></div>`;
     if(ptab==='ratings'){
-      const bk=Array(10).fill(0);R.forEach(a=>{bk[Math.min(9,Math.floor(albumScore(a.tracks)))]++});const mx=Math.max(...bk);
-      s+=`<div class="card"><div class="dist">${bk.map(n=>`<div class="db"><i style="height:${n?Math.max(10,n/mx*100):3}%;opacity:${n?.95:.25}"></i></div>`).join('')}</div><div class="dlab"><span>0</span><span>5</span><span>10</span></div></div>`;
+      s+=distHtml(R);
       const T=R.slice().sort((x,y)=>albumScore(y.tracks)-albumScore(x.tracks)).slice(0,10);
       s+=`<div class="card" style="padding:4px 12px">${T.map((a,i)=>`<div class="trk"><div class="th" data-act="album" data-id="${esc(a.id)}"><span class="n">${i+1}</span>${artSm(a)}<span class="sp" style="min-width:0"><div class="ell"><b>${esc(a.title)}</b></div><div class="ell mu small">${esc(a.artist)}</div></span><span class="pill">${sc(albumScore(a.tracks))}</span></div></div>`).join('')}</div>`;
       s+=`<button class="ghost" data-act="ratings" style="width:100%;margin-top:4px">See all ${R.length} with graphs ›</button>`;
@@ -1316,7 +1327,7 @@ function albumView(a){
   return top+pills+drawers+songs+tail;
 }
 
-let fp=null,pmsg='',fing=[],fsq='',fsres=[],fsbusy=false,fsT=0,disc=[],fpall=false;
+let fptab='diary',fp=null,pmsg='',fing=[],fsq='',fsres=[],fsbusy=false,fsT=0,disc=[],fpall=false;
 function fprofileView(){
   if(!fp)return '';
   const f=fp.f;
@@ -1327,12 +1338,13 @@ function fprofileView(){
   const tile=(x,rnd,fid)=>x?`<div class="ptile${rnd?' rnd':''}" ${fid?`data-act="falbum" data-n="${esc(f.name)}" data-id="${esc(fid)}"`:''}>${artHTML({art:safeArt(x.art),title:x.t||x.n})}${x.s!=null?`<span class="pbadge">${sc(x.s)}</span>`:''}</div>`:'';
   const al=(c.albums||[]).filter(Boolean),ar=(c.artists||[]).filter(Boolean),di=c.diary||[],st=c.stats||{};
   const nm=c.display_name||fp.name;
-  s+=`<div class="row" style="gap:14px;margin-bottom:16px">${avatar(nm,f?COL[db.friends.indexOf(f)%COL.length]:'var(--or)',64,avUrl(c.avatar))}<div class="sp" style="min-width:0"><h1 style="margin:0" class="ell">${esc(nm)}</h1><div class="mu small ell">@${esc(fp.name)}${fp.pub?` · ${c.followers||0} follower${c.followers===1?'':'s'} · ${c.following||0} following`:''}</div></div>${fp.pub&&fp.uid&&!(me&&me.id===fp.uid)?(me&&me.username?`<button class="sm ${fp.following?'':'pri'}" data-act="follow">${fp.following?'Following':'Follow'}</button>`:''):''}</div>${fp.pub&&!(me&&me.username)?'<div class="mu small" style="margin:-6px 0 12px">Sign in under Friends to follow.</div>':''}`;
+  const hcol=f?COL[db.friends.indexOf(f)%COL.length]:'var(--or)';
+  s+=`<div class="phead">${avatar(nm,hcol,104,avUrl(c.avatar))}<h1 class="ell">${esc(nm)}</h1><div class="mu small ell" style="max-width:100%">@${esc(fp.name)}${f?' · Friends':''}${fp.pub?` · ${c.followers||0} follower${c.followers===1?'':'s'} · ${c.following||0} following`:''}</div></div>${fp.pub&&fp.uid&&!(me&&me.id===fp.uid)&&me&&me.username?`<div class="pact"><button class="sm ${fp.following?'':'pri'}" data-act="follow">${fp.following?'Following':'Follow'}</button></div>`:''}${fp.pub&&!(me&&me.username)?'<div class="mu small" style="text-align:center;margin:0 0 8px">Sign in under Friends to follow.</div>':''}`;
   if(!f){
-    s+=`<div class="stats"><div><b>${st.albums||0}</b><span>Albums</span></div><div><b>${st.songs||0}</b><span>Songs</span></div><div><b>${st.avg==null?'—':sc(st.avg)}</b><span>Avg score</span></div></div>`;
     if(al.length)s+=`<h2>Top albums</h2><div class="top5">${al.map(x=>`<div>${tile(x)}<div class="plab">${esc(x.t)}</div></div>`).join('')}</div>`;
     if(ar.length)s+=`<h2>Top artists</h2><div class="top5">${ar.map(x=>`<div>${tile(x,1)}<div class="plab">${esc(x.n)}</div></div>`).join('')}</div>`;
-    if(di.length)s+=`<h2>Diary</h2><div class="card" style="padding:4px 12px">${di.map(x=>`<div class="trk"><div class="th">${artSm({art:safeArt(x.art),title:x.t})}<span class="sp" style="min-width:0"><div class="ell"><b>${esc(x.t)}</b></div><div class="ell mu small">${esc(x.a)}</div></span><span class="mu small">${fdate(x.at)}</span><span class="pill">${sc(x.s)}</span></div></div>`).join('')}</div>`;
+    s+=`<div class="stats" style="margin-top:20px"><div><b>${st.albums||0}</b><span>Albums</span></div><div><b>${st.songs||0}</b><span>Songs</span></div><div><b>${st.avg==null?'—':sc(st.avg)}</b><span>Avg score</span></div></div>`;
+    if(di.length)s+=`<div class="seg" style="margin:20px 0 12px"><button class="on" style="cursor:default">Diary</button></div><div class="card" style="padding:4px 12px">${di.map(x=>`<div class="trk"><div class="th">${artSm({art:safeArt(x.art),title:x.t})}<span class="sp" style="min-width:0"><div class="ell"><b>${esc(x.t)}</b></div><div class="ell mu small">${esc(x.a)}</div></span><span class="mu small">${fdate(x.at)}</span><span class="pill">${sc(x.s)}</span></div></div>`).join('')}</div>`;
     return s;
   }
   // a friend: full collection, taste overlap and a diary, all friend-facing
@@ -1341,16 +1353,27 @@ function fprofileView(){
   const common=R.filter(fa=>db.albums[fa.id]&&albumScore(db.albums[fa.id].tracks)!=null);
   const mps=common.map(fa=>{const m=db.albums[fa.id],x=friendSeries(m).find(q=>q.name===f.name);return x?matchPct(m,x):null}).filter(v=>v!=null);
   const match=mps.length?Math.round(mps.reduce((x,y)=>x+y,0)/mps.length):null;
-  s+=`<div class="stats4"><div><b>${stt.n}</b><span>Albums</span></div><div><b>${stt.avg==null?'—':sc(stt.avg)}</b><span>Avg score</span></div><div><b>${common.length}</b><span>In common</span></div><div><b style="color:${col}">${match==null?'—':match+'%'}</b><span>Match</span></div></div>`;
   const topA=al.length?al.map(x=>({x,fid:f.albums[x.id]?x.id:null})):R.slice().sort((p,q)=>albumScore(q.tracks)-albumScore(p.tracks)).slice(0,5).map(fa=>({x:{t:fa.title,art:safeArt(fa.art),s:albumScore(fa.tracks)},fid:fa.id}));
-  if(topA.length)s+=`<h2>${al.length?'Top albums':'Highest rated'}</h2><div class="top5">${topA.map(o=>`<div>${tile(o.x,0,o.fid)}<div class="plab">${esc(o.x.t)}</div></div>`).join('')}</div>`;
-  if(ar.length)s+=`<h2>Top artists</h2><div class="top5">${ar.map(x=>`<div>${tile(x,1)}<div class="plab">${esc(x.n)}</div></div>`).join('')}</div>`;
-  if(common.length)s+=`<h2>You both rated</h2><div class="card" style="padding:4px 12px">${common.sort((p,q)=>albumScore(q.tracks)-albumScore(p.tracks)).slice(0,6).map(fa=>friendRow(f,fa,col)).join('')}</div>`;
-  const recent=R.slice().sort((p,q)=>(q.ratedAt||q.u||q.added||0)-(p.ratedAt||p.u||p.added||0)).slice(0,8);
-  if(recent.length)s+=`<h2>Recently rated</h2><div class="card" style="padding:4px 12px">${recent.map(fa=>friendRow(f,fa,col)).join('')}</div>`;
-  const all=R.slice().sort((p,q)=>albumScore(q.tracks)-albumScore(p.tracks));
-  if(all.length>3)s+=`<div class="row" style="margin:18px 0 8px"><h2 class="sp" style="margin:0">Collection · ${all.length}</h2>${all.length>10?`<button class="sm ghost" data-act="fpall">${fpall?'Show less':'Show all'}</button>`:''}</div><div class="card" style="padding:4px 12px">${(fpall?all:all.slice(0,10)).map(fa=>friendRow(f,fa,col)).join('')}</div>`;
+  if(topA.length)s+=`<h2>${al.length?'Top 5 albums':'Highest rated'}</h2><div class="top5">${topA.map(o=>`<div>${tile(o.x,0,o.fid)}<div class="plab">${esc(o.x.t)}</div></div>`).join('')}</div>`;
+  if(ar.length)s+=`<h2>Top 5 artists</h2><div class="top5">${ar.map(x=>`<div>${tile(x,1)}<div class="plab">${esc(x.n)}</div></div>`).join('')}</div>`;
+  s+=`<div class="stats4" style="margin-top:20px"><div><b>${stt.n}</b><span>Albums</span></div><div><b>${stt.avg==null?'—':sc(stt.avg)}</b><span>Avg score</span></div><div><b>${common.length}</b><span>In common</span></div><div><b style="color:${col}">${match==null?'—':match+'%'}</b><span>Match</span></div></div>`;
   if(!R.length)s+='<div class="empty">No rated albums yet.</div>';
+  else{
+    const tabs=[['diary','Diary'],['ratings','Ratings']];if(common.length)tabs.push(['both','In common']);
+    if(!tabs.some(t=>t[0]===fptab))fptab='diary';
+    s+=`<div class="seg" style="margin:20px 0 12px">${tabs.map(([v,l])=>`<button data-act="fptab" data-v="${v}" class="${fptab===v?'on':''}">${l}</button>`).join('')}</div>`;
+    if(fptab==='ratings'){
+      const all=R.slice().sort((p,q)=>albumScore(q.tracks)-albumScore(p.tracks));
+      s+=distHtml(R);
+      s+=`<div class="card" style="padding:4px 12px">${(fpall?all:all.slice(0,10)).map((fa,i)=>friendRow(f,fa,col,i+1)).join('')}</div>`;
+      if(all.length>10)s+=`<button class="ghost" data-act="fpall" style="width:100%;margin-top:4px">${fpall?'Show less':`See all ${all.length} ›`}</button>`;
+    }else if(fptab==='both'){
+      s+=`<div class="card" style="padding:4px 12px">${common.slice().sort((p,q)=>albumScore(q.tracks)-albumScore(p.tracks)).map(fa=>friendRow(f,fa,col)).join('')}</div>`;
+    }else{
+      const D=R.slice().sort((p,q)=>when(q)-when(p)).slice(0,30);
+      s+=`<div class="card" style="padding:4px 12px">${D.map(fa=>friendRow(f,fa,col,0,true)).join('')}</div>`;
+    }
+  }
   s+=`<div style="text-align:center;margin-top:16px"><button class="sm ghost" data-act="unfriend" data-fid="${esc(f.fid)}">Remove friend</button></div>`;
   return s;
 }
@@ -1404,7 +1427,7 @@ function searchResHtml(){
   return `<div class="card" style="padding:4px 12px;margin-top:10px">${fsres.map(r=>`<div class="trk"><div class="th" style="cursor:default">${avatar(r.display_name||r.username,'var(--or)',40,avUrl(r.avatar))}<span class="sp" style="min-width:0"><div class="ell"><b>@${esc(r.username)}</b></div>${r.display_name?`<div class="ell mu small">${esc(r.display_name)}</div>`:''}</span>${r.is_public?`<button class="sm" data-act="openpub" data-n="${esc(r.username)}">View</button>`:''}${relBtn(r.username)}</div></div>`).join('')}</div>`;
 }
 function searchUsers(){
-  clearTimeout(fsT);const q=fsq.trim(),put=()=>{const r=$('#fsres');if(r)r.innerHTML=searchResHtml()};
+  clearTimeout(fsT);const q=fsq.trim(),put=()=>{const r=$('#fsres');if(r)r.innerHTML=searchResHtml();const h=$('#fhome');if(h)h.style.display=q.length>=2?'none':''};
   if(q.length<2){fsres=[];fsbusy=false;put();return}
   fsbusy=true;put();
   fsT=setTimeout(async()=>{try{const {data,error}=await sb.rpc('search_users',{q});if(error)throw error;if(fsq.trim()!==q)return;fsres=data||[]}catch(e){fsres=[]}fsbusy=false;put()},300);
@@ -1416,24 +1439,28 @@ function friendsView(){
   let s='<h1>Friends</h1>';
   if(!cloud)s+=accountCard();
   else{
-    s+=`<input type="text" id="fsq" autocapitalize="none" autocomplete="off" placeholder="Search people by username" value="${esc(fsq)}">${cmsg?`<div class="msg">${esc(cmsg)}</div>`:''}<div id="fsres">${searchResHtml()}</div>`;
-    if(cf.inc.length)s+='<h2>Requests</h2>'+cf.inc.map(r=>`<div class="card"><div class="row">${avatar(r.name,'var(--or)',40)}<b class="sp">@${esc(r.name)}</b><button class="pri sm" data-act="accept" data-fid="${r.fid}">Accept</button><button class="sm ghost" data-act="decline" data-fid="${r.fid}">Decline</button></div></div>`).join('');
+    const cl=db.friends.filter(f=>f.cloud),srch=fsq.trim().length>=2;
+    const inviteBtn=`<button class="sm ghost" data-act="invite">Invite</button>`;
+    s+=`<input type="text" id="fsq" autocapitalize="none" autocomplete="off" placeholder="Search people by username" value="${esc(fsq)}">${cmsg?`<div class="msg">${esc(cmsg)}</div>`:''}<div id="fsres">${searchResHtml()}</div><div id="fhome"${srch?' style="display:none"':''}>`;
+    if(cf.inc.length)s+=`<h2>Requests · ${cf.inc.length}</h2>`+cf.inc.map(r=>`<div class="card"><div class="row">${avatar(r.name,'var(--or)',40)}<b class="sp">@${esc(r.name)}</b><button class="pri sm" data-act="accept" data-fid="${r.fid}">Accept</button><button class="sm ghost" data-act="decline" data-fid="${r.fid}">Decline</button></div></div>`).join('');
     if(cf.out.length)s+=`<div class="mu small" style="margin:10px 2px 0">Waiting on: ${cf.out.map(r=>'@'+esc(r.name)).join(', ')}</div>`;
-    const cl=db.friends.filter(f=>f.cloud);
-    const feed=[];cl.forEach(f=>Object.values(f.albums||{}).forEach(fa=>{if(fa&&Array.isArray(fa.tracks)&&albumScore(fa.tracks)!=null)feed.push({f,fa,t:fa.ratedAt||fa.u||fa.added||0})}));
-    feed.sort((x,y)=>y.t-x.t);
-    if(feed.length)s+=`<h2>Friend activity</h2><div class="card" style="padding:4px 12px">${feed.slice(0,12).map(({f,fa,t})=>{const col=COL[db.friends.indexOf(f)%COL.length];
-      return `<div class="fdrow" data-act="falbum" data-n="${esc(f.name)}" data-id="${esc(fa.id)}">${avatar(f.name,col,34,f.pic)}<div class="sp" style="min-width:0"><div class="ell small"><b>@${esc(f.name)}</b> <span class="mu">rated${t?' · '+ago(t):''}</span></div><div class="ell"><b>${esc(fa.title)}</b> <span class="mu small">${esc(fa.artist)}</span></div></div><span class="pill" style="background:${col}2e;color:${col}">${sc(albumScore(fa.tracks))}</span></div>`}).join('')}</div>`;
-    s+=`<h2>Your friends${cl.length?` · ${cl.length}`:''}</h2>`;
-    if(!cl.length)s+='<div class="card mu small">No friends yet. Search a username above, or add someone from the list below.</div>';
-    cl.forEach((f,i)=>{const st=fStats(f),col=COL[db.friends.indexOf(f)%COL.length];
-      s+=`<div class="card frow" data-act="fprofile" data-uid="${esc(f.uid)}" data-n="${esc(f.name)}">${avatar(f.name,col,46,f.pic)}<div class="sp" style="min-width:0"><div class="ell"><b>@${esc(f.name)}</b></div><div class="mu small ell">${st.n} album${st.n===1?'':'s'} rated${st.avg!=null?' · avg '+sc(st.avg):''}</div></div><span class="mu" style="font-size:22px">›</span></div>`});
-    if(fing.length)s+='<h2>Following</h2><div class="card" style="padding:4px 12px">'+fing.map(f=>`<div class="trk"><div class="th" data-act="openpub" data-n="${esc(f.username)}">${avatar(f.display_name||f.username,'var(--or)',34,avUrl(f.avatar))}<span class="sp" style="min-width:0"><div class="ell"><b>${esc(f.display_name||f.username)}</b></div><div class="ell mu small">@${esc(f.username)}</div></span><span class="mu" style="font-size:20px">›</span></div></div>`).join('')+'</div>';
+    if(!cl.length){
+      s+=`<div class="card fempty"><div class="feic"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16.5 5.2a3.2 3.2 0 0 1 0 5.6M18 14.4c1.8.8 3 2.6 3 5.6"/></svg></div><b style="font-size:18px">Find your people</b><div class="mu small" style="margin:6px 0 14px">Search a username above, or send friends an invite. Once they accept, you’ll see what they’re rating and how your taste lines up.</div><div class="row" style="gap:8px;justify-content:center"><button class="pri" data-act="invite">Invite friends</button><button data-act="fsfocus">Search</button></div></div>`;
+    }else{
+      s+=`<div class="row" style="margin:22px 0 8px"><h2 class="sp" style="margin:0">Your friends · ${cl.length}</h2>${inviteBtn}</div><div class="fstrip">`+cl.map(f=>{const col=COL[db.friends.indexOf(f)%COL.length];
+        return `<div class="fs" data-act="fprofile" data-uid="${esc(f.uid)}" data-n="${esc(f.name)}">${avatar(f.name,col,60,f.pic)}<div class="nm ell">${esc(f.name)}</div></div>`}).join('')+`<div class="fs add" data-act="fsfocus"><div class="ci">＋</div><div class="nm mu">Add</div></div></div>`;
+      const feed=[];cl.forEach(f=>Object.values(f.albums||{}).forEach(fa=>{if(fa&&Array.isArray(fa.tracks)&&albumScore(fa.tracks)!=null)feed.push({f,fa,t:fa.ratedAt||fa.u||fa.added||0})}));
+      feed.sort((x,y)=>y.t-x.t);
+      if(feed.length)s+=`<h2>Friend activity</h2><div class="card" style="padding:4px 12px">${feed.slice(0,12).map(({f,fa,t})=>{const col=COL[db.friends.indexOf(f)%COL.length];
+        return `<div class="fdrow" data-act="falbum" data-n="${esc(f.name)}" data-id="${esc(fa.id)}">${avatar(f.name,col,34,f.pic)}<div class="sp" style="min-width:0"><div class="ell small"><b>@${esc(f.name)}</b> <span class="mu">rated${t?' · '+ago(t):''}</span></div><div class="ell"><b>${esc(fa.title)}</b> <span class="mu small">${esc(fa.artist)}</span></div></div><span class="pill" style="background:${col}2e;color:${col}">${sc(albumScore(fa.tracks))}</span></div>`}).join('')}</div>`;
+      else s+=`<div class="mu small" style="margin:14px 2px">Nothing rated yet. When your friends rate albums, they show up here.</div>`;
+    }
+    if(fing.length)s+=`<h2>Following · ${fing.length}</h2><div class="fstrip">`+fing.map(f=>`<div class="fs" data-act="openpub" data-n="${esc(f.username)}">${avatar(f.display_name||f.username,'var(--or)',60,avUrl(f.avatar))}<div class="nm ell">${esc(f.display_name||f.username)}</div></div>`).join('')+`</div>`;
     const dl=disc.filter(d=>relOf(d.username)!=='friend');
-    if(dl.length){s+='<h2>People on Hearworm</h2>';
-      dl.forEach(d=>{const st=d.stats||{},al=(d.albums||[]).filter(Boolean).slice(0,3);
-        s+=`<div class="card"><div class="row" data-act="openpub" data-n="${esc(d.username)}" style="cursor:pointer;gap:12px">${avatar(d.display_name||d.username,'var(--or)',46,avUrl(d.avatar))}<div class="sp" style="min-width:0"><div class="ell"><b>${esc(d.display_name||d.username)}</b></div><div class="mu small ell">@${esc(d.username)} · ${st.albums||0} albums${st.avg!=null?' · avg '+sc(st.avg):''}</div></div>${relBtn(d.username)}</div>${al.length?`<div class="dmini" data-act="openpub" data-n="${esc(d.username)}" style="cursor:pointer">${al.map(x=>artHTML({art:safeArt(x.art),title:x.t})).join('')}</div>`:''}</div>`})}
+    if(dl.length){s+='<h2>Discover people</h2><div class="dscroll">'+dl.map(d=>{const st=d.stats||{},al=(d.albums||[]).filter(Boolean).slice(0,3);
+      return `<div class="dcard"><div data-act="openpub" data-n="${esc(d.username)}" style="cursor:pointer">${avatar(d.display_name||d.username,'var(--or)',54,avUrl(d.avatar))}<div class="ell" style="margin-top:8px"><b>${esc(d.display_name||d.username)}</b></div><div class="mu small ell">@${esc(d.username)}</div><div class="mu small" style="margin-top:2px">${st.albums||0} albums${st.avg!=null?' · avg '+sc(st.avg):''}</div>${al.length?`<div class="dmini" style="margin-top:10px">${al.map(x=>artHTML({art:safeArt(x.art),title:x.t})).join('')}</div>`:''}</div><div style="margin-top:12px">${relBtn(d.username)}</div></div>`}).join('')+'</div>'}
   }
+  if(cloud)s+='</div>';
   const legacy=db.friends.filter(f=>!f.cloud);
   if(legacy.length){s+='<h2>Shared by code</h2>';
     legacy.forEach(f=>{const fi=db.friends.indexOf(f),col=COL[fi%COL.length];
@@ -1781,6 +1808,7 @@ document.addEventListener('click',async e=>{
   else if(act==='fprofile'){openFProfile(el.dataset.uid,el.dataset.n)}
   else if(act==='fpback'){const pub=fp&&fp.pub;fp=null;if(pub){try{history.replaceState(history.state,'',location.pathname)}catch(_){}view=me?'profile':'col'}else view='friends';window.scrollTo(0,0);render()}
   else if(act==='follow'){toggleFollow()}
+  else if(act==='fptab'){fptab=el.dataset.v;render()}
   else if(act==='fpall'){fpall=!fpall;render()}
   else if(act==='openpub'){openPublic(el.dataset.n)}
   else if(act==='avpick'){const f=$('#avfile');if(f)f.click()}
@@ -1790,6 +1818,10 @@ document.addEventListener('click',async e=>{
   else if(act==='tdtoggle'){tdr=!tdr;render();if(tdr){const t=$('#rthoughts');if(t)t.focus()}}
   else if(act==='ovl'){const n=el.dataset.n;if(ovl.has(n))ovl.delete(n);else{ovl.add(n);lastOvl=n}render()}
   else if(act==='ratings'){view='ratings';window.scrollTo(0,0);render()}
+  else if(act==='fsfocus'){window.scrollTo(0,0);const i=$('#fsq');if(i)i.focus()}
+  else if(act==='invite'){const url=location.origin+location.pathname.replace(/index\.html$/,''),txt='Rate albums with me on Hearworm. Find me at @'+((me&&me.username)||'')+'.';
+    try{if(navigator.share){await navigator.share({text:txt,url});return}}catch(e){if(e&&e.name==='AbortError')return}
+    try{await navigator.clipboard.writeText(txt+' '+url);toast('Invite copied. Paste it to a friend.')}catch(e){toast(txt+' '+url)}}
   else if(act==='privacy'){privFrom=view;view='privacy';window.scrollTo(0,0);render()}
   else if(act==='privback'){view=privFrom&&privFrom!=='privacy'?privFrom:'profile';window.scrollTo(0,0);render()}
   else if(act==='bkexport'){bmsg='';await exportData();render()}
