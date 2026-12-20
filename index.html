@@ -1814,7 +1814,7 @@ function tourGo(i){
 const TOUR=[
  {k:'intro',modal:true,title:'Rate your first album',text:'A 30-second tour using Baby Keem’s Ca$ino. Skip any time.',cta:'Start',setup(){tour.loading=true;tourPaint();tourLoad().then(id=>{tour.aid=id;tour.loading=false;tourPaint()})}},
  {k:'album',v:['album'],sel:'[data-act=ratestart]',title:'1. Open an album',text:'Tap Rate album to start scoring its songs.',setup(){rate=null;curId=tour.aid;view='album';window.scrollTo(0,0);render()}},
- {k:'rate',v:['rate'],sel:'#rscore',title:'2. Score each song',text:'Tap + or − or drag the slider, then Next song. On a second listen, switch to Flow to draw how a song changes.',setup(){const a=tourA();if(!rate||rate.id!==a.id)startRate(a,0,{back:'album'});rate.modes[rate.i]='quick';rate.mode='quick';render()}},
+ {k:'rate',v:['rate'],sel:'#rscore',title:'2. Score each song',text:'Score each song with + and −, or by dragging the slider, then tap Next song. On a second listen, switch to Flow to draw how a song changes.',setup(){const a=tourA();if(!rate||rate.id!==a.id)startRate(a,0,{back:'album'});rate.modes[rate.i]='quick';rate.mode='quick';render()}},
  {k:'graph',v:['album'],sel:'#agraph',title:'3. See your graph',text:'Each slice is a song, and your album score is their average. We added sample scores so it isn’t empty.',setup(){const a=tourA();tourSeed(a,[8.5,7,9,6.5,8,7.5]);if(rate){stopRateTimer();stopAudio();rate=null}curId=a.id;view='album';window.scrollTo(0,0);render()}},
  {k:'share',v:['album'],sel:'#cardbox',title:'4. Share a card',text:'Save it or send it to your story or group chat.',setup(){const a=tourA();tourSeed(a,[8.5,7,9,6.5,8,7.5]);curId=a.id;view='album';render();openShare('album')}},
  {k:'friends',v:['friends'],sel:'[data-act=fsadd],.fempty [data-act],[data-act=tab][data-v=friends]',title:'5. Add friends',text:'Tap Add to search a username, send an invite link or share your code. Then open a friend to see their Top 5 and rate songs they rated.',setup(){const sh=$('#sheet');if(sh)sh.remove();shareOpts=null;view='friends';window.scrollTo(0,0);render()}},
@@ -1827,7 +1827,7 @@ function endTour(keep){
   const sh=$('#sheet');if(sh)sh.remove();shareOpts=null;
   db.tourDone=true;tour=null;const t=$('#tour');if(t)t.remove();
   if(rate){stopRateTimer();stopAudio();rate=null}
-  view=view==='rate'||view==='album'&&!db.albums[curId]?'col':view;save();window.scrollTo(0,0);render();
+  view=me&&me.username?'profile':'col';save();window.scrollTo(0,0);render();
 }
 function tourPaint(){
   if(!tour)return;
@@ -1838,7 +1838,7 @@ function tourPaint(){
   let btns;
   if(st.done)btns=`<div class="row" style="gap:8px"><button class="big sp" data-act="tourend" data-v="remove">Remove it</button><button class="pri big sp" data-act="tourend" data-v="keep">Keep Ca$ino</button></div>`;
   else btns=`<div class="row" style="gap:8px"><button class="ghost sm" data-act="tourskip">Skip tour</button><span class="sp"></span><button class="pri" data-act="tournext" ${tour.loading?'disabled':''} style="min-width:120px">${tour.loading?'Loading…':esc(st.cta||'Next')}</button></div>`;
-  root.innerHTML=`${st.modal?'<div class="tbk"></div>':'<div class="thole" id="thole" style="display:none"></div>'}<div class="tcard ${st.modal?'tmid':''}" id="tcard">${dots}<h3>${st.title}</h3><p>${st.text}</p>${btns}</div>`;
+  root.innerHTML=`${st.modal?'<div class="tbk"></div>':'<div class="tbk" style="background:transparent"></div><div class="thole" id="thole" style="display:none"></div>'}<div class="tcard ${st.modal?'tmid':''}" id="tcard">${dots}<h3>${st.title}</h3><p>${st.text}</p>${btns}</div>`;
   tour.scrolled=false;tourPlace();
 }
 function tourPlace(){
