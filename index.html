@@ -1048,18 +1048,20 @@ function fsongView(){
   const {f,fa,ci}=fAlbum(),col=COL[ci%COL.length],n=fa.tracks.length,i=Math.max(0,Math.min(fsI,n-1)),t=fa.tracks[i],hs=avg(t);
   const mine=db.albums[fa.id],m=mine&&mine.tracks.find(x=>String(x.id)===String(t.id)),ms=m?avg(m):null,hasMine=ms!=null;
   const nm=(f.cloud?'@':'')+esc(f.name),mt=hasMine?Object.assign({},m,{len:t.len}):null;
-  const big=(v,c,l)=>`<div><div class="score" style="color:${c};font-size:${hasMine?40:52}px">${sc(v)}</div><div class="mu small ell">${l}</div></div>`;
-  const scores=big(hs,col,nm)+(hasMine?big(ms,'#e9e9ee','You'):'');
+  const chip=(name,c,v,pic)=>`<div class="pl" style="cursor:default">${avatar(name,c,34,pic)}<b style="color:${c}">${sc(v)}</b></div>`;
+  const scores=`<div class="fbig" style="margin:12px 0 10px">${chip(f.name,col,hs,f.pic)}${hasMine?chip('You','#e9e9ee',ms):''}</div>`;
   let g;
-  if(hs==null)g=`<div class="card mu small" style="margin-top:10px">${nm} hasn’t rated this song yet.</div>`;
-  else g=`<div class="card" style="padding:10px;--or:${col};--or2:${col}2e">${songGraph(t,hasMine?[{color:'#e9e9ee',tr:mt}]:[])}</div>`;
+  if(hs==null){
+    const ph=Object.assign({},t,{r:null,pts:[]});
+    g=`<div class="card" style="padding:10px;position:relative;--or:#55555c;--or2:#55555c22"><svg viewBox="0 0 ${SG.W} ${SG.H}">${grid(SG.W,SG.H,SG.pl,SG.pr,SG.pt,SG.pb)}<path d="M${SG.pl},${SG.pt+(SG.H-SG.pt-SG.pb)/2}L${SG.W-SG.pr},${SG.pt+(SG.H-SG.pt-SG.pb)/2}" stroke="#55555c" stroke-width="2" stroke-dasharray="5 6" fill="none"/></svg><div class="mu small" style="position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;pointer-events:none"><span style="background:#1a1a1e;padding:6px 12px;border-radius:99px">${nm} hasn’t rated this yet</span></div></div>`;
+  }else g=`<div class="card" style="padding:10px;--or:${col};--or2:${col}2e">${songGraph(t,hasMine?[{color:'#e9e9ee',tr:mt}]:[])}</div>`;
   const act=hasMine
     ?`<button class="big" data-act="frate" data-i="${i}" style="width:100%;margin-top:14px;padding:16px 0">Rate again</button>`
     :`<button class="pri big" data-act="frate" data-i="${i}" style="width:100%;margin-top:16px;padding:18px 0;font-size:18px">Rate it</button>`;
   const nav=`<div class="rnav" style="margin-top:12px"><button class="big sp" data-act="fsnav" data-d="-1" ${i===0?'disabled style="opacity:.35"':''}>‹ Previous song</button><button class="pri big sp" data-act="fsnav" data-d="1" ${i>=n-1?'disabled style="opacity:.35"':''}>Next song ›</button></div>`;
   return `<div class="row" style="margin-bottom:12px"><button class="sm ghost" data-act="fsback">‹ ${esc(fa.title)}</button><span class="sp"></span><span class="mu small">${i+1} of ${n}</span></div>
   <div class="row" style="gap:12px">${artWrap(fa)}<div class="sp" style="min-width:0"><h1 style="margin:0;font-size:22px">${esc(t.name)}</h1><div class="mu ell">${esc(fa.artist)}</div></div></div>
-  <div class="row" style="align-items:flex-end;gap:28px;margin:14px 0 6px">${scores}</div>${g}${act}${nav}`;
+  ${scores}${g}${act}${nav}`;
 }
 function friendAlbumView(){
   const {f,fa,ci}=fAlbum(),mine=db.albums[fa.id],col=COL[ci%COL.length];
