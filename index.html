@@ -16,6 +16,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg);touch-action:manipulation;-webkit-text-size-adjust:100%}
 input,textarea,select{font-size:16px!important}
+#rtin{width:3.4ch;min-width:150px;max-width:90%;background:transparent;border:0;border-bottom:3px solid var(--or);border-radius:0;color:var(--or);font:inherit;text-align:center;padding:0;letter-spacing:inherit;outline:none}
 .shelf{display:flex;gap:12px;overflow-x:auto;margin:0 -14px;padding:2px 14px 6px;scroll-snap-type:x proximity;scroll-padding:0 14px;scrollbar-width:none}.shelf::-webkit-scrollbar{display:none}
 .sh{flex:none;width:128px;scroll-snap-align:start;cursor:pointer}.sh .shart .art,.sh .shart img{width:128px;height:128px;border-radius:20px;margin-bottom:8px;object-fit:cover}.sh .ell{max-width:128px;font-size:13px}
 .dempty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:36px 20px 10px;color:var(--mu)}.dempty svg{width:92px;height:92px;fill:none;stroke:var(--or);stroke-width:2.5;stroke-linecap:round;opacity:.9;margin-bottom:8px}.dempty svg .f{fill:var(--or);stroke:none}.dempty b{color:var(--tx);font-size:17px}.dempty span{font-size:14px}
@@ -26,6 +27,7 @@ body.onb .tabs{display:none}body.onb #app{padding-bottom:30px}
 .obdots{display:flex;gap:6px;justify-content:center;margin:18px 0 14px}.obdots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.obdots i.on{background:var(--or);width:20px;border-radius:4px}
 .ob .foot{display:flex;flex-direction:column;gap:10px;padding-bottom:10px}.ob .big{height:56px;font-size:17px;width:100%}
 .accbtn{width:36px;height:36px;min-width:0;padding:0;border-radius:50%!important;display:grid;place-items:center;flex:none;margin-left:-4px}.accbtn i{width:18px;height:18px;border-radius:50%;display:block;box-shadow:0 0 0 2px var(--card),0 0 0 3.5px rgba(255,255,255,.25)}
+.exb{display:inline-block;font-size:10px;font-weight:800;line-height:1;padding:3px 5px;border-radius:5px;background:var(--line);color:var(--mu);vertical-align:2px;letter-spacing:0}
 .swz{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.sw2{width:40px;height:40px;min-width:0;padding:0;border-radius:50%!important;border:3px solid transparent;box-shadow:inset 0 0 0 2px rgba(255,255,255,.12)}.sw2.on{border-color:var(--tx)}.sw2.cust{position:relative;overflow:hidden;background:conic-gradient(#f44,#fc4,#4d4,#4cf,#74f,#f4a,#f44);display:block}.sw2.cust input{position:absolute;inset:-10px;width:60px;height:60px;opacity:0;cursor:pointer;padding:0;border:0}
 html,body{margin:0;color:var(--tx);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 body{background:linear-gradient(180deg,var(--bgt),var(--bg) 460px) no-repeat var(--bg);min-height:100vh}
@@ -188,6 +190,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const fmt=s=>{s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const sc=v=>v==null?'—':(Math.round(v*10)/10).toFixed(1);
+const scq=v=>{if(v==null)return '—';const r=Math.round(v*100)/100;return Math.abs(r*10-Math.round(r*10))<1e-9?r.toFixed(1):r.toFixed(2)};
 function parseT(s){s=String(s).trim();if(!s)return NaN;if(s.includes(':')){const p=s.split(':');return (+p[0])*60+(+p[1])}return +s}
 
 /* ---------- state ---------- */
@@ -729,16 +732,17 @@ function brandMark(x,cx,cy,acc,sc2){
 function drawGraph(x,g){
   const {x0,y0,w,h,padT,padB,series,acc,A}=g;
   const py=y0+padT,ph=h-padT-padB,total=series.reduce((q,r)=>q+r.len,0)||1;
-  let lo=10,hi=0;series.forEach(r=>r.v&&r.v.forEach(p=>{lo=Math.min(lo,p[1]);hi=Math.max(hi,p[1])}));
-  if(lo>hi){lo=0;hi=10}
-  lo=Math.max(0,Math.floor(lo-1));hi=Math.min(10,Math.ceil(hi+.5));
-  if(hi-lo<4){lo=Math.max(0,Math.round((hi+lo)/2-2));hi=Math.min(10,lo+4);lo=hi-4}
-  const X=o=>x0+o/total*w,Y=v=>py+(hi-v)/(hi-lo)*ph;
+  const lo=0,hi=10,gx=Math.round(g.bf*2.1);
+  const X=o=>x0+gx+o/total*(w-gx),Y=v=>py+(hi-v)/(hi-lo)*ph;
+  // 0-10 scale: gridlines every 2 with labels
+  x.save();x.font=`600 ${Math.round(g.bf*.8)}px ${FONT}`;x.textAlign='right';
+  for(let v=0;v<=10;v+=2){const yy=Y(v);x.strokeStyle=v===0?'rgba(255,255,255,.16)':'rgba(255,255,255,.09)';x.lineWidth=v===0?2:1.5;if(v>0){x.setLineDash([2,10])}x.beginPath();x.moveTo(x0+gx,yy);x.lineTo(x0+w,yy);x.stroke();x.setLineDash([]);x.fillStyle='rgba(255,255,255,.5)';x.fillText(String(v),x0+gx-g.bf*.5,yy+g.bf*.28)}
+  x.restore();
   const offs=[];let acc2=0;series.forEach(r=>{offs.push(acc2);acc2+=r.len});
   // track dividers + baseline
   x.lineWidth=2;x.strokeStyle='rgba(255,255,255,.08)';
   if(series.length>1)for(let i=1;i<series.length;i++){x.beginPath();x.moveTo(X(offs[i]),py-6);x.lineTo(X(offs[i]),py+ph+10);x.stroke()}
-  x.strokeStyle='rgba(255,255,255,.16)';x.beginPath();x.moveTo(x0,py+ph+10);x.lineTo(x0+w,py+ph+10);x.stroke();
+  
   // runs
   const runs=[];let cur=null;
   series.forEach((r,i)=>{if(!r.v){cur=null;return}if(!cur){cur=[];runs.push(cur)}r.v.forEach(p=>cur.push([X(offs[i]+p[0]),Y(p[1])]))});
@@ -752,7 +756,7 @@ function drawGraph(x,g){
   const bubble=(e,up,solid)=>{
     const txt=sc(e.v)+'  ·  '+(e.label.length>20?e.label.slice(0,19)+'…':e.label);
     x.font=`700 ${g.bf}px ${FONT}`;const bw=x.measureText(txt).width+g.bf*1.2,bh=g.bf*1.9;
-    let bx=clamp(e.px-bw/2,x0,x0+w-bw),by=up?e.py-g.bf*1.2-bh:e.py+g.bf*1.2;
+    let bx=clamp(e.px-bw/2,x0+gx,x0+w-bw),by=up?e.py-g.bf*1.2-bh:e.py+g.bf*1.2;
     rr(x,bx,by,bw,bh,bh/2);x.fillStyle=solid?'#fff':'rgba(255,255,255,.14)';x.fill();
     x.fillStyle=solid?'#111':'rgba(255,255,255,.85)';x.textAlign='left';x.fillText(txt,bx+g.bf*.6,by+bh/2+g.bf*.36);
   };
@@ -807,7 +811,7 @@ async function drawCard(o){
     const tl=wrapText(x,title,488,2);tl.forEach((l,i)=>x.fillText(l,528,y+i*52));y+=(tl.length-1)*52+46;
     x.fillStyle='rgba(255,255,255,.72)';x.font=`600 30px ${FONT}`;wrapText(x,sub,488,1).forEach(l=>x.fillText(l,528,y));y+=42;
     x.fillStyle='rgba(255,255,255,.42)';x.font=`600 26px ${FONT}`;x.fillText(meta,528,y);
-    drawGraph(x,{x0:72,y0:742,w:936,h:256,padT:76,padB:34,series,acc,A,single:!!t,bf:24,lw:7});
+    drawGraph(x,{x0:72,y0:712,w:936,h:320,padT:62,padB:24,series,acc,A,single:!!t,bf:24,lw:7});
     x.fillStyle='rgba(255,255,255,.38)';x.font=`600 22px ${FONT}`;spaced(x,'RATED ON HEARWORM  ·  '+date.toUpperCase(),W/2,1048,3,'center');
   }else{
     x.textAlign='center';x.fillStyle='#fff';x.font=`800 64px ${FONT}`;let y=960;
@@ -818,7 +822,7 @@ async function drawCard(o){
     x.font=`800 236px ${FONT}`;const nw=x.measureText(num).width;x.font=`700 54px ${FONT}`;const sw=x.measureText('/10').width;
     const nx=W/2-(nw+sw+10)/2;x.textAlign='left';x.fillStyle=acc;x.font=`800 236px ${FONT}`;x.fillText(num,nx,1396);
     x.fillStyle='rgba(255,255,255,.35)';x.font=`700 54px ${FONT}`;x.fillText('/10',nx+nw+10,1396);
-    drawGraph(x,{x0:84,y0:1462,w:912,h:290,padT:70,padB:36,series,acc,A,single:!!t,bf:27,lw:8});
+    drawGraph(x,{x0:84,y0:1424,w:912,h:360,padT:62,padB:24,series,acc,A,single:!!t,bf:27,lw:8});
     x.textAlign='center';x.fillStyle='rgba(255,255,255,.38)';x.font=`600 24px ${FONT}`;spaced(x,'RATED ON HEARWORM  ·  '+date.toUpperCase(),W/2,1812,3,'center');
   }
   return{canvas:cv,coverOk:!!cover||!a.art};
@@ -1091,6 +1095,7 @@ function profileView(){
   s+=`<h2>Top 5 artists</h2><div class="top5">${p.artists.map((n,i)=>{const ok=!!n;
     return ok?`<div><div class="ptile rnd" data-act="ppick" data-k="artists" data-s="${i}">${artHTML(artistArt(n))}${profEdit?`<span class="pdel" data-act="ppdel" data-k="artists" data-s="${i}">✕</span>`:''}</div><div class="plab">${esc(n)}</div></div>`
       :`<div class="ptile slot rnd" data-act="ppick" data-k="artists" data-s="${i}">＋</div>`}).join('')}</div>`;
+  if(APPLE_MUSIC)s+=`<h2>Apple Music</h2><div class="card"><div class="row" style="gap:12px"><div class="sp" style="min-width:0"><b>${db.mk?'Connected':'Hear full songs while you rate'}</b><div class="mu small">${db.mk?'Full songs play in the rating screen.':'Needs an Apple Music subscription. Otherwise you get 30s previews.'}</div></div>${db.mk?'<button class="sm ghost" data-act="mkdisc">Disconnect</button>':`<button class="sm pri" data-act="mkconn" ${MK.busy?'disabled':''}>${MK.busy?'…':'Connect'}</button>`}</div>${MK.err?`<div class="msg" style="margin-top:8px">${esc(MK.err)}</div>`:''}</div>`;
   s+=`<div class="bstack"><button class="bbtn pri" data-act="top5card"><svg class="bi" viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4M5 12v8h14v-8"/></svg>Share your Top 5</button>${me&&me.username?((p.vis||'friends')==='public'?`<button class="bbtn" data-act="plink"><svg class="bi" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Copy profile link</button>`:`<div class="mu small" style="text-align:center">Set your profile to Public to get a link anyone can open</div>`):''}</div>`;
   if(R.length>=1){const bk=Array(10).fill(0);R.forEach(a=>{bk[Math.min(9,Math.floor(albumScore(a.tracks)))]++});const mx=Math.max(...bk);
     s+=`<div class="row" style="margin:18px 0 8px"><h2 class="sp" style="margin:0">Ratings</h2><button class="sm ghost" data-act="ratings">See all ${R.length} ›</button></div><div class="card" data-act="ratings" style="cursor:pointer"><div class="dist">${bk.map(n=>`<div class="db"><i style="height:${n?Math.max(10,n/mx*100):3}%;opacity:${n?.95:.25}"></i></div>`).join('')}</div><div class="dlab"><span>0</span><span>5</span><span>10</span></div></div>`}
@@ -1120,13 +1125,20 @@ function collectionView(){
   return s;
 }
 
+const normT=x=>String(x||'').toLowerCase().replace(/\s*[\(\[]\s*(clean|explicit|edited)[^\)\]]*[\)\]]/g,'').replace(/\s+/g,' ').trim();
+const isExp=r=>(r.collectionExplicitness||r.trackExplicitness)==='explicit';
+const expRank=r=>{const e=r.collectionExplicitness||r.trackExplicitness;return e==='explicit'?3:e==='cleaned'?1:2};
+function dedupeBy(list,keyf){const m=new Map(),out=[];list.forEach(r=>{const k=keyf(r),o=m.get(k);if(o==null){m.set(k,out.length);out.push(r)}else if(expRank(r)>expRank(out[o]))out[o]=r});return out}
+const dedupeAlbums=l=>dedupeBy(l,r=>normT(r.collectionName)+'|'+String(r.artistName||'').toLowerCase()+'|'+(r.trackCount||0));
+const dedupeSongs=l=>dedupeBy(l,r=>normT(r.trackName)+'|'+String(r.artistName||'').toLowerCase()+'|'+normT(r.collectionName));
+const exBadge=r=>isExp(r)?' <span class="exb" title="Explicit">E</span>':'';
 function albumRow(r,i){
   const have=db.albums[String(r.collectionId)],year=(r.releaseDate||'').slice(0,4),full=have&&!have.partial;
-  return `<div class="card" data-act="preview" data-i="${i}" style="cursor:pointer"><div class="row">${artWrap({art:(r.artworkUrl100||'').replace('100x100bb','200x200bb'),title:r.collectionName})}<div class="sp"><div class="ell"><b>${esc(r.collectionName)}</b></div><div class="ell mu small">${curArtist?(year||'—'):esc(r.artistName)} · ${r.trackCount||'?'} songs${have&&!full?' · some added':''}</div></div><button class="${full?'':'pri'} sm" data-act="pick" data-i="${i}">${full?'Open':'Add'}</button></div></div>`;
+  return `<div class="card" data-act="preview" data-i="${i}" style="cursor:pointer"><div class="row">${artWrap({art:(r.artworkUrl100||'').replace('100x100bb','200x200bb'),title:r.collectionName})}<div class="sp"><div class="ell"><b>${esc(r.collectionName)}</b>${exBadge(r)}</div><div class="ell mu small">${curArtist?(year||'—'):esc(r.artistName)} · ${r.trackCount||'?'} songs${have&&!full?' · some added':''}</div></div><button class="${full?'':'pri'} sm" data-act="pick" data-i="${i}">${full?'Open':'Add'}</button></div></div>`;
 }
 function songRow(r,i){
   const a=db.albums[String(r.collectionId)],have=a&&a.tracks.some(t=>t.id===String(r.trackId));
-  return `<div class="card"><div class="row">${artWrap({art:(r.artworkUrl100||'').replace('100x100bb','200x200bb'),title:r.trackName})}<div class="sp"><div class="ell"><b>${esc(r.trackName)}</b></div><div class="ell mu small">${esc(r.artistName)} · ${esc(r.collectionName)}</div></div><button class="${have?'':'pri'} sm" data-act="addsong" data-i="${i}">${have?'Open':'Add'}</button></div></div>`;
+  return `<div class="card"><div class="row">${artWrap({art:(r.artworkUrl100||'').replace('100x100bb','200x200bb'),title:r.trackName})}<div class="sp"><div class="ell"><b>${esc(r.trackName)}</b>${exBadge(r)}</div><div class="ell mu small">${esc(r.artistName)} · ${esc(r.collectionName)}</div></div><button class="${have?'':'pri'} sm" data-act="addsong" data-i="${i}">${have?'Open':'Add'}</button></div></div>`;
 }
 function previewView(){
   const m=pv.meta,a=db.albums[String(m.collectionId)],full=a&&!a.partial,year=(m.releaseDate||'').slice(0,4);
@@ -1220,7 +1232,7 @@ function albumView(a){
   const ic={share:'<svg class="bi" viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4M5 12v8h14v-8"/></svg>',folder:'<svg class="bi" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',note:'<svg class="bi" viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 9h8M8 13h8M8 17h5"/></svg>',play:'<svg class="bi" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>'};
   const nb=rated?3:2;
   const pills=`<div class="bstack"><button class="bbtn pri" data-act="ratestart">${ic.play}${a.tracks.every(t=>avg(t)!=null)?'Rate again':a.tracks.some(t=>avg(t)!=null)?'Keep rating':'Rate album'}</button>
-  <div class="bgrid" style="--n:${nb}">${rated?`<button class="bbtn" data-act="sharecard" data-kind="album">${ic.share}Share</button>`:''}<button class="bbtn ${fdr||inF.length?'act':''}" data-act="fdtoggle">${ic.folder}${inF.length?'Folder · '+inF.length:'Folder'}</button><button class="bbtn ${tdr||a.review?'act':''}" data-act="tdtoggle">${ic.note}Notes${a.review?' •':''}</button></div></div>`;
+  <div class="bgrid" style="--n:${nb}">${rated?`<button class="bbtn" data-act="sharecard" data-kind="album">${ic.share}Share</button>`:''}<button class="bbtn ${fdr||inF.length?'act':''}" data-act="fdtoggle">${ic.folder}${inF.length?'Folder · '+inF.length:'Folder'}</button><button class="bbtn ${tdr||a.review?'act':''}" data-act="tdtoggle">${ic.note}Notes</button></div></div>`;
   const friendsRow=fr.length?`<div class="mu small" style="letter-spacing:.1em;font-weight:600;margin:4px 2px 8px">FRIENDS · TAP TO OVERLAY</div><div class="fbig">${fr.map(f=>`<button class="pl ${ovl.has(f.name)?'on':''}" data-act="ovl" data-n="${esc(f.name)}" title="${esc(f.name)}" style="${ovl.has(f.name)?`border-color:${f.color}`:''}">${avatar(f.name,f.color,34,f.pic)}<b style="color:${f.color}">${sc(f.score)}</b></button>`).join('')}</div>${cur?`<button class="bbtn" data-act="compare" data-n="${esc(cur.name)}" data-id="${esc(a.id)}" style="width:100%;margin-top:10px;min-height:50px">Compare with ${esc(fnm(cur))} ›</button>`:''}`:'';
   const drawers=`${fdr?`<div class="card" style="margin-bottom:12px">${db.folders.map(f=>`<span class="chip ${f.albumIds.includes(a.id)?'in':''}" data-act="togglefolder" data-fid="${esc(f.id)}">${esc(f.name)}</span>`).join('')}<div class="row" style="margin-top:${db.folders.length?4:0}px"><input type="text" id="nfa" placeholder="New folder…"><button class="sm" data-act="newfolderalbum">+ Add</button></div></div>`:''}
   ${tdr?`<textarea id="rthoughts" placeholder="Write something about this album…" maxlength="2000" style="margin-bottom:12px">${esc(a.review||'')}</textarea>`:''}${friendsRow?`<div style="margin:4px 0 14px">${friendsRow}</div>`:''}`;
@@ -1372,11 +1384,52 @@ function materialize(t){const a={t:Math.round(t.len/3),v:t.r},b={t:Math.round(2*
 const rateVal=a=>{const t=a.tracks[rate.i];return rate.run?(rate.cur!=null?rate.cur:avg(t)):avg(t)};
 function valAt(t,x){const v=verts(t);if(!v)return null;x=clamp(x,0,t.len);for(let i=1;i<v.length;i++){const[x0,y0]=v[i-1],[x1,y1]=v[i];if(x<=x1&&x1>x0)return y0+(y1-y0)*(x-x0)/(x1-x0)}return v[v.length-1][1]}
 function parseTime(s){s=String(s).trim();let m=/^(\d+)[:.](\d{1,2})$/.exec(s);if(m)return+m[1]*60+Math.min(59,+m[2]);m=/^\d+$/.exec(s);return m?+s:null}
-function rateEnter(a,i){const t0=a.tracks[i];rate.modes=rate.modes||{};rate.mode=rate.modes[i]||'flow';stopRateTimer();rate.i=i;rate.selObj=null;rate.snap=null;rate.cur=null;rate.run=false;rate.base=0;rate.ts=0;openTrack=i;stopAudio()}
+function rateEnter(a,i){const t0=a.tracks[i];rate.modes=rate.modes||{};rate.mode=rate.modes[i]||((avg(t0)!=null&&t0.pts.length)||(a.pass||0)>=1?'flow':'quick');stopRateTimer();rate.i=i;rate.selObj=null;rate.snap=null;rate.cur=null;rate.run=false;rate.base=0;rate.ts=0;openTrack=i;stopAudio()}
 function startRate(a,i,o){rate=Object.assign({modes:{},id:a.id,i:0,done:false,run:false,base:0,ts:0,cur:null,add:false,selObj:null,snap:null,single:false,back:'album'},o||{});curId=a.id;rateEnter(a,i);view='rate';window.scrollTo(0,0);render()}
 function rateExit(){stopRateTimer();stopAudio();const b=rate&&rate.back;rate=null;if(b==='search'){view='search';openTrack=null}else if(b==='songs'){view='col';sub='songs';openTrack=null}else if(b==='fview'&&fAlbum()){view='fview';openTrack=null}else{view='album';openTrack=null}window.scrollTo(0,0);render()}
+/* ---------- Apple Music (MusicKit) ----------
+   Off until APPLE_MUSIC is true. Test early with ?mk=1 on the URL. Needs the musickit-token edge function + Apple secrets. */
+const APPLE_MUSIC=(()=>{try{if(/[?&]mk=1/.test(location.search))localStorage.setItem('hearworm.mk','1');if(/[?&]mk=0/.test(location.search))localStorage.removeItem('hearworm.mk');return localStorage.getItem('hearworm.mk')==='1'}catch(e){return false}})()||false; // set to true at launch
+var MK=window.MK||{inst:null,loading:null,err:'',busy:false,cur:null};
+async function mkLoad(){
+  if(MK.inst)return MK.inst;if(MK.loading)return MK.loading;
+  MK.loading=(async()=>{
+    if(!sb)throw new Error('offline');
+    const {data,error}=await sb.functions.invoke('musickit-token');
+    if(error||!data||!data.token)throw new Error('not_configured');
+    if(!window.MusicKit){
+      await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://js-cdn.music.apple.com/musickit/v3/musickit.js';sc.async=true;sc.onload=ok;sc.onerror=()=>no(new Error('load'));document.head.appendChild(sc)});
+      if(!window.MusicKit)await new Promise(r=>document.addEventListener('musickitloaded',r,{once:true}));
+    }
+    await MusicKit.configure({developerToken:data.token,app:{name:'Hearworm',build:'1.0'}});
+    MK.inst=MusicKit.getInstance();
+    try{MK.inst.addEventListener('playbackStateDidChange',()=>{})}catch(e){}
+    return MK.inst;
+  })();
+  try{return await MK.loading}catch(e){MK.loading=null;throw e}
+}
+const mkMsg=e=>e&&e.message==='not_configured'?'Apple Music isn’t set up yet.':e&&e.message==='offline'?'Sign in first (Friends tab).':'Couldn’t reach Apple Music. Try again.';
+async function mkConnect(){
+  MK.err='';MK.busy=true;render();
+  try{const m=await mkLoad();await m.authorize();db.mk=!!m.isAuthorized;rawSave();if(!db.mk)MK.err='Apple Music wasn’t authorized.'}catch(e){MK.err=mkMsg(e)}
+  MK.busy=false;render();
+}
+async function mkDisconnect(){try{if(MK.inst)await MK.inst.unauthorize()}catch(e){}db.mk=false;MK.cur=null;rawSave();render()}
+const mkOn=()=>!!(APPLE_MUSIC&&db.mk&&MK.inst&&MK.inst.isAuthorized);
+const mkUsable=t=>mkOn()&&/^\d+$/.test(String(t&&t.id));
+async function mkSeek(t){
+  const m=MK.inst,el=rateEl();
+  if(!rate.run){try{m.pause()}catch(e){}return}
+  if(MK.cur!==String(t.id)){MK.cur=String(t.id);await m.setQueue({song:String(t.id),startPlaying:false})}
+  try{await m.seekToTime(el)}catch(e){}
+  await m.play();
+}
 function audioSeek(){
   if(!rate)return;const a=db.albums[rate.id],t=a&&a.tracks[rate.i];if(!t)return;
+  if(mkUsable(t)){stopPreview();mkSeek(t).catch(()=>{MK.cur=null;MK.err='Full-song playback failed, using preview.';db.mk=false;previewSeek(t)});return}
+  previewSeek(t);
+}
+function previewSeek(t){
   const el=rateEl();
   if(!rate.run||!t.preview||el>=29.5){if(audio)stopAudio();return}
   if(!audio||playing!==rate.i){stopAudio();audio=new Audio(t.preview);playing=rate.i;audio.onerror=()=>{if(playing===rate.i)stopAudio()}}
@@ -1396,6 +1449,7 @@ function rateTick(){
   const t=a.tracks[rate.i];
   if(rate.run&&rateEl()>=t.len){rate.base=t.len*1000;rate.run=false;stopRateTimer();stopAudio();render();return}
   if(rate.run&&audio&&rateEl()>=30)stopAudio();
+  if(rate.run&&mkUsable(t)&&MK.inst.isPlaying){const ct=MK.inst.currentPlaybackTime;if(ct>0){rate.base=ct*1000;rate.ts=Date.now()}}
   rateSync();
 }
 function rateNextLabel(a){const last=rate.i===a.tracks.length-1;return rate.single?'Done':last?'Finish':'Next song ›'}
@@ -1403,6 +1457,7 @@ function rateGraph(t){
   const {W,H,pl,pr,pt,pb}=SG,L=t.len,X=q=>pl+q/L*(W-pl-pr),Y=v=>pt+(10-v)/10*(H-pt-pb);
   let ov='';
   virtDots(t).forEach(d=>{ov+=`<circle cx="${X(d.t)}" cy="${Y(d.v)}" r="6.5" class="pc"/>`});
+  if(t.r==null&&!t.pts.length){ov+=`<line x1="${X(0)}" x2="${X(L)}" y1="${Y(5)}" y2="${Y(5)}" stroke="var(--or)" stroke-opacity=".55" stroke-width="2.5" stroke-dasharray="7 6"/><circle cx="${X(0)}" cy="${Y(5)}" r="13" fill="var(--or2)"/><circle cx="${X(0)}" cy="${Y(5)}" r="6.5" class="pc" style="opacity:.8"/><text x="${X(L/2)}" y="${Y(5)-12}" text-anchor="middle" fill="var(--or)" font-size="13" font-weight="700" opacity=".9">5.0 · drag or tap to set your level</text>`}
   {const sd=startDot(t);if(sd)ov+=`<circle cx="${X(0)}" cy="${Y(sd.v)}" r="13" fill="var(--or2)"/><circle cx="${X(0)}" cy="${Y(sd.v)}" r="6.5" class="pc"/>`}
   if(rate.selObj&&t.pts.includes(rate.selObj))ov+=`<circle cx="${X(clamp(rate.selObj.t,0,L))}" cy="${Y(rate.selObj.v)}" r="11" fill="var(--or2)" stroke="var(--or)" stroke-width="1.5"/>`;
   ov+=`<line id="rph" x1="${X(rateEl())}" x2="${X(rateEl())}" y1="${pt}" y2="${H-pb}" stroke="var(--tx)" stroke-opacity="${rateEl()>0||rate.run?.85:.35}" stroke-width="1.6" stroke-dasharray="${rate.run?'':'4 3'}"/>`;
@@ -1411,7 +1466,7 @@ function rateGraph(t){
 const stp=(kind,d1,d2,mid)=>`<div class="stp"><button data-rep="${kind}" data-d="${d1}" aria-label="Back">‹</button>${mid}<button data-rep="${kind}" data-d="${d2}" aria-label="Forward">›</button></div>`;
 function rateEditor(t){
   const o=rate.selObj,none=t.r==null&&!t.pts.length;
-  if(!o||!t.pts.includes(o))return `<div class="dock"><div class="dk">${stp('ph',-1,1,`<input class="tin" id="rpos" value="${fmt(rateEl())}" inputmode="numeric" aria-label="Playhead time">`)}<button class="pri big sp" data-act="raddpt" ${none?'disabled style="opacity:.4"':''}>＋ Add point here</button></div><div class="mu small" style="text-align:center;margin-top:8px">${none?'Tap the graph to set a starting level':'Drag the left dot to move the start · tap the graph to add a point'}</div></div>`;
+  if(!o||!t.pts.includes(o))return `<div class="dock"><div class="dk">${stp('ph',-1,1,`<input class="tin" id="rpos" value="${fmt(rateEl())}" inputmode="numeric" aria-label="Playhead time">`)}<button class="pri big sp" data-act="raddpt" ${none?'disabled style="opacity:.4"':''}>＋ Add point here</button></div><div class="mu small" style="text-align:center;margin-top:8px">${none?'Drag the dotted line to where the song starts':'Drag the left dot to move the start · tap the graph to add a point'}</div></div>`;
   return `<div class="dock sel"><div class="dk">${stp('pt',-1,1,`<input class="tin" id="rptime" value="${fmt(o.t)}" inputmode="numeric" aria-label="Point time">`)}${stp('pv',-.5,.5,`<div class="val" style="color:var(--or)">${sc(o.v)}</div>`).replace('›','+').replace('‹','−')}</div>
   <div class="dk" style="margin-top:8px"><div class="seg sp" style="margin:0"><button data-act="rptmode" data-v="gradual" class="${o.step?'':'on'}">Gradual</button><button data-act="rptmode" data-v="sudden" class="${o.step?'on':''}">Sudden</button></div><button class="sm" data-act="rptdel" style="color:#ff7a66;border-color:#5a2a22;padding:10px 12px">Remove</button><button class="sm pri" data-act="rptdone" style="padding:10px 14px">Done</button></div></div>`;
 }
@@ -1427,14 +1482,15 @@ function rateView(a){
   const foot=`<div class="rfoot"><div class="rnav"><button class="big rback" data-act="rateclose" aria-label="Back to album">←</button>${rate.single?'':`<button class="big sp" data-act="rprev" ${i===0?'disabled style="opacity:.35"':''}>‹ Previous song</button>`}<button class="pri big sp" id="rnext" data-act="rnext">${rateNextLabel(a)}</button></div></div>`;
   const rm=a.partial?`<div style="text-align:center"><button class="sm ghost" data-act="rmsong">Remove song</button></div>`:'';
   const qprev=t.preview?`<button class="pvbig" data-act="play" data-i="${i}"><span class="pvic">${playing===i?'■':'▶'}</span><span class="sp" style="text-align:left"><b>${playing===i?'Stop preview':'Play 30s preview'}</b><small>Listen while you rate</small></span></button>`:'';
-  if(!flow)return `<div class="rwrap">${head}${qprev}<div class="qwrap"><div class="row" style="justify-content:center;gap:14px"><button class="big" data-act="rnudge" data-d="-0.5" style="width:52px">−</button><div class="rbig" id="rscore">${sc(v)}</div><button class="big" data-act="rnudge" data-d="0.5" style="width:52px">+</button></div>
-    <div class="mu" id="rword" style="text-align:center;font-size:15px;min-height:20px">${rateWord(v)}</div>
+  if(!flow)return `<div class="rwrap">${head}${qprev}<div class="qwrap"><div class="row" style="justify-content:center;gap:14px"><button class="big" data-act="rnudge" data-d="-0.5" style="width:52px">−</button><div class="rbig" id="rscore" data-act="rtype" title="Tap to type a score">${scq(v)}</div><button class="big" data-act="rnudge" data-d="0.5" style="width:52px">+</button></div>
+    <div class="mu" id="rword" style="text-align:center;font-size:15px;min-height:20px">${rateWord(v)}</div><div class="mu small" style="text-align:center;margin-top:-6px">Tap the number to type an exact score</div>
     <div class="rslide" id="rslide"><div class="rfill" id="rfill" style="width:calc(52px + (100% - 56px)*${p})"></div><div class="rthumb ${v==null?'un':''}" id="rthumb" style="left:calc(4px + (100% - 56px)*${p})"></div></div>
     <div class="rticks"><span>0</span><span>5</span><span>10</span></div>
     <div class="mu small" style="text-align:center;margin-top:6px">Want it to change over the song? <button class="lnk" data-act="ratemode" data-v="flow">Try Flow</button></div></div>${rm}${foot}</div>`;
   return `<div class="rwrap">${head}<div class="card"><div class="sg" id="rsg">${rateGraph(t)}</div></div>
-  <div class="player"><button class="rplay" data-act="rrun" aria-label="${rate.run?'Pause':'Play'}">${rate.run?'❚❚':'▶'}</button><span class="tn" id="rtime">${fmt(el)}</span><div class="rbar" id="rbar"><div class="rprog" id="rprog" style="width:${Math.min(100,el/t.len*100)}%"></div></div><span class="tn mu">${fmt(t.len)}</span></div>${t.preview?`<div class="mu small" style="text-align:center;margin-top:6px">${rate.run?'Playing a 30s preview. The line keeps moving after it ends.':'Tap play to hear a 30s preview with the playhead.'}</div>`:''}
-  <div id="rpt">${rateEditor(t)}</div>${rm}${foot}</div>`;
+  <div id="rpt">${rateEditor(t)}</div>
+  <div class="player"><button class="rplay" data-act="rrun" aria-label="${rate.run?'Pause':'Play'}">${rate.run?'❚❚':'▶'}</button><span class="tn" id="rtime">${fmt(el)}</span><div class="rbar" id="rbar"><div class="rprog" id="rprog" style="width:${Math.min(100,el/t.len*100)}%"></div></div><span class="tn mu">${fmt(t.len)}</span></div>${mkUsable(t)?`<div class="mu small" style="text-align:center;margin-top:6px">Full song from Apple Music, synced to the playhead.</div>`:t.preview?`<div class="mu small" style="text-align:center;margin-top:6px">${rate.run?'Playing a 30s preview. The line keeps moving after it ends.':'Tap play to hear a 30s preview with the playhead.'}${APPLE_MUSIC&&!db.mk?' <button class="lnk" data-act="mkgo">Connect Apple Music</button> for full songs.':''}</div>`:''}
+  ${rm}${foot}</div>`;
 }
 function rateDone(a){
   const sco=albumScore(a.tracks),r=a.tracks.map((t,i)=>({t,i,v:avg(t)})).filter(x=>x.v!=null).sort((x,y)=>y.v-x.v),all=a.tracks.every(t=>avg(t)!=null);
@@ -1443,6 +1499,7 @@ function rateDone(a){
   <div class="dcov">${artHTML(a,true).replace('class="art big"','class="art dbig"')}<div class="dscrim"></div><div class="dscore" id="dscore">${sc(sco)}</div><div class="dword">${rateWord(sco)}</div></div>
   <h1 style="margin:18px 0 2px;font-size:26px">${esc(a.title)}</h1><div class="mu">${esc(a.artist)}</div></div>
   <div class="card" style="margin-top:18px;padding:12px">${albumGraph(a,{slim:true,noHit:true})}</div>
+  ${(a.pass||0)===1&&all?`<div class="card" style="text-align:center;color:var(--mu);font-size:14px">First listen done. Come back after another spin and use <b style="color:var(--tx)">Flow</b> to draw how each song moves.</div>`:''}
   ${r.length>1?`<div class="card" style="padding:4px 12px">${row('Best',r[0])}${row('Lowest',r[r.length-1])}</div>`:''}
   <h2 style="margin-top:20px">Your thoughts</h2><textarea id="rthoughts" placeholder="How did it hit? Standouts, skips, the vibe…" maxlength="2000">${esc(a.review||'')}</textarea>
   <div class="row" style="margin-top:16px"><button class="pri big sp" data-act="ratedone">Done</button>${sco!=null?`<button class="big sp" data-act="sharecard" data-kind="album">Share card</button>`:''}</div>`;
@@ -1457,8 +1514,8 @@ function doneAnim(){
   requestAnimationFrame(f);
 }
 // the slider rates the whole song: it moves the entire line up or down and keeps its shape
-function setRate(v,commit){
-  const a=db.albums[rate.id],t=a.tracks[rate.i];
+function setRate(v,commit,fine){
+  const a=db.albums[rate.id],t=a.tracks[rate.i],R=fine?(x=>Math.round(clamp(x,0,10)*100)/100):r5;
   if(rate.run&&rateEl()>=2){
     rate.cur=v;
     if(commit){const at=Math.min(Math.round(rateEl()),t.len),o={t:at,v};t.pts=t.pts.filter(q=>Math.abs(q.t-at)>=2);t.pts.push(o);sortPts(t);if(t.r==null)t.r=v;rate.selObj=o}
@@ -1467,8 +1524,8 @@ function setRate(v,commit){
     if(sn.avg==null)t.r=v;
     else{
       const d=v-sn.avg;
-      if(sn.r!=null)t.r=r5(sn.r+d);
-      t.pts.forEach((q,k)=>{if(sn.pv[k]!=null)q.v=r5(sn.pv[k]+d)});
+      if(sn.r!=null)t.r=R(sn.r+d);
+      t.pts.forEach((q,k)=>{if(sn.pv[k]!=null)q.v=R(sn.pv[k]+d)});
     }
     rate.cur=v;
   }
@@ -1478,7 +1535,7 @@ function setRate(v,commit){
 function paintRate(){
   const a=rate&&db.albums[rate.id];if(!a||rate.done)return;
   const t=a.tracks[rate.i],v=rateVal(a),p=v==null?.7:v/10,q=(id,f)=>{const e=$(id);if(e)f(e)};
-  q('#rscore',e=>e.textContent=sc(v));q('#rword',e=>e.textContent=rateWord(v));
+  q('#rscore',e=>{if(!e.querySelector('input'))e.textContent=scq(v)});q('#rword',e=>e.textContent=rateWord(v));
   q('#rfill',e=>e.style.width=`calc(52px + (100% - 56px)*${p})`);
   q('#rthumb',e=>{e.style.left=`calc(4px + (100% - 56px)*${p})`;e.classList.toggle('un',v==null)});
   q('#rticks',e=>e.innerHTML=rateTicks(a,rate.i));q('#rmscore',e=>e.textContent=sc(avg(t)));
@@ -1518,7 +1575,7 @@ function bindRate(){
       let obj=null;
       if(best&&best.start){drag={start:true};rate.selObj=null;try{g.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();return}
       if(best)obj=best.virt!=null?materialize(t)[best.virt]:best.p;
-      else if(t.r==null&&!t.pts.length){t.r=toTV(gp,t).v;save();paintRate();e.preventDefault();return}
+      else if(t.r==null&&!t.pts.length){t.r=toTV(gp,t).v;save();drag={start:true};try{g.setPointerCapture(e.pointerId)}catch(_){}paintRate();e.preventDefault();return}
       else if(t.r!=null){if(!t.pts.length)materialize(t);const n=toTV(gp,t);obj={t:n.t,v:n.v};t.pts.push(obj)}
       if(!obj)return;
       drag=obj;rate.selObj=obj;try{g.setPointerCapture(e.pointerId)}catch(_){}paintRate();e.preventDefault();
@@ -1530,6 +1587,7 @@ function bindRate(){
 }
 
 function render(){applyAccent();
+  if(APPLE_MUSIC&&!MK.inst&&!MK.loading&&(view==='profile'||db.mk)&&typeof sb!=='undefined'&&sb)setTimeout(()=>mkLoad().catch(()=>{}),0);
   if(ob===null&&!db.onboarded&&!window.__obInit){window.__obInit=1;obInit()}
   document.body.classList.toggle('onb',!!ob);
   if(ob){$('#app').innerHTML=onboardView();return}
@@ -1560,7 +1618,8 @@ function sortPts(t){t.pts.sort((x,y)=>x.t-y.t)}
 /* ---------- drag / tap on the song graph ---------- */
 
 /* ---------- events ---------- */
-function stopAudio(){if(audio){audio.pause();audio=null}playing=null}
+function stopPreview(){if(audio){audio.pause();audio=null}playing=null}
+function stopAudio(){stopPreview();if(MK.inst&&MK.cur){try{MK.inst.pause()}catch(e){}MK.cur=null}}
 document.addEventListener('click',async e=>{
   if(swipeBlock)return;
   const el=e.target.closest('[data-act]');if(!el)return;
@@ -1594,6 +1653,9 @@ document.addEventListener('click',async e=>{
   else if(act==='installgo'&&deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch(x){}deferredInstall=null;render()}
   else if(act==='installios'){iosHint=!iosHint;render()}
   else if(act==='installno'){try{localStorage.setItem('hearworm.noinstall','1')}catch(x){}render()}
+  else if(act==='mkconn'){mkConnect()}
+  else if(act==='mkgo'){view='profile';window.scrollTo(0,0);render()}
+  else if(act==='mkdisc'){mkDisconnect()}
   else if(act==='acctoggle'){accOpen=!accOpen;render()}
   else if(act==='accset'){db.accent=el.dataset.c;applyAccent();rawSave();render()}
   else if(act==='obgo'){obGo(el.dataset.to)}
@@ -1643,8 +1705,9 @@ document.addEventListener('click',async e=>{
   else if(act==='group'){cgroup=!cgroup;render()}
   else if(act==='ratestart'&&a){const k=a.tracks.findIndex(t=>avg(t)==null);startRate(a,k<0?0:k,{back:'album'})}
   else if(act==='rateclose'){rateExit()}
-  else if(act==='rnext'&&rate&&a){if(rate.single){const nm=a.tracks[rate.i].name,b=rate.back;rateExit();if(b==='search')toast('Saved '+nm)}else if(rate.i<a.tracks.length-1){rateEnter(a,rate.i+1);window.scrollTo(0,0);render()}else{stopRateTimer();stopAudio();if(albumScore(a.tracks)!=null){a.ratedAt=Date.now();save();rate.done=true;window.scrollTo(0,0);render()}else rateExit()}}
+  else if(act==='rnext'&&rate&&a){if(rate.single){const nm=a.tracks[rate.i].name,b=rate.back;rateExit();if(b==='search')toast('Saved '+nm)}else if(rate.i<a.tracks.length-1){rateEnter(a,rate.i+1);window.scrollTo(0,0);render()}else{stopRateTimer();stopAudio();if(albumScore(a.tracks)!=null){a.ratedAt=Date.now();if(a.tracks.every(t=>avg(t)!=null))a.pass=(a.pass||0)+1;save();rate.done=true;window.scrollTo(0,0);render()}else rateExit()}}
   else if(act==='rprev'&&rate&&a){if(rate.i>0){rateEnter(a,rate.i-1);window.scrollTo(0,0);render()}}
+  else if(act==='rtype'&&rate&&a&&!el.querySelector('input')){const v=rateVal(a);el.innerHTML=`<input id="rtin" inputmode="decimal" autocomplete="off" value="${v==null?'':scq(v)}" placeholder="0–10">`;const i=$('#rtin');i.focus();i.select()}
   else if(act==='rnudge'&&rate&&a){const v=rateVal(a);setRate(clamp((v==null?7:v)+(+el.dataset.d),0,10),true)}
   else if(act==='rrun'&&rate){if(rate.run){rate.base+=Date.now()-rate.ts;rate.run=false;stopRateTimer()}else{rate.run=true;rate.ts=Date.now();stopRateTimer();rateT=setInterval(rateTick,250)}audioSeek();render()}
   else if(act==='rptmode'&&rate&&rate.selObj){rate.selObj.step=el.dataset.v==='sudden';save();paintRate()}
@@ -1656,7 +1719,7 @@ document.addEventListener('click',async e=>{
     if(near)rate.selObj=near;else{const o={t:at,v:r5(valAt(t,at))};t.pts.push(o);sortPts(t);rate.selObj=o;save()}
     paintRate()}
   else if(act==='rptdone'&&rate){rate.selObj=null;paintRate()}
-  else if(act==='rptdel'&&rate&&a){const t=a.tracks[rate.i],k=t.pts.indexOf(rate.selObj);if(k>=0){t.pts.splice(k,1);rate.selObj=null;save();paintRate()}}
+  else if(act==='rptdel'&&rate&&a){const t=a.tracks[rate.i],k=t.pts.indexOf(rate.selObj);if(k>=0){const gone=t.pts.splice(k,1)[0];let nx=null,bd=1e9;t.pts.forEach(q=>{const d=Math.abs(q.t-gone.t);if(d<bd){bd=d;nx=q}});rate.selObj=nx;save();paintRate()}}
   else if(act==='ratedone'){rateExit()}
   else if(act==='fsort'){fsort=el.dataset.v;render()}
   else if(act==='falbum'){fcur={name:el.dataset.n,id:el.dataset.id,from:view};view='fview';window.scrollTo(0,0);render()}
@@ -1675,7 +1738,7 @@ document.addEventListener('click',async e=>{
   else if(act==='smode'){smode=el.dataset.v;pv=null;window.scrollTo(0,0);render();const q=$('#q');if(q&&lastQ)q.value=lastQ}
   else if(act==='artist'){const r=results[+el.dataset.i];curArtist={id:r.artistId,name:r.artistName};disco=[];dfilter='albums';msg='Loading discography…';window.scrollTo(0,0);render();
     try{const d=await itunes('lookup?id='+r.artistId+'&entity=album&limit=200');
-      disco=(d.results||[]).filter(x=>x.wrapperType==='collection'&&x.collectionId).sort((a,b)=>(b.releaseDate||'').localeCompare(a.releaseDate||''));
+      disco=dedupeAlbums((d.results||[]).filter(x=>x.wrapperType==='collection'&&x.collectionId).sort((a,b)=>(b.releaseDate||'').localeCompare(a.releaseDate||'')));
       msg=disco.length?'':'No albums found for this artist.'}
     catch(err){msg='Couldn’t load the discography ('+err.message+').'}
     render()}
@@ -1685,7 +1748,7 @@ document.addEventListener('click',async e=>{
     const get=(ent,n)=>itunes('search?term='+encodeURIComponent(q)+'&entity='+ent+'&limit='+n).then(d=>d.results||[]).catch(e=>{fails.push(e);return []}),fails=[];
     const [ar,al,so]=await Promise.all([get('musicArtist',10),get('album',20),get('song',25)]);
     const tag=(l,t,ok)=>l.filter(ok).map(r=>Object.assign({},r,{_t:t}));
-    results=[...tag(ar,'artist',r=>r.artistId),...tag(al,'album',r=>r.collectionId),...tag(so,'song',r=>r.trackId&&r.collectionId&&r.kind==='song')];
+    results=[...tag(ar,'artist',r=>r.artistId),...dedupeAlbums(tag(al,'album',r=>r.collectionId)),...dedupeSongs(tag(so,'song',r=>r.trackId&&r.collectionId&&r.kind==='song'))];
     msg=results.length?'':fails.length>=3?'Couldn’t reach Apple’s search ('+fails[0].message+'). Check your connection, or try the demo album from the Collection tab.':'Nothing found for “'+q+'”.';
     render();$('#q').value=q}
   else if(act==='pick'){const r=(curArtist?disco:results)[+el.dataset.i];msg='Loading tracks…';render();
@@ -1721,6 +1784,11 @@ document.addEventListener('pointerdown',e=>{
   document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
 });
 document.addEventListener('change',e=>{if(e.target.id==='avfile'&&e.target.files[0])uploadAvatar(e.target.files[0])});
+function rtypeDone(){const i=$('#rtin');if(!i||!rate)return;const raw=i.value.replace(',','.').trim(),n=parseFloat(raw);const a=db.albums[rate.id];
+  if(a&&raw!==''&&isFinite(n)){rate.snap=null;setRate(Math.round(clamp(n,0,10)*100)/100,true,true)}
+  const e=$('#rscore');if(e)e.textContent=scq(a?rateVal(a):null)}
+document.addEventListener('focusout',e=>{if(e.target&&e.target.id==='rtin')rtypeDone()});
+document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='rtin'&&(e.key==='Enter')){e.preventDefault();e.target.blur()}});
 document.addEventListener('input',e=>{
   if(e.target.id==='accpick'){db.accent=e.target.value;applyAccent();rawSave();return}
   if(e.target.id==='fsq'){fsq=e.target.value;searchUsers();return}
