@@ -1048,8 +1048,8 @@ function fsongView(){
   const {f,fa,ci}=fAlbum(),col=COL[ci%COL.length],n=fa.tracks.length,i=Math.max(0,Math.min(fsI,n-1)),t=fa.tracks[i],hs=avg(t);
   const mine=db.albums[fa.id],m=mine&&mine.tracks.find(x=>String(x.id)===String(t.id)),ms=m?avg(m):null,hasMine=ms!=null;
   const nm=(f.cloud?'@':'')+esc(f.name),mt=hasMine?Object.assign({},m,{len:t.len}):null;
-  const chip=(name,c,v,pic)=>`<div class="pl" style="cursor:default">${avatar(name,c,34,pic)}<b style="color:${c}">${sc(v)}</b></div>`;
-  const scores=`<div class="fbig" style="margin:12px 0 10px">${chip(f.name,col,hs,f.pic)}${hasMine?chip('You','#e9e9ee',ms):''}</div>`;
+  const chip=(name,c,v,pic,go)=>go?`<button class="pl" data-act="fprofile" data-uid="${esc(f.uid)}" data-n="${esc(f.name)}" title="View profile">${avatar(name,c,34,pic)}<b style="color:${c}">${sc(v)}</b><span class="mu" style="font-size:17px;margin-left:-2px">›</span></button>`:`<div class="pl" style="cursor:default">${avatar(name,c,34,pic)}<b style="color:${c}">${sc(v)}</b></div>`;
+  const scores=`<div class="fbig" style="margin:12px 0 10px">${chip(f.name,col,hs,f.pic,f.cloud&&f.uid)}${hasMine?chip('You','#e9e9ee',ms):''}</div>`;
   let g;
   if(hs==null){
     const ph=Object.assign({},t,{r:null,pts:[]});
@@ -1071,8 +1071,12 @@ function friendAlbumView(){
   let s=`<div class="row" style="margin-bottom:10px"><button class="sm ghost" data-act="fback">‹ Friends</button><span class="sp"></span>${mine?`${showMine?`<button class="sm pri" data-act="compare" data-n="${esc(f.name)}" data-id="${esc(fa.id)}">Compare</button>`:''}<button class="sm" data-act="album" data-id="${esc(fa.id)}">Open my page</button>`:`<button class="sm pri" data-act="addfa">Add to my collection</button>`}</div>
   <div class="row">${artWrap(fa,true)}<div class="sp"><h1 style="margin:0;font-size:22px">${esc(fa.title)}</h1><div class="mu">${esc(fa.artist)}</div>
   </div></div>
-  <div class="fbig" style="margin:12px 0 10px"><div class="pl" style="cursor:default">${avatar(f.name,col,34,f.pic)}<b style="color:${col}">${sc(fs)}</b></div>${showMine?`<div class="pl" style="cursor:default">${avatar('You','#e9e9ee',34)}<b style="color:#e9e9ee">${sc(ms)}</b></div>`:''}</div>
-  <h2>Album flow</h2><div class="card" style="--or:${col};--or2:${col}2e">${albumGraph(fa,{noHit:true,friends:showMine?[{color:'#e9e9ee',tracks:mtr}]:[]})}</div>
+  <div class="card" ${f.cloud&&f.uid?`data-act="fprofile" data-uid="${esc(f.uid)}" data-n="${esc(f.name)}"`:''} style="--or:${col};display:flex;align-items:center;gap:14px;padding:14px 16px;margin-top:16px;border-color:${col}55;${f.cloud&&f.uid?'cursor:pointer':''}">${avatar(f.name,col,56,f.pic)}<div class="sp" style="min-width:0"><div class="ell" style="font-weight:700;font-size:17px">${nm}</div><div class="mu small">${f.cloud&&f.uid?'View profile ›':'rated this album'}</div></div><div style="text-align:right"><div class="score" style="color:${col};font-size:44px;line-height:1">${sc(fs)}</div></div></div>
+  ${showMine?`<div class="fbig" style="margin:10px 0 0"><div class="pl" style="cursor:default">${avatar('You','#e9e9ee',34)}<b style="color:#e9e9ee">${sc(ms)}</b><span class="mu small" style="margin-left:2px">you</span></div></div>`:''}
+  ${(()=>{const all=friendSeries(fa),oth=all.filter(x=>x.name!==f.name),sv=all.map(x=>x.score).filter(v=>v!=null),fav=sv.length?sv.reduce((x,y)=>x+y,0)/sv.length:null;
+    if(oth.length<1)return '';
+    return `<div class="mu small" style="letter-spacing:.1em;font-weight:600;margin:16px 2px 8px">ALSO RATED BY · TAP TO OVERLAY</div><div class="fbig">${oth.map(x=>`<button class="pl ${fov.has(x.name)?'on':''}" data-act="fovl" data-n="${esc(x.name)}" title="${esc(x.name)}" style="${fov.has(x.name)?`border-color:${x.color}`:''}">${avatar(x.name,x.color,34,x.pic)}<b style="color:${x.color}">${sc(x.score)}</b></button>`).join('')}<div class="pl" style="cursor:default" title="Average of all friends"><span class="mu small" style="font-weight:600;padding-left:6px">Friends avg</span><b>${sc(fav)}</b></div></div>`})()}
+  <h2>Album flow</h2><div class="card" style="--or:${col};--or2:${col}2e">${albumGraph(fa,{noHit:true,friends:[...(showMine?[{color:'#e9e9ee',tracks:mtr}]:[]),...friendSeries(fa).filter(x=>x.name!==f.name&&fov.has(x.name)).map(x=>({color:x.color,tracks:x.tracks}))]})}</div>
   <h2>Songs</h2><div class="card" style="padding:4px 12px">`;
   fa.tracks.forEach((t,i)=>{const m=mtr[i],ma=m?avg(m):null;
     s+=`<div class="trk"><div class="th" data-act="fsong" data-i="${i}"><span class="n">${t.n||i+1}</span><span class="sp ell">${esc(t.name)}</span>${showMine&&ma!=null?`<span class="pill" style="background:#e9e9ee2e;color:#e9e9ee">${sc(ma)}</span>`:''}<span class="pill ${avg(t)==null?'none':''}"${avg(t)==null?'':` style="background:${col}2e;color:${col}"`}>${sc(avg(t))}</span>${showMine&&ma!=null?'':'<span class="mu" style="font-size:18px;margin-left:2px">›</span>'}</div></div>`});
@@ -1364,7 +1368,7 @@ function albumView(a){
   return top+pills+drawers+songs+tail;
 }
 
-let fptab='diary',fp=null,pmsg='',fing=[],fsq='',fsres=[],fsbusy=false,fsT=0,disc=[],fpall=false;
+let fov=new Set(),fptab='diary',fp=null,pmsg='',fing=[],fsq='',fsres=[],fsbusy=false,fsT=0,disc=[],fpall=false;
 function fprofileView(){
   if(!fp)return '';
   const f=fp.f;
@@ -2096,7 +2100,8 @@ document.addEventListener('click',async e=>{
   else if(act==='rptdel'&&rate&&a){const t=a.tracks[rate.i],k=t.pts.indexOf(rate.selObj);if(k>=0){const gone=t.pts.splice(k,1)[0];let nx=null,bd=1e9;t.pts.forEach(q=>{const d=Math.abs(q.t-gone.t);if(d<bd){bd=d;nx=q}});rate.selObj=nx;save();paintRate()}}
   else if(act==='ratedone'){rateExit()}
   else if(act==='fsort'){fsort=el.dataset.v;render()}
-  else if(act==='falbum'){fcur={name:el.dataset.n,id:el.dataset.id,from:view};view='fview';window.scrollTo(0,0);render()}
+  else if(act==='fovl'){const n=el.dataset.n;fov.has(n)?fov.delete(n):fov.add(n);render()}
+  else if(act==='falbum'){fov.clear();fcur={name:el.dataset.n,id:el.dataset.id,from:view};view='fview';window.scrollTo(0,0);render()}
   else if(act==='fback'){view=fcur&&fcur.from==='fprofile'&&fp?'fprofile':'friends';window.scrollTo(0,0);render()}
   else if(act==='fsong'){fsI=+el.dataset.i;fsMode='them';view='fsong';window.scrollTo(0,0);render()}
   else if(act==='fsback'){view='fview';window.scrollTo(0,0);render()}
