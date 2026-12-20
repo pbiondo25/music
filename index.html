@@ -46,6 +46,9 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mu);
 button{font:inherit;color:var(--tx);background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer}
 button.pri{background:var(--or);border-color:var(--or);color:var(--onor);font-weight:600}
 button.ghost{background:none}
+button.danger{background:#4a1a1a;color:#ffb4b4;border:1px solid #7a2a2a}
+.pvt p,.pvt li{color:#c4c4cc;font-size:15px;line-height:1.5}.pvt ul{padding-left:20px;margin:6px 0}.pvt h2{margin-top:22px}
+.fdrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}.fdrow:first-child{border-top:0}
 button.sm{padding:5px 9px;font-size:13px}
 input[type=text],input[type=number],textarea{font:inherit;color:var(--tx);background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:10px 16px;width:100%}
 textarea{border-radius:20px!important;padding:12px 16px!important}
@@ -710,6 +713,46 @@ async function respond(fid,accept){
   document.querySelector('.tabs button[data-v=friends]').classList.toggle('has',cf.inc.length>0);
 }
 
+/* ---------- backup / restore ---------- */
+const CONTACT='';
+let delOpen=false,privFrom='profile',bmsg='';
+const ago=t=>{if(!t)return '';const m=Math.max(0,(Date.now()-t)/6e4);if(m<1)return 'just now';if(m<60)return Math.floor(m)+'m ago';const h=m/60;if(h<24)return Math.floor(h)+'h ago';const d=h/24;if(d<7)return Math.floor(d)+'d ago';if(d<60)return Math.floor(d/7)+'w ago';return Math.floor(d/30)+'mo ago'};
+async function exportData(){
+  const o={hearworm:1,exported:Date.now(),albums:db.albums,folders:db.folders,weighted:!!db.weighted,accent:db.accent||null,me:db.me||'',profile:db.profile||null};
+  const name='hearworm-backup-'+new Date().toISOString().slice(0,10)+'.json',txt=JSON.stringify(o);
+  try{const f=new File([txt],name,{type:'application/json'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Hearworm backup'});bmsg='Backup ready.';return}}catch(e){if(e&&e.name==='AbortError')return}
+  const url=URL.createObjectURL(new Blob([txt],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);bmsg='Backup saved to your downloads.';
+}
+function importData(txt){
+  let d;try{d=JSON.parse(txt)}catch(e){return 'That file isn’t a Hearworm backup.'}
+  if(!d||d.hearworm!==1||!d.albums||typeof d.albums!=='object')return 'That file isn’t a Hearworm backup.';
+  let add=0,upd=0;
+  for(const [id,a] of Object.entries(d.albums)){
+    if(!a||typeof a!=='object'||!Array.isArray(a.tracks)||!a.title||!a.tracks.every(t=>t&&typeof t==='object'&&t.len>0))continue;
+    a.id=a.id||id;const cur=db.albums[id];
+    if(!cur){db.albums[id]=a;add++}else if((a.u||0)>(cur.u||0)){db.albums[id]=a;upd++}
+  }
+  if(Array.isArray(d.folders))d.folders.forEach(f=>{if(f&&f.id&&Array.isArray(f.albumIds)&&!db.folders.some(x=>x.id===f.id))db.folders.push({id:f.id,name:String(f.name||'Folder'),albumIds:f.albumIds.filter(i=>db.albums[i])})});
+  if(!db.accent&&typeof d.accent==='string')db.accent=d.accent;
+  if(!db.me&&d.me)db.me=String(d.me).slice(0,40);
+  save();
+  return add||upd?`Restored ${add} new and ${upd} updated album${add+upd===1?'':'s'}.`:'Nothing new in that backup. Your collection already has it all.';
+}
+function dataCard(){
+  return `<h2>Your data</h2><div class="card"><div class="mu small" style="margin-bottom:10px">Save a copy of your whole collection to your phone, or restore one. Worth doing now and then, since Safari can clear app storage.</div><div class="row" style="gap:8px"><button class="sm" data-act="bkexport">Back up</button><button class="sm" data-act="bkimport">Restore</button><button class="sm ghost" data-act="privacy">Privacy</button></div><input type="file" id="impf" accept=".json,application/json" style="display:none">${bmsg?`<div class="msg">${esc(bmsg)}</div>`:''}</div>`;
+}
+function privacyView(){
+  return `<div class="row" style="margin-bottom:10px"><button class="sm ghost" data-act="privback">‹ Back</button></div><div class="pvt"><h1>Privacy</h1>
+  <p>Hearworm is a small app for rating albums. Here is what it keeps and who can see it.</p>
+  <h2>On your device</h2><p>Your collection, ratings, notes and settings live in this browser’s storage on your phone. Without an account, nothing leaves your device except music searches.</p>
+  <h2>If you make an account</h2><ul><li>Your email, used only to send sign-in codes.</li><li>Your username, and an optional profile photo and name.</li><li>Your albums, song ratings and graphs, synced so they follow you across devices.</li><li>Your Top 5 albums and artists, your friends and who you follow.</li></ul>
+  <h2>Who can see it</h2><ul><li>Accepted friends can see your rated albums and graphs.</li><li>Your profile page is visible to friends by default. In Profile you can make it public or private.</li><li>Your notes and email are never shown to other people.</li></ul>
+  <h2>Other services</h2><ul><li>Supabase stores account data and sends sign-in emails.</li><li>Apple’s iTunes Search provides album and artist info, cover art and 30-second previews. Your search text is sent to Apple.</li><li>If you connect Apple Music, Apple handles that sign-in. Hearworm never sees your Apple password.</li></ul>
+  <h2>Deleting your data</h2><p>Under Friends, Account, choose “Delete account” to permanently remove your account and everything synced to our servers. Albums saved on your device stay until you clear them. You can also use Back up to save a copy first.</p>
+  ${CONTACT?`<h2>Questions</h2><p>${esc(CONTACT)}</p>`:''}</div>`;
+}
+
 function accountCard(){
   if(!cloudOn())return `<div class="card"><b>Accounts</b><div class="mu small" style="margin-top:4px">Cloud sync isn’t switched on yet. Add your Supabase details at the top of this file to get accounts, sync and live friend ratings. You can still share by code below.</div></div>`;
   if(!sb)return `<div class="card"><b>Accounts</b><div class="mu small" style="margin-top:4px">Couldn’t load the sign-in library. Check your connection and reload.</div></div>`;
@@ -717,9 +760,9 @@ function accountCard(){
   if(!me)return `<div class="card"><b>Sign in</b><div class="mu small" style="margin:4px 0 10px">Sync your collection across devices and see your friends’ ratings live.</div>`+
     (authStep==='email'
       ?`<div class="row"><input type="text" id="em" inputmode="email" autocapitalize="none" autocomplete="email" placeholder="you@email.com" value="${esc(authEmail)}"><button class="pri sm" style="flex:none" data-act="sendcode">Send code</button></div>`
-      :`<div class="row"><input type="text" id="cd" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code (if emailed)"><button class="pri sm" style="flex:none" data-act="verify">Verify</button></div><button class="sm ghost" data-act="changeemail" style="margin-top:8px">Use a different email</button>`)+m+'</div>';
+      :`<div class="row"><input type="text" id="cd" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code (if emailed)"><button class="pri sm" style="flex:none" data-act="verify">Verify</button></div><button class="sm ghost" data-act="changeemail" style="margin-top:8px">Use a different email</button>`)+m+(ob?'':'<div class="mu small" style="margin-top:10px"><button class="lnk" data-act="privacy" style="background:none;border:0;color:var(--mu);padding:0;font-size:13px;text-decoration:underline">How your data is used</button></div>')+'</div>';
   if(!me.username)return `<div class="card"><b>Pick a username</b><div class="mu small" style="margin:4px 0 10px">Friends find you by this. Letters, numbers and underscores.</div><div class="row"><input type="text" id="un" autocapitalize="none" placeholder="username"><button class="pri sm" style="flex:none" data-act="saveuser">Save</button></div>${m}</div>`;
-  return `<div class="card"><div class="row"><div class="sp"><b>@${esc(me.username)}</b><div class="mu small ell">${esc(me.email||'')}</div></div><button class="sm" data-act="syncnow">Sync now</button><button class="sm ghost" data-act="signout">Sign out</button></div><div class="syncst" id="syncst" style="margin-top:6px">${esc(syncState)}</div></div>`;
+  return `<div class="card"><div class="row"><div class="sp"><b>@${esc(me.username)}</b><div class="mu small ell">${esc(me.email||'')}</div></div><button class="sm" data-act="syncnow">Sync now</button><button class="sm ghost" data-act="signout">Sign out</button></div><div class="syncst" id="syncst" style="margin-top:6px">${esc(syncState)}</div>${delOpen?`<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)"><b>Delete your account?</b><div class="mu small" style="margin:4px 0 10px">This permanently removes your account, synced ratings, profile, friendships and follows. Albums saved on this device stay. Type <b>${esc(me.username)}</b> to confirm.</div><input type="text" id="delin" autocapitalize="none" autocomplete="off" placeholder="${esc(me.username)}"><div class="row" style="gap:8px;margin-top:8px"><button class="sm danger" data-act="deldo">Delete forever</button><button class="sm ghost" data-act="delcancel">Cancel</button></div>${cmsg?`<div class="msg">${esc(cmsg)}</div>`:''}</div>`:`<div style="margin-top:8px"><button class="lnk" data-act="delopen" style="background:none;border:0;color:var(--mu);font-size:13px;padding:0;text-decoration:underline">Delete account</button></div>`}</div>`;
 }
 function cloudFriendsUI(){
   if(!me||!me.username)return '';
@@ -1131,6 +1174,7 @@ function profileView(){
     }
   }
   else s+=`<div class="empty" style="margin-top:18px">Rate an album and it shows up here.<br><br><button class="pri" data-act="tab" data-v="search">Add music</button></div>`;
+  s+=dataCard();
   if(APPLE_MUSIC)s+=`<h2>Apple Music</h2><div class="card"><div class="row" style="gap:12px"><div class="sp" style="min-width:0"><b>${db.mk?'Connected':'Hear full songs while you rate'}</b><div class="mu small">${db.mk?'Full songs play in the rating screen.':'Needs an Apple Music subscription. Otherwise you get 30s previews.'}</div></div>${db.mk?'<button class="sm ghost" data-act="mkdisc">Disconnect</button>':`<button class="sm pri" data-act="mkconn" ${MK.busy?'disabled':''}>${MK.busy?'…':'Connect'}</button>`}</div>${MK.err?`<div class="msg" style="margin-top:8px">${esc(MK.err)}</div>`:''}</div>`;
   return s;
 }
@@ -1376,6 +1420,10 @@ function friendsView(){
     if(cf.inc.length)s+='<h2>Requests</h2>'+cf.inc.map(r=>`<div class="card"><div class="row">${avatar(r.name,'var(--or)',40)}<b class="sp">@${esc(r.name)}</b><button class="pri sm" data-act="accept" data-fid="${r.fid}">Accept</button><button class="sm ghost" data-act="decline" data-fid="${r.fid}">Decline</button></div></div>`).join('');
     if(cf.out.length)s+=`<div class="mu small" style="margin:10px 2px 0">Waiting on: ${cf.out.map(r=>'@'+esc(r.name)).join(', ')}</div>`;
     const cl=db.friends.filter(f=>f.cloud);
+    const feed=[];cl.forEach(f=>Object.values(f.albums||{}).forEach(fa=>{if(fa&&Array.isArray(fa.tracks)&&albumScore(fa.tracks)!=null)feed.push({f,fa,t:fa.ratedAt||fa.u||fa.added||0})}));
+    feed.sort((x,y)=>y.t-x.t);
+    if(feed.length)s+=`<h2>Friend activity</h2><div class="card" style="padding:4px 12px">${feed.slice(0,12).map(({f,fa,t})=>{const col=COL[db.friends.indexOf(f)%COL.length];
+      return `<div class="fdrow" data-act="falbum" data-n="${esc(f.name)}" data-id="${esc(fa.id)}">${avatar(f.name,col,34,f.pic)}<div class="sp" style="min-width:0"><div class="ell small"><b>@${esc(f.name)}</b> <span class="mu">rated${t?' · '+ago(t):''}</span></div><div class="ell"><b>${esc(fa.title)}</b> <span class="mu small">${esc(fa.artist)}</span></div></div><span class="pill" style="background:${col}2e;color:${col}">${sc(albumScore(fa.tracks))}</span></div>`}).join('')}</div>`;
     s+=`<h2>Your friends${cl.length?` · ${cl.length}`:''}</h2>`;
     if(!cl.length)s+='<div class="card mu small">No friends yet. Search a username above, or add someone from the list below.</div>';
     cl.forEach((f,i)=>{const st=fStats(f),col=COL[db.friends.indexOf(f)%COL.length];
@@ -1658,9 +1706,9 @@ function render(){applyAccent();
   const y=window.scrollY;
   const a=db.albums[curId];
   let h;
-  if(view==='folder'&&curFolderObj())h=folderView(curFolderObj());else if(view==='album'&&a)h=albumView(a);else if(view==='cmp'&&a&&cmpS)h=compareView(a);else if(view==='search')h=searchView();else if(view==='rate'&&a&&rate)h=rateView(a);else if(view==='fview'&&fAlbum())h=friendAlbumView();else if(view==='friends')h=friendsView();else if(view==='profile')h=profileView();else if(view==='ratings')h=ratingsView();else if(view==='fprofile'&&fp)h=fprofileView();else{view='col';h=collectionView()}
+  if(view==='folder'&&curFolderObj())h=folderView(curFolderObj());else if(view==='album'&&a)h=albumView(a);else if(view==='cmp'&&a&&cmpS)h=compareView(a);else if(view==='search')h=searchView();else if(view==='rate'&&a&&rate)h=rateView(a);else if(view==='fview'&&fAlbum())h=friendAlbumView();else if(view==='friends')h=friendsView();else if(view==='profile')h=profileView();else if(view==='ratings')h=ratingsView();else if(view==='privacy')h=privacyView();else if(view==='fprofile'&&fp)h=fprofileView();else{view='col';h=collectionView()}
   $('#app').innerHTML=h;
-  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===(view==='cmp'?(cmpS&&cmpS.back==='fview'?'friends':'col'):view==='album'||view==='folder'||view==='rate'?'col':view==='fview'||view==='fprofile'?'friends':view==='ratings'?'profile':view)));
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===(view==='cmp'?(cmpS&&cmpS.back==='fview'?'friends':'col'):view==='album'||view==='folder'||view==='rate'?'col':view==='fview'||view==='fprofile'?'friends':view==='ratings'||view==='privacy'?'profile':view)));
   bindRate();document.body.classList.toggle('focus',view==='rate');window.scrollTo(0,y);
   document.querySelector('.tabs button[data-v=friends]').classList.toggle('has',cf.inc.length>0);
   const ta=(view==='album'||view==='rate'||view==='cmp')&&a?a:view==='fview'&&fAlbum()?fAlbum().fa:null;
@@ -1742,6 +1790,23 @@ document.addEventListener('click',async e=>{
   else if(act==='tdtoggle'){tdr=!tdr;render();if(tdr){const t=$('#rthoughts');if(t)t.focus()}}
   else if(act==='ovl'){const n=el.dataset.n;if(ovl.has(n))ovl.delete(n);else{ovl.add(n);lastOvl=n}render()}
   else if(act==='ratings'){view='ratings';window.scrollTo(0,0);render()}
+  else if(act==='privacy'){privFrom=view;view='privacy';window.scrollTo(0,0);render()}
+  else if(act==='privback'){view=privFrom&&privFrom!=='privacy'?privFrom:'profile';window.scrollTo(0,0);render()}
+  else if(act==='bkexport'){bmsg='';await exportData();render()}
+  else if(act==='bkimport'){const f=$('#impf');if(f)f.click()}
+  else if(act==='delopen'){delOpen=true;cmsg='';render()}
+  else if(act==='delcancel'){delOpen=false;cmsg='';render()}
+  else if(act==='deldo'){
+    const v=(($('#delin')||{}).value||'').trim().toLowerCase();
+    if(!me||v!==String(me.username).toLowerCase()){cmsg='Type your username exactly to confirm.';render();return}
+    try{
+      try{const {data:fl}=await sb.storage.from('avatars').list(me.id);if(fl&&fl.length)await sb.storage.from('avatars').remove(fl.map(x=>me.id+'/'+x.name))}catch(_){}
+      const {error}=await sb.rpc('delete_my_account');if(error)throw error;
+      try{await sb.auth.signOut({scope:'local'})}catch(_){}
+      me=null;fing=[];db.friends=db.friends.filter(f=>!f.cloud);cf={list:[],inc:[],out:[]};syncState='';db.sync={};if(db.profile){db.profile.av=null;db.profile.avatar=null;db.profile.u=0}
+      delOpen=false;cmsg='';rawSave();render();toast('Your account was deleted.');
+    }catch(err){cmsg='Couldn’t delete your account. Check your connection and try again.';render()}
+  }
   else if(act==='ratback'){view='profile';window.scrollTo(0,0);render()}
   else if(act==='rsort'){rsort=el.dataset.v;render()}
   else if(act==='ppweb'&&pp){const pr=prof(),n=el.dataset.n;pr.artists[pp.s]=n;pr.u=Date.now();pp=null;pWeb={q:'',list:[],busy:false};save();render();fetchArtistArt(n,el.dataset.id)}
@@ -1884,6 +1949,9 @@ window.addEventListener('unhandledrejection',e=>reportErr(e.reason&&e.reason.mes
 (function(){const b=document.createElement('div');b.id='offb';b.textContent='You’re offline. Ratings save on this device and sync when you’re back.';document.body.appendChild(b);
   const up=()=>{const off=navigator.onLine===false;b.classList.toggle('on',off);document.body.classList.toggle('offl',off)};
   window.addEventListener('offline',up);window.addEventListener('online',()=>{up();try{schedSync()}catch(e){}});up()})();
+document.addEventListener('change',async e=>{const el=e.target;if(!el||el.id!=='impf'||!el.files||!el.files[0])return;
+  const f=el.files[0];let t='';try{if(f.size>25e6)throw 0;t=await f.text()}catch(_){bmsg='Couldn’t read that file.';render();return}
+  bmsg=importData(t);render()});
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
 </script>
 </body>
