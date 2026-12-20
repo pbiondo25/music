@@ -93,6 +93,13 @@ input[type=range]{width:100%;accent-color:var(--or)}
 .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .art{width:56px;height:56px;border-radius:14px;background:linear-gradient(135deg,var(--or),#1a1a1d);flex:none;display:grid;place-items:center;font-weight:700;font-size:22px;overflow:hidden}
 .art img{width:100%;height:100%;object-fit:cover;display:block}
+.cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cg{position:relative;aspect-ratio:1;border-radius:18px;overflow:hidden;cursor:pointer;background:var(--card);border:1px solid var(--line);-webkit-tap-highlight-color:transparent}
+.cg .art{width:100%;height:100%;border-radius:0;font-size:38px}
+.cg:after{content:"";position:absolute;left:0;right:0;bottom:0;height:55%;background:linear-gradient(180deg,transparent,rgba(0,0,0,.78));pointer-events:none}
+.cg b{position:absolute;left:9px;bottom:6px;z-index:1;font-size:24px;font-weight:800;letter-spacing:-.5px;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.cg b i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--or);margin-left:4px;vertical-align:super;box-shadow:0 0 8px var(--or)}
+.shd{display:flex;align-items:baseline;gap:8px;margin:18px 2px 10px}.shd:first-child{margin-top:4px}.shd h2{margin:0;font-size:18px}.shd span{color:var(--mu);font-size:13px}
 .art.sm{width:44px;height:44px;border-radius:12px;font-size:18px}
 .art.big{width:104px;height:104px;border-radius:20px;font-size:40px}
 .score{font-size:44px;font-weight:700;letter-spacing:-1.5px;color:var(--or);line-height:1}
@@ -1129,7 +1136,18 @@ function listHtml(){
   }
   const list=all.filter(a=>matches(a.title,a.artist)).sort(cmp[csort.albums]);
   if(!list.length)return '<div class="empty" style="padding:24px">No matches.</div>';
-  if(!cgroup)return list.map(albumCard).join('');
+  const done=a=>!a.partial&&a.tracks.length>0&&a.tracks.every(t=>avg(t)!=null);
+  const fin=list.filter(done),prog=list.filter(a=>!done(a));
+  const head=(t,n,note)=>`<div class="shd"><h2>${t}</h2><span>${n}${note?' · '+note:''}</span></div>`;
+  let out='';
+  if(fin.length)out+=head('Finished',fin.length)+`<div class="cgrid">${fin.map(a=>`<div class="cg" data-act="album" data-id="${esc(a.id)}" title="${esc(a.title)}" style="${themeStyle(a)}">${artHTML(a)}<b>${sc(albumScore(a.tracks))}</b></div>`).join('')}</div>`;
+  else if(!cfilter)out+=head('Finished',0)+`<div class="card mu small" style="text-align:center">Rate every song on an album and it lands here as a cover with its score.</div>`;
+  if(prog.length){out+=head('In progress',prog.length,'finish rating to move them up');
+    if(!cgroup)out+=prog.map(albumCard).join('');
+    else out+=groupedHtml(prog)}
+  return out;
+}
+function groupedHtml(list){
   const by=new Map();list.forEach(a=>{if(!by.has(a.artist))by.set(a.artist,[]);by.get(a.artist).push(a)});
   const groups=[...by].map(([name,al])=>{const v=al.map(a=>albumScore(a.tracks)).filter(x=>x!=null);return{name,al,avg:v.length?v.reduce((p,q)=>p+q,0)/v.length:null,newest:Math.max(...al.map(a=>a.added||0))}});
   const k=csort.albums;
@@ -1271,7 +1289,7 @@ function collectionView(){
   let s=installCard()+segHead();if(sub==='folders')return s+foldersView();
   if(!Object.keys(db.albums).length)return s+`<div class="empty">Your collection is empty.<br><br><button class="pri" data-act="tab" data-v="search">Add music</button><br><br><button class="ghost" data-act="demo">Try a demo album</button></div>`;
   const k=csort[sub]||'recent',opts=sub==='songs'?[['score','Top rated'],['recent','Newest'],['az','A–Z']]:[['recent','Newest'],['score','Top rated'],['az','A–Z']];
-  s+=`<input type="text" id="cf" placeholder="Filter ${sub}" value="${esc(cfilter)}" autocomplete="off" style="margin-bottom:10px"><div style="margin-bottom:12px">${opts.map(([v,l])=>`<span class="chip ${k===v?'in':''}" data-act="sort" data-v="${v}">${l}</span>`).join('')}${sub==='albums'?`<span class="chip ${cgroup?'in':''}" data-act="group">By artist</span>`:''}</div><div id="clist">${listHtml()}</div>`;
+  s+=`<input type="text" id="cf" placeholder="Filter ${sub}" value="${esc(cfilter)}" autocomplete="off" style="margin-bottom:10px"><div style="margin-bottom:12px">${opts.map(([v,l])=>`<span class="chip ${k===v?'in':''}" data-act="sort" data-v="${v}">${l}</span>`).join('')}</div><div id="clist">${listHtml()}</div>`;
   return s;
 }
 
