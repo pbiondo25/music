@@ -1681,6 +1681,7 @@ function rateDone(a){
   <h1 style="margin:18px 0 2px;font-size:26px">${esc(a.title)}</h1><div class="mu">${esc(a.artist)}</div></div>
   <div class="card" style="margin-top:18px;padding:12px">${albumGraph(a,{slim:true,noHit:true})}</div>
   ${(a.pass||0)===1&&all?`<div class="card" style="text-align:center;color:var(--mu);font-size:14px">First listen done. Come back after another spin and use <b style="color:var(--tx)">Flow</b> to draw how each song moves.</div>`:''}
+  ${playing!=null&&a.tracks[playing]?`<button class="pvbig" data-act="play" data-i="${playing}" style="margin-top:14px"><span class="pvic">■</span><span class="sp" style="text-align:left"><b>Playing ${esc(a.tracks[playing].name)}</b><small>Your highest rated song · tap to stop</small></span></button>`:''}
   ${r.length>1?`<div class="card" style="padding:4px 12px">${row('Best',r[0])}${row('Lowest',r[r.length-1])}</div>`:''}
   <h2 style="margin-top:20px">Your thoughts</h2><textarea id="rthoughts" placeholder="How did it hit? Standouts, skips, the vibe…" maxlength="2000">${esc(a.review||'')}</textarea>
   <div class="row" style="margin-top:16px"><button class="pri big sp" data-act="ratedone">Done</button>${sco!=null?`<button class="big sp" data-act="sharecard" data-kind="album">Share card</button>`:''}</div>`;
@@ -1961,6 +1962,15 @@ function sortPts(t){t.pts.sort((x,y)=>x.t-y.t)}
 /* ---------- drag / tap on the song graph ---------- */
 
 /* ---------- events ---------- */
+function bestPreview(a){
+  try{
+    let b=-1,bv=-1;a.tracks.forEach((t,i)=>{const v=avg(t);if(v!=null&&t.preview&&v>bv){bv=v;b=i}});
+    if(b<0)return;
+    const au=new Audio(a.tracks[b].preview);audio=au;playing=b;
+    au.onended=()=>{if(audio===au){playing=null;if(view==='rate'&&rate&&rate.done)render()}};
+    au.play().then(()=>{if(view==='rate'&&rate&&rate.done)render()}).catch(()=>{if(audio===au){audio=null;playing=null}});
+  }catch(e){}
+}
 function stopPreview(){if(audio){audio.pause();audio=null}playing=null}
 function stopAudio(){stopPreview();if(MK.inst&&MK.cur){try{MK.inst.pause()}catch(e){}MK.cur=null}}
 document.addEventListener('click',async e=>{
@@ -2084,7 +2094,7 @@ document.addEventListener('click',async e=>{
   else if(act==='group'){cgroup=!cgroup;render()}
   else if(act==='ratestart'&&a){const k=a.tracks.findIndex(t=>avg(t)==null);startRate(a,k<0?0:k,{back:'album'})}
   else if(act==='rateclose'){rateExit()}
-  else if(act==='rnext'&&rate&&a){if(rate.single){const nm=a.tracks[rate.i].name,b=rate.back;rateExit();if(b==='search')toast('Saved '+nm)}else if(rate.i<a.tracks.length-1){rateEnter(a,rate.i+1);window.scrollTo(0,0);render()}else{stopRateTimer();stopAudio();if(albumScore(a.tracks)!=null){a.ratedAt=Date.now();if(a.tracks.every(t=>avg(t)!=null))a.pass=(a.pass||0)+1;save();rate.done=true;window.scrollTo(0,0);render()}else rateExit()}}
+  else if(act==='rnext'&&rate&&a){if(rate.single){const nm=a.tracks[rate.i].name,b=rate.back;rateExit();if(b==='search')toast('Saved '+nm)}else if(rate.i<a.tracks.length-1){rateEnter(a,rate.i+1);window.scrollTo(0,0);render()}else{stopRateTimer();stopAudio();if(albumScore(a.tracks)!=null){a.ratedAt=Date.now();if(a.tracks.every(t=>avg(t)!=null))a.pass=(a.pass||0)+1;save();rate.done=true;window.scrollTo(0,0);render();bestPreview(a)}else rateExit()}}
   else if(act==='rprev'&&rate&&a){if(rate.i>0){rateEnter(a,rate.i-1);window.scrollTo(0,0);render()}}
   else if(act==='rtype'&&rate&&a&&!el.querySelector('input')){const v=rateVal(a);el.innerHTML=`<input id="rtin" inputmode="decimal" autocomplete="off" value="${v==null?'':scq(v)}" placeholder="0–10">`;const i=$('#rtin');i.focus();i.select()}
   else if(act==='rnudge'&&rate&&a){const v=rateVal(a);setRate(clamp((v==null?7:v)+(+el.dataset.d),0,10),true)}
