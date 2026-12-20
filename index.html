@@ -46,6 +46,8 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mu);
 button{font:inherit;color:var(--tx);background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer}
 button.pri{background:var(--or);border-color:var(--or);color:var(--onor);font-weight:600}
 button.ghost{background:none}
+.phero{position:relative;margin:0 -14px;padding:62px 14px 0}.phero .phead h1{margin-top:38px}.phero canvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}
+.phero .phead{position:relative;margin-top:0}.phero .av{transform:scale(calc(1 + var(--bt,0)*.035));will-change:transform}
 .fstrip{display:flex;gap:14px;overflow-x:auto;margin:0 -14px;padding:2px 14px 8px;scrollbar-width:none}.fstrip::-webkit-scrollbar,.dscroll::-webkit-scrollbar{display:none}
 .fs{flex:none;width:66px;text-align:center;cursor:pointer}.fs .nm{font-size:12px;margin-top:6px}.fs.add .ci{width:60px;height:60px;border-radius:50%;border:1.5px dashed #4a4a52;display:grid;place-items:center;color:var(--mu);font-size:24px;margin:0 auto}
 .dscroll{display:flex;gap:10px;overflow-x:auto;margin:0 -14px;padding:2px 14px 8px;scroll-snap-type:x mandatory;scroll-padding:0 14px;scrollbar-width:none}
@@ -1161,7 +1163,7 @@ function profPicker(p){
 function profileView(){
   const p=prof();if(pp)return profPicker(p);
   const R=ratedAlbums(),songs=Object.values(db.albums).reduce((n,a)=>n+a.tracks.filter(t=>avg(t)!=null).length,0),mean=R.length?R.reduce((x,a)=>x+albumScore(a.tracks),0)/R.length:null,name=db.me||(me&&me.username)||'Your profile';
-  let s=`<div class="phead">${me&&me.username?`<span data-act="avpick" style="position:relative;cursor:pointer;flex:none">${avatar(name,'var(--or)',104,avUrl(p.avatar))}<span class="avcam">＋</span></span><input type="file" id="avfile" accept="image/*" hidden>`:avatar(name,'var(--or)',104)}<h1 class="ell">${esc(name)}</h1><div class="mu small ell" style="max-width:100%">${me&&me.username?'@'+esc(me.username):'On this device · sign in under Friends to sync'}</div></div>
+  let s=`<div class="phero"><canvas id="hbg" aria-hidden="true"></canvas><div class="phead">${me&&me.username?`<span data-act="avpick" style="position:relative;cursor:pointer;flex:none">${avatar(name,'var(--or)',104,avUrl(p.avatar))}<span class="avcam">＋</span></span><input type="file" id="avfile" accept="image/*" hidden>`:avatar(name,'var(--or)',104)}<h1 class="ell">${esc(name)}</h1><div class="mu small ell" style="max-width:100%">${me&&me.username?'@'+esc(me.username):'On this device · sign in under Friends to sync'}</div></div></div>
   <div class="pact"><button class="sm pri" data-act="top5card" style="display:inline-flex;align-items:center;gap:6px"><svg class="bi" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M12 3v12M8 7l4-4 4 4M5 12v8h14v-8"/></svg>Share Top 5</button><button class="accbtn" data-act="acctoggle" aria-label="App color" aria-expanded="${accOpen}"><i style="background:${accHex()}"></i></button><button class="sm ${profEdit?'pri':''}" data-act="profedit">${profEdit?'Done':'Edit'}</button></div>
   ${accOpen?`<div class="card pedit"><div class="mu small" style="margin-bottom:10px">App color</div><div class="swz">${ACCS.map(c=>`<button class="sw2${accHex().toLowerCase()===c?' on':''}" data-act="accset" data-c="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')}<label class="sw2 cust" title="Custom"><input type="color" id="accpick" value="${accHex()}"></label></div></div>`:''}
   ${pmsg?`<div class="msg">${esc(pmsg)}</div>`:''}${profEdit?`<div class="card pedit"><div class="mu small" style="margin-bottom:6px">Your name</div><input type="text" id="me" placeholder="Your name" value="${esc(db.me||'')}" maxlength="40">${me&&me.username?`<div class="mu small" style="margin:14px 0 8px">Who can open your profile</div><div class="seg">${[['public','Public'],['friends','Friends'],['private','Only me']].map(([v,l])=>`<button data-act="pvis" data-v="${v}" class="${(p.vis||'friends')===v?'on':''}">${l}</button>`).join('')}</div>${(p.vis||'friends')==='public'?`<button class="sm" data-act="plink" style="margin-top:12px;display:inline-flex;align-items:center;gap:6px"><svg class="bi" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Copy profile link</button>`:''}`:''}</div>`:''}`;
@@ -1339,7 +1341,7 @@ function fprofileView(){
   const al=(c.albums||[]).filter(Boolean),ar=(c.artists||[]).filter(Boolean),di=c.diary||[],st=c.stats||{};
   const nm=c.display_name||fp.name;
   const hcol=f?COL[db.friends.indexOf(f)%COL.length]:'var(--or)';
-  s+=`<div class="phead">${avatar(nm,hcol,104,avUrl(c.avatar))}<h1 class="ell">${esc(nm)}</h1><div class="mu small ell" style="max-width:100%">@${esc(fp.name)}${f?' · Friends':''}${fp.pub?` · ${c.followers||0} follower${c.followers===1?'':'s'} · ${c.following||0} following`:''}</div></div>${fp.pub&&fp.uid&&!(me&&me.id===fp.uid)&&me&&me.username?`<div class="pact"><button class="sm ${fp.following?'':'pri'}" data-act="follow">${fp.following?'Following':'Follow'}</button></div>`:''}${fp.pub&&!(me&&me.username)?'<div class="mu small" style="text-align:center;margin:0 0 8px">Sign in under Friends to follow.</div>':''}`;
+  s+=`<div class="phero"><canvas id="hbg" aria-hidden="true"${f?` data-col="${hcol}"`:''}></canvas><div class="phead">${avatar(nm,hcol,104,avUrl(c.avatar))}<h1 class="ell">${esc(nm)}</h1><div class="mu small ell" style="max-width:100%">@${esc(fp.name)}${f?' · Friends':''}${fp.pub?` · ${c.followers||0} follower${c.followers===1?'':'s'} · ${c.following||0} following`:''}</div></div></div>${fp.pub&&fp.uid&&!(me&&me.id===fp.uid)&&me&&me.username?`<div class="pact"><button class="sm ${fp.following?'':'pri'}" data-act="follow">${fp.following?'Following':'Follow'}</button></div>`:''}${fp.pub&&!(me&&me.username)?'<div class="mu small" style="text-align:center;margin:0 0 8px">Sign in under Friends to follow.</div>':''}`;
   if(!f){
     if(al.length)s+=`<h2>Top albums</h2><div class="top5">${al.map(x=>`<div>${tile(x)}<div class="plab">${esc(x.t)}</div></div>`).join('')}</div>`;
     if(ar.length)s+=`<h2>Top artists</h2><div class="top5">${ar.map(x=>`<div>${tile(x,1)}<div class="plab">${esc(x.n)}</div></div>`).join('')}</div>`;
@@ -1691,6 +1693,50 @@ function bindRate(){
   }
 }
 
+/* ---------- profile hero: audio-style visualizer ---------- */
+let HERO=null;
+function heroSync(){
+  const c=document.getElementById('hbg');
+  if(!c){if(HERO){HERO.stop=true;HERO=null}return}
+  if(HERO&&HERO.c===c)return;
+  if(HERO)HERO.stop=true;
+  const h=c.parentElement,ctx=c.getContext('2d'),st=HERO={c,h,stop:false,e:0,rip:[],last:0,t0:performance.now()};
+  const hex=(c.dataset.col&&/^#[0-9a-f]{6}$/i.test(c.dataset.col)?c.dataset.col:accHex()).replace('#','');
+  const R=parseInt(hex.slice(0,2),16),G=parseInt(hex.slice(2,4),16),B=parseInt(hex.slice(4,6),16);
+  const lift=k=>`${Math.round(R+(255-R)*k)},${Math.round(G+(255-G)*k)},${Math.round(B+(255-B)*k)}`;
+  const size=()=>{const r=h.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);st.w=r.width;st.h=r.height;c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);
+    const av=h.querySelector('.av');if(av){const a=av.getBoundingClientRect();st.cx=a.left-r.left+a.width/2;st.cy=a.top-r.top+a.height/2;st.r=a.width/2/1.0}else{st.cx=st.w/2;st.cy=96;st.r=52}};
+  size();window.addEventListener('resize',size);
+  const n=(a,t)=>((Math.sin(a+t)+Math.sin(a*1.7+t*1.3+1.3)+Math.sin(a*2.9-t*.8+.4))/3)*.5+.5;
+  const draw=now=>{
+    const t=(now-st.t0)/1000,ph=t*112/60,beat=Math.exp(-5*(ph%1)),hat=Math.exp(-9*(((ph*2)+.5)%1))*.5,e=st.e;
+    ctx.clearRect(0,0,st.w,st.h);ctx.globalCompositeOperation='lighter';
+    const spec=u=>Math.min(1,.12+.4*n(u*7,t*1.6)*(.55+.45*Math.sin(u*3-t))+beat*Math.pow(1-u,1.6)*.55+hat*u*.3+e*.4*n(u*11,t*3));
+    // ribbons
+    for(let k=0;k<3;k++){
+      ctx.beginPath();const amp=(8+16*(beat*.9+.25)+e*26)*(1-k*.15);
+      for(let x=0;x<=st.w;x+=6){const f=Math.pow(Math.sin(Math.PI*x/st.w),1.2),y=st.cy+Math.sin(x*.02*(1+k*.45)+t*(1.1+k*.55)+k*2.1)*amp*f+Math.sin(x*.05+t*2.2+k)*amp*.25*f;x?ctx.lineTo(x,y):ctx.moveTo(x,y)}
+      ctx.strokeStyle=`rgba(${lift(k*.18)},${.34-k*.08})`;ctx.lineWidth=2.2-k*.5;ctx.stroke()}
+    // ring of bars around the photo
+    const N=72,r0=st.r+9;ctx.lineCap='round';
+    const bars=[];for(let i=0;i<N;i++){const m=i<=N/2?i/(N/2):(N-i)/(N/2),a=i/N*Math.PI*2-Math.PI/2+t*.07,L=5+38*spec(m);bars.push([a,L])}
+    [[7,.16],[3,.9]].forEach(([w,al])=>{ctx.lineWidth=w;ctx.strokeStyle=`rgba(${lift(w>4?0:.12)},${al})`;ctx.beginPath();
+      bars.forEach(([a,L])=>{const ca=Math.cos(a),sa=Math.sin(a);ctx.moveTo(st.cx+ca*r0,st.cy+sa*r0);ctx.lineTo(st.cx+ca*(r0+L),st.cy+sa*(r0+L))});ctx.stroke()});
+    // touch ripples
+    st.rip=st.rip.filter(q=>now-q.t<900);
+    st.rip.forEach(q=>{const g=(now-q.t)/900;ctx.beginPath();ctx.arc(q.x,q.y,g*170,0,7);ctx.strokeStyle=`rgba(${lift(.25)},${.5*(1-g)})`;ctx.lineWidth=2.5*(1-g)+.5;ctx.stroke()});
+    ctx.globalCompositeOperation='source-over';
+    h.style.setProperty('--bt',(beat*.8+e*.6).toFixed(3));st.e*=.94;
+  };
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){draw(st.t0+1300);return}
+  const loop=now=>{if(st.stop||!c.isConnected)return;
+    if(!document.hidden&&now-st.last>=33){st.last=now;draw(now)}
+    requestAnimationFrame(loop)};
+  requestAnimationFrame(loop);
+  const pt=ev=>{const r=h.getBoundingClientRect();return [ev.clientX-r.left,ev.clientY-r.top]};
+  h.addEventListener('pointerdown',ev=>{const [x,y]=pt(ev);st.e=1;st.rip.push({x,y,t:performance.now()})});
+  h.addEventListener('pointermove',ev=>{if(ev.pressure>0||ev.buttons)st.e=Math.min(1,st.e+.12)});
+}
 /* ---------- history: phone Back button and swipe-back ---------- */
 const ROOTS=['col','search','friends','profile'];
 let NAV=[],navLock=false,navSkip=0;
@@ -1742,7 +1788,7 @@ function render(){applyAccent();
   setTheme(ta);
   if(ta)ensureAccent(ta);
   else if(view==='col'){Object.values(db.albums).forEach(ensureAccent);bindSwipe()}
-  navSync();
+  heroSync();navSync();
 }
 
 /* ---------- live refresh (no full re-render, keeps slider focus) ---------- */
