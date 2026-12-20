@@ -1681,7 +1681,7 @@ function rateDone(a){
   <h1 style="margin:18px 0 2px;font-size:26px">${esc(a.title)}</h1><div class="mu">${esc(a.artist)}</div></div>
   <div class="card" style="margin-top:18px;padding:12px">${albumGraph(a,{slim:true,noHit:true})}</div>
   ${(a.pass||0)===1&&all?`<div class="card" style="text-align:center;color:var(--mu);font-size:14px">First listen done. Come back after another spin and use <b style="color:var(--tx)">Flow</b> to draw how each song moves.</div>`:''}
-  ${playing!=null&&a.tracks[playing]?`<button class="pvbig" data-act="play" data-i="${playing}" style="margin-top:14px"><span class="pvic">■</span><span class="sp" style="text-align:left"><b>Playing ${esc(a.tracks[playing].name)}</b><small>Your highest rated song · tap to stop</small></span></button>`:''}
+  ${playing!=null&&a.tracks[playing]?`<button class="pvbig" data-act="play" data-i="${playing}" style="margin:14px 0 18px"><span class="pvic">■</span><span class="sp" style="text-align:left"><b>Playing ${esc(a.tracks[playing].name)}</b><small>Your highest rated song · tap to stop</small></span></button>`:''}
   ${r.length>1?`<div class="card" style="padding:4px 12px">${row('Best',r[0])}${row('Lowest',r[r.length-1])}</div>`:''}
   <h2 style="margin-top:20px">Your thoughts</h2><textarea id="rthoughts" placeholder="How did it hit? Standouts, skips, the vibe…" maxlength="2000">${esc(a.review||'')}</textarea>
   <div class="row" style="margin-top:16px"><button class="pri big sp" data-act="ratedone">Done</button>${sco!=null?`<button class="big sp" data-act="sharecard" data-kind="album">Share card</button>`:''}</div>`;
