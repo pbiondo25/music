@@ -1900,6 +1900,7 @@ const snapKey=q=>JSON.stringify([q.v,q.id,q.fo,q.fc&&q.fc.i,q.fc&&q.fc.n,q.fpu&&
 function navSync(){
   if(navLock||ob)return;
   const sn=snapNow(),k=snapKey(sn),top=NAV[NAV.length-1];
+  try{sessionStorage.setItem('hw.nav',JSON.stringify(sn))}catch(e){}
   if(!top){NAV=[{s:sn,k}];try{history.replaceState({i:0},'')}catch(e){}return}
   if(top.k===k){top.s=sn;return}
   const prev=NAV[NAV.length-2];
@@ -2190,6 +2191,14 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const m={q:'search',nf:'newfolder',nfa:'newfolderalbum',em:'sendcode',cd:'verify',un:'saveuser',fu:'addfriendu'}[e.target.id];if(m)document.querySelector('[data-act='+m+']').click()});
 initCloud();
+(function restoreNav(){
+  try{
+    const raw=sessionStorage.getItem('hw.nav'),q=raw&&JSON.parse(raw),sy=+sessionStorage.getItem('hw.sy')||0;
+    if(q&&q.v&&db.onboarded&&q.v!=='col'){NAV=[{s:q,k:snapKey(q)}];try{history.replaceState({i:0},'')}catch(e){}applySnap(q);requestAnimationFrame(()=>window.scrollTo(0,sy))}
+  }catch(e){}
+  const keep=()=>{try{sessionStorage.setItem('hw.sy',String(window.scrollY))}catch(e){}};
+  addEventListener('pagehide',keep);document.addEventListener('visibilitychange',()=>{if(document.hidden)keep()});
+})();
 render();
 {const u=new URLSearchParams(location.search).get('u');if(u)openPublic(u)}
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
