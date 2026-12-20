@@ -1070,9 +1070,9 @@ function friendAlbumView(){
   const nm=(f.cloud?'@':'')+esc(f.name);
   let s=`<div class="row" style="margin-bottom:10px"><button class="sm ghost" data-act="fback">‹ Friends</button><span class="sp"></span>${mine?`${showMine?`<button class="sm pri" data-act="compare" data-n="${esc(f.name)}" data-id="${esc(fa.id)}">Compare</button>`:''}<button class="sm" data-act="album" data-id="${esc(fa.id)}">Open my page</button>`:`<button class="sm pri" data-act="addfa">Add to my collection</button>`}</div>
   <div class="row">${artWrap(fa,true)}<div class="sp"><h1 style="margin:0;font-size:22px">${esc(fa.title)}</h1><div class="mu">${esc(fa.artist)}</div>
-  <div class="row" style="margin-top:10px;align-items:flex-end;gap:18px"><div><div class="score" style="color:${col}">${sc(fs)}</div><div class="mu small ell">${nm}</div></div>${showMine?`<div><div class="score" style="color:#e9e9ee;font-size:30px">${sc(ms)}</div><div class="mu small">you</div></div>`:''}</div></div></div>
+  </div></div>
+  <div class="fbig" style="margin:12px 0 10px"><div class="pl" style="cursor:default">${avatar(f.name,col,34,f.pic)}<b style="color:${col}">${sc(fs)}</b></div>${showMine?`<div class="pl" style="cursor:default">${avatar('You','#e9e9ee',34)}<b style="color:#e9e9ee">${sc(ms)}</b></div>`:''}</div>
   <h2>Album flow</h2><div class="card" style="--or:${col};--or2:${col}2e">${albumGraph(fa,{noHit:true,friends:showMine?[{color:'#e9e9ee',tracks:mtr}]:[]})}</div>
-  <div class="card" style="padding:4px 12px">${cmpRow(avatar(f.name,col,28,f.pic),nm,fs,'','',false,col)}${showMine?cmpRow(avatar('You','#e9e9ee',28),'You',ms,'','',false,'#e9e9ee'):''}</div>
   <h2>Songs</h2><div class="card" style="padding:4px 12px">`;
   fa.tracks.forEach((t,i)=>{const m=mtr[i],ma=m?avg(m):null;
     s+=`<div class="trk"><div class="th" data-act="fsong" data-i="${i}"><span class="n">${t.n||i+1}</span><span class="sp ell">${esc(t.name)}</span>${showMine&&ma!=null?`<span class="pill" style="background:#e9e9ee2e;color:#e9e9ee">${sc(ma)}</span>`:''}<span class="pill ${avg(t)==null?'none':''}"${avg(t)==null?'':` style="background:${col}2e;color:${col}"`}>${sc(avg(t))}</span>${showMine&&ma!=null?'':'<span class="mu" style="font-size:18px;margin-left:2px">›</span>'}</div></div>`});
