@@ -93,6 +93,9 @@ input[type=range]{width:100%;accent-color:var(--or)}
 .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .art{width:56px;height:56px;border-radius:14px;background:linear-gradient(135deg,var(--or),#1a1a1d);flex:none;display:grid;place-items:center;font-weight:700;font-size:22px;overflow:hidden}
 .art img{width:100%;height:100%;object-fit:cover;display:block}
+.cats{display:flex;gap:8px;margin:2px 0 14px}.cats button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;height:46px;border-radius:23px;background:transparent;border:1.5px solid var(--line);color:var(--mu);font-weight:600;font-size:15px}
+.cats button i{font-style:normal;display:grid;place-items:center}.cats button em{font-style:normal;font-size:12px;min-width:20px;padding:2px 6px;border-radius:10px;background:rgba(255,255,255,.08)}
+.cats button.on{background:var(--or);border-color:var(--or);color:var(--onor);box-shadow:0 6px 22px color-mix(in srgb,var(--or) 35%,transparent)}.cats button.on em{background:rgba(0,0,0,.2)}
 .cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .cg{position:relative;aspect-ratio:1;border-radius:18px;overflow:hidden;cursor:pointer;background:var(--card);border:1px solid var(--line);-webkit-tap-highlight-color:transparent}
 .cg .art{width:100%;height:100%;border-radius:0;font-size:38px}
@@ -266,7 +269,7 @@ function stamp(){
 }
 let ovl=new Set(),fdr=false,tdr=false,lastOvl=null;
 let view='col',curId=null,openTrack=null,results=[],msg='',hidden=new Set(),shareCode='',audio=null,playing=null;
-let sub='albums',curFolder=null,prevView='col',fmsg='';
+let acat=null,sub='albums',curFolder=null,prevView='col',fmsg='';
 let lastQ='',smode='all',curArtist=null,disco=[],dfilter='albums';
 const isLP=r=>!/ - (Single|EP)$/.test(r.collectionName||'');
 let pv=null,csort={albums:'recent',songs:'score'},cfilter='',cgroup=false,fcur=null,fsort='recent';
@@ -1136,16 +1139,19 @@ function listHtml(){
   }
   const list=all.filter(a=>matches(a.title,a.artist)).sort(cmp[csort.albums]);
   if(!list.length)return '<div class="empty" style="padding:24px">No matches.</div>';
-  const done=a=>!a.partial&&a.tracks.length>0&&a.tracks.every(t=>avg(t)!=null);
-  const fin=list.filter(done),prog=list.filter(a=>!done(a));
-  const head=(t,n,note)=>`<div class="shd"><h2>${t}</h2><span>${n}${note?' · '+note:''}</span></div>`;
-  let out='';
-  if(fin.length)out+=head('Finished',fin.length)+`<div class="cgrid">${fin.map(a=>`<div class="cg" data-act="album" data-id="${esc(a.id)}" title="${esc(a.title)}" style="${themeStyle(a)}">${artHTML(a)}<b>${sc(albumScore(a.tracks))}</b></div>`).join('')}</div>`;
-  else if(!cfilter)out+=head('Finished',0)+`<div class="card mu small" style="text-align:center">Rate every song on an album and it lands here as a cover with its score.</div>`;
-  if(prog.length){out+=head('In progress',prog.length,'finish rating to move them up');
-    if(!cgroup)out+=prog.map(albumCard).join('');
-    else out+=groupedHtml(prog)}
-  return out;
+  const fin=list.filter(isDone),prog=list.filter(a=>!isDone(a)),cat=curCat();
+  if(cat==='fin'){
+    if(!fin.length)return `<div class="empty" style="padding:24px">${cfilter?'No matches.':'Rate every song on an album and it lands here as a cover with its score.'}</div>`;
+    return `<div class="cgrid">${fin.map(a=>`<div class="cg" data-act="album" data-id="${esc(a.id)}" title="${esc(a.title)}" style="${themeStyle(a)}">${artHTML(a)}<b>${sc(albumScore(a.tracks))}</b></div>`).join('')}</div>`;
+  }
+  if(!prog.length)return `<div class="empty" style="padding:24px">${cfilter?'No matches.':'Nothing in progress. Add an album and start rating.'}</div>`;
+  return prog.map(albumCard).join('');
+}
+const isDone=a=>!a.partial&&a.tracks.length>0&&a.tracks.every(t=>avg(t)!=null);
+function curCat(){const all=Object.values(db.albums);return acat||(all.some(isDone)?'fin':'prog')}
+function catPills(){
+  const all=Object.values(db.albums),nf=all.filter(isDone).length,np=all.length-nf,c=curCat();
+  return `<div class="cats">${[['fin','Finished',nf,'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'],['prog','In progress',np,'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="8.5" opacity=".45"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></svg>']].reverse().map(([v,l,n,ic])=>`<button data-act="acat" data-v="${v}" class="${c===v?'on':''}"><i>${ic}</i>${l}<em>${n}</em></button>`).join('')}</div>`;
 }
 function groupedHtml(list){
   const by=new Map();list.forEach(a=>{if(!by.has(a.artist))by.set(a.artist,[]);by.get(a.artist).push(a)});
@@ -1289,7 +1295,8 @@ function collectionView(){
   let s=installCard()+segHead();if(sub==='folders')return s+foldersView();
   if(!Object.keys(db.albums).length)return s+`<div class="empty">Your collection is empty.<br><br><button class="pri" data-act="tab" data-v="search">Add music</button><br><br><button class="ghost" data-act="demo">Try a demo album</button></div>`;
   const k=csort[sub]||'recent',opts=sub==='songs'?[['score','Top rated'],['recent','Newest'],['az','A–Z']]:[['recent','Newest'],['score','Top rated'],['az','A–Z']];
-  s+=`<input type="text" id="cf" placeholder="Filter ${sub}" value="${esc(cfilter)}" autocomplete="off" style="margin-bottom:10px"><div style="margin-bottom:12px">${opts.map(([v,l])=>`<span class="chip ${k===v?'in':''}" data-act="sort" data-v="${v}">${l}</span>`).join('')}</div><div id="clist">${listHtml()}</div>`;
+  if(sub==='albums'){cfilter='';s+=catPills()}
+  s+=`${sub==='albums'?'':`<input type="text" id="cf" placeholder="Filter ${sub}" value="${esc(cfilter)}" autocomplete="off" style="margin-bottom:10px">`}<div style="margin-bottom:12px">${opts.map(([v,l])=>`<span class="chip ${k===v?'in':''}" data-act="sort" data-v="${v}">${l}</span>`).join('')}</div><div id="clist">${listHtml()}</div>`;
   return s;
 }
 
@@ -2127,6 +2134,7 @@ document.addEventListener('click',async e=>{
   else if(act==='addsong'){const x=results[+el.dataset.i],al=db.albums[String(x.collectionId)];let i=al?al.tracks.findIndex(t=>t.id===String(x.trackId)):-1;
     if(i<0){const a2=addTrack(x,x);i=a2.tracks.findIndex(t=>t.id===String(x.trackId))}
     curId=String(x.collectionId);startRate(db.albums[curId],i,{single:true,back:'search'})}
+  else if(act==='acat'){acat=el.dataset.v;render()}
   else if(act==='sort'){csort[sub]=el.dataset.v;render()}
   else if(act==='group'){cgroup=!cgroup;render()}
   else if(act==='ratestart'&&a){const k=a.tracks.findIndex(t=>avg(t)==null);startRate(a,k<0?0:k,{back:'album'})}
