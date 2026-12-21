@@ -1626,7 +1626,16 @@ const rateVal=a=>{const t=a.tracks[rate.i];return rate.run?(rate.cur!=null?rate.
 function valAt(t,x){const v=verts(t);if(!v)return null;x=clamp(x,0,t.len);for(let i=1;i<v.length;i++){const[x0,y0]=v[i-1],[x1,y1]=v[i];if(x<=x1&&x1>x0)return y0+(y1-y0)*(x-x0)/(x1-x0)}return v[v.length-1][1]}
 function parseTime(s){s=String(s).trim();let m=/^(\d+)[:.](\d{1,2})$/.exec(s);if(m)return+m[1]*60+Math.min(59,+m[2]);m=/^\d+$/.exec(s);return m?+s:null}
 function rateEnter(a,i){const t0=a.tracks[i];rate.modes=rate.modes||{};rate.mode=rate.modes[i]||((avg(t0)!=null&&t0.pts.length)||(a.pass||0)>=1?'flow':'quick');stopRateTimer();rate.i=i;rate.selObj=null;rate.snap=null;rate.cur=null;rate.run=false;rate.base=0;rate.ts=0;openTrack=i;stopAudio()}
-function startRate(a,i,o){rate=Object.assign({modes:{},id:a.id,i:0,done:false,run:false,base:0,ts:0,cur:null,add:false,selObj:null,snap:null,single:false,back:'album'},o||{});curId=a.id;rateEnter(a,i);view='rate';window.scrollTo(0,0);render()}
+async function ensurePreviews(a){
+  try{
+    if(!a||!/^\d+$/.test(String(a.id))||a.tracks.every(t=>t.preview))return;
+    const d=await itunes('lookup?id='+a.id+'&entity=song'),m=new Map();
+    (d.results||[]).forEach(x=>{if(x.wrapperType==='track'&&x.previewUrl)m.set(String(x.trackId),x.previewUrl)});
+    let n=0;a.tracks.forEach(t=>{if(!t.preview&&m.has(String(t.id))){t.preview=m.get(String(t.id));n++}});
+    if(n){save();if(view==='rate'&&rate&&rate.id===a.id&&!rate.done)render()}
+  }catch(e){}
+}
+function startRate(a,i,o){ensurePreviews(a);rate=Object.assign({modes:{},id:a.id,i:0,done:false,run:false,base:0,ts:0,cur:null,add:false,selObj:null,snap:null,single:false,back:'album'},o||{});curId=a.id;rateEnter(a,i);view='rate';window.scrollTo(0,0);render()}
 function rateExit(){stopRateTimer();stopAudio();const b=rate&&rate.back;rate=null;if(b==='search'){view='search';openTrack=null}else if(b==='songs'){view='col';sub='songs';openTrack=null}else if(b==='fview'&&fAlbum()){view='fview';openTrack=null}else if(b==='fsong'&&fAlbum()){view='fsong';openTrack=null}else{view='album';openTrack=null}window.scrollTo(0,0);render()}
 /* ---------- Apple Music (MusicKit) ----------
    Off until APPLE_MUSIC is true. Test early with ?mk=1 on the URL. Needs the musickit-token edge function + Apple secrets. */
