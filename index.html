@@ -12,8 +12,6 @@
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
 <title>Hearworm</title>
 <style>
 :root{--bg:#0b0b0c;--card:#17171a;--card2:#1f1f24;--line:#2a2a30;--tx:#f3f3f4;--mu:#8e8e98;--or:#fb4f14;--or2:rgba(251,79,20,.16);--onor:#fff;--bgt:#0b0b0c}
@@ -59,29 +57,6 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mu);
 button{font:inherit;color:var(--tx);background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer}
 button.pri{background:var(--or);border-color:var(--or);color:var(--onor);font-weight:600}
 button.ghost{background:none}
-/* ---------- takeover: the album's color floods the screen ---------- */
-body.tko{background:var(--or)!important;color:var(--onor)}
-body.tko #app{padding-top:0;max-width:520px}
-.tko-w{position:relative;margin:0 -14px;padding:calc(env(safe-area-inset-top) + 16px) 18px 10px;color:var(--onor);overflow:hidden;font-family:"Barlow Condensed","Avenir Next Condensed","Arial Narrow",Impact,sans-serif}
-.tko-w:before{content:"";position:absolute;inset:0;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");mix-blend-mode:multiply;opacity:.55;pointer-events:none;z-index:3}
-.tko-w:after{content:"";position:absolute;right:-30px;top:-30px;width:260px;height:260px;background:radial-gradient(rgba(0,0,0,.28) 1.4px,transparent 1.8px) 0 0/8px 8px;-webkit-mask-image:radial-gradient(circle at 70% 30%,#000,transparent 70%);mask-image:radial-gradient(circle at 70% 30%,#000,transparent 70%);pointer-events:none;z-index:2}
-.tko-w>*{position:relative}.tko-w .tko-sil{position:absolute;left:0;right:0;top:0;z-index:1}
-.tko-lab{font-size:15px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;opacity:.85;z-index:4}
-.tko-cov{width:92px;height:92px;border-radius:6px;border:3px solid #0b0b0c;transform:rotate(-4deg);margin:10px 0 0;box-shadow:6px 6px 0 #0b0b0c;overflow:hidden;z-index:4}
-.tko-cov .art{width:100%;height:100%;border-radius:0;font-size:36px}
-.tko-pre{margin-top:150px;font-size:20px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;z-index:4}
-.tko-h{overflow-wrap:anywhere;font-size:clamp(64px,21vw,104px);font-weight:800;line-height:.84;text-transform:uppercase;letter-spacing:-.01em;margin:4px 0 0;z-index:4;transform:rotate(-1.5deg);transform-origin:left}
-.tko-sc{display:flex;align-items:flex-end;gap:12px;margin-top:18px;z-index:4}
-.tko-sc b{font-size:132px;font-weight:800;line-height:.8;letter-spacing:-.03em}
-.tko-sc span{font-size:20px;font-weight:700;line-height:1.05;text-transform:uppercase;padding-bottom:6px;letter-spacing:.04em}
-.tko-meta{font-size:19px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-top:14px;opacity:.9}
-.tko-b{display:flex;gap:10px;margin:22px 0 6px;z-index:4}
-.tko-b button{flex:1;height:60px;border-radius:999px;border:0;font:800 24px "Barlow Condensed","Avenir Next Condensed","Arial Narrow",Impact,sans-serif;letter-spacing:.06em;text-transform:uppercase;background:#0b0b0c;color:var(--or)}
-.tko-b button.o{background:transparent;color:#0b0b0c;box-shadow:inset 0 0 0 3px #0b0b0c}
-.tko-x{margin:18px 0 0}.tko-x h3{font:700 15px "Barlow Condensed","Avenir Next Condensed",sans-serif;letter-spacing:.16em;text-transform:uppercase;margin:0 0 8px;opacity:.85}
-.tko-rows{background:#0b0b0c;color:var(--or);border-radius:18px;padding:4px 14px;margin-bottom:14px}.tko-rows .trk{border-color:rgba(255,255,255,.12)}.tko-rows .mu{color:rgba(255,255,255,.55)}.tko-rows .pill{background:var(--or);color:var(--onor)}.tko-rows b{color:#fff}
-body.tko textarea{background:rgba(0,0,0,.12);border:3px solid #0b0b0c;color:var(--onor);border-radius:18px}body.tko textarea::placeholder{color:var(--onor);opacity:.55}
-body.tko .card{background:#0b0b0c;color:#fff;border:0}
 #tour{position:fixed;inset:0;z-index:95;pointer-events:none}#tour .tbk{position:absolute;inset:0;background:rgba(0,0,0,.72);pointer-events:auto}
 #tour .thole{position:fixed;border-radius:20px;box-shadow:0 0 0 9999px rgba(0,0,0,.66),0 0 0 2px var(--or),0 0 24px var(--or);pointer-events:none;transition:left .25s,top .25s,width .25s,height .25s;animation:tpulse 1.8s ease-in-out infinite}
 @keyframes tpulse{50%{box-shadow:0 0 0 9999px rgba(0,0,0,.66),0 0 0 3px var(--or),0 0 34px var(--or)}}
@@ -1771,31 +1746,18 @@ function rateView(a){
   <div class="player"><button class="rplay" data-act="rrun" aria-label="${rate.run?'Pause':'Play'}">${rate.run?'❚❚':'▶'}</button><span class="tn" id="rtime">${fmt(el)}</span><div class="rbar" id="rbar"><div class="rprog" id="rprog" style="width:${Math.min(100,el/t.len*100)}%"></div></div><span class="tn mu">${fmt(t.len)}</span></div>${mkUsable(t)?`<div class="mu small" style="text-align:center;margin-top:6px">Full song from Apple Music, synced to the playhead.</div>`:t.preview?`<div class="mu small" style="text-align:center;margin-top:6px">${rate.run?'Playing a 30s preview. The line keeps moving after it ends.':'Tap play to hear a 30s preview with the playhead.'}${APPLE_MUSIC&&!db.mk?' <button class="lnk" data-act="mkgo">Connect Apple Music</button> for full songs.':''}</div>`:''}
   ${rm}${foot}</div>`;
 }
-function tkoTitle(a){
-  const v=a.tracks.map(avg).filter(x=>x!=null),sco=albumScore(a.tracks),rng=v.length?Math.max(...v)-Math.min(...v):0;
-  if(v.length<2)return 'SHAPING UP';
-  if(rng>=5)return 'A ROLLERCOASTER';
-  return sco>=9?'A CLASSIC':sco>=8?'ON REPEAT':sco>=7?'SOLID':sco>=6?'A GROWER':sco>=5?'MID':'A MISS';
-}
-function tkoSil(a,W,H){
-  const n=a.tracks.length,vals=a.tracks.map(t=>{const x=avg(t);return x==null?0:x}),w=W/n;
-  let d=`M0,${H}`;vals.forEach((x,i)=>{const y=H-(H-26)*(x/10)*0.98;d+=`L${(i*w).toFixed(1)},${y.toFixed(1)}L${((i+1)*w).toFixed(1)},${y.toFixed(1)}`});d+=`L${W},${H}Z`;
-  return `<svg class="tko-sil" viewBox="0 0 ${W} ${H}" width="100%" preserveAspectRatio="none" style="height:${H}px;transform:scaleY(-1)"><filter id="rgh" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035 .06" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="12"/></filter><path d="${d}" fill="#0b0b0c" filter="url(#rgh)"/></svg>`;
-}
 function rateDone(a){
   const sco=albumScore(a.tracks),r=a.tracks.map((t,i)=>({t,i,v:avg(t)})).filter(x=>x.v!=null).sort((x,y)=>y.v-x.v),all=a.tracks.every(t=>avg(t)!=null);
   const row=(l,x)=>x?`<div class="trk"><div class="th" data-act="opensong" data-i="${x.i}"><span class="mu small" style="width:54px">${l}</span><span class="sp ell"><b>${esc(x.t.name)}</b></span><span class="pill">${sc(x.v)}</span></div></div>`:'';
-  return `<div class="tko-w">${tkoSil(a,390,250)}
-  <div class="tko-lab">${all?'Album complete':'Your score so far'} · ${a.tracks.length} songs</div>
-  <div class="tko-cov">${artHTML(a)}</div>
-  <div class="tko-pre">This album is</div><div class="tko-h" style="${tkoTitle(a).length>9?'font-size:clamp(52px,15vw,84px)':''}">${tkoTitle(a)}</div>
-  <div class="tko-sc"><b id="dscore">${sc(sco)}</b><span>${rateWord(sco)}<br>out of 10</span></div>
-  <div class="tko-meta">${esc(a.artist)} · ${esc(a.title)}</div>
-  ${playing!=null&&a.tracks[playing]?`<button class="pvbig" data-act="play" data-i="${playing}" style="margin:16px 0 0;background:#0b0b0c;border:0;color:#fff"><span class="pvic">■</span><span class="sp" style="text-align:left"><b>Playing ${esc(a.tracks[playing].name)}</b><small>Your highest rated song · tap to stop</small></span></button>`:''}
-  <div class="tko-b"><button data-act="ratedone">Done</button>${sco!=null?`<button class="o" data-act="sharecard" data-kind="album">Share</button>`:''}</div>
-  ${(a.pass||0)===1&&all?`<div class="card" style="text-align:center;font-size:14px;margin-top:14px">First listen done. Come back after another spin and use <b>Flow</b> to draw how each song moves.</div>`:''}
-  ${r.length>1?`<div class="tko-x"><h3>Highs and lows</h3><div class="tko-rows">${row('Best',r[0])}${row('Lowest',r[r.length-1])}</div></div>`:''}
-  <div class="tko-x"><h3>Your thoughts</h3><textarea id="rthoughts" placeholder="How did it hit? Standouts, skips, the vibe…" maxlength="2000">${esc(a.review||'')}</textarea></div><div style="height:30px"></div></div>`;
+  return `<div style="text-align:center;padding-top:6px"><div class="mu small" style="letter-spacing:.2em;font-weight:600">${all?'ALBUM COMPLETE':'YOUR SCORE SO FAR'}</div>
+  <div class="dcov">${artHTML(a,true).replace('class="art big"','class="art dbig"')}<div class="dscrim"></div><div class="dscore" id="dscore">${sc(sco)}</div><div class="dword">${rateWord(sco)}</div></div>
+  <h1 style="margin:18px 0 2px;font-size:26px">${esc(a.title)}</h1><div class="mu">${esc(a.artist)}</div></div>
+  <div class="card" style="margin-top:18px;padding:12px">${albumGraph(a,{slim:true,noHit:true})}</div>
+  ${(a.pass||0)===1&&all?`<div class="card" style="text-align:center;color:var(--mu);font-size:14px">First listen done. Come back after another spin and use <b style="color:var(--tx)">Flow</b> to draw how each song moves.</div>`:''}
+  ${playing!=null&&a.tracks[playing]?`<button class="pvbig" data-act="play" data-i="${playing}" style="margin:14px 0 18px"><span class="pvic">■</span><span class="sp" style="text-align:left"><b>Playing ${esc(a.tracks[playing].name)}</b><small>Your highest rated song · tap to stop</small></span></button>`:''}
+  ${r.length>1?`<div class="card" style="padding:4px 12px">${row('Best',r[0])}${row('Lowest',r[r.length-1])}</div>`:''}
+  <h2 style="margin-top:20px">Your thoughts</h2><textarea id="rthoughts" placeholder="How did it hit? Standouts, skips, the vibe…" maxlength="2000">${esc(a.review||'')}</textarea>
+  <div class="row" style="margin-top:16px"><button class="pri big sp" data-act="ratedone">Done</button>${sco!=null?`<button class="big sp" data-act="sharecard" data-kind="album">Share card</button>`:''}</div>`;
 }
 let rvT=null;
 function doneAnim(){
@@ -2035,7 +1997,7 @@ window.addEventListener('popstate',e=>{
   const i=e.state&&e.state.i;if(i==null||!NAV[i])return;
   NAV.length=i+1;applySnap(NAV[i].s);
 });
-function render(){applyAccent();document.body.classList.toggle('tko',view==='rate'&&!!rate&&!!rate.done);
+function render(){applyAccent();
   if(APPLE_MUSIC&&!MK.inst&&!MK.loading&&(view==='profile'||db.mk)&&typeof sb!=='undefined'&&sb)setTimeout(()=>mkLoad().catch(()=>{}),0);
   if(ob===null&&!db.onboarded&&!window.__obInit){window.__obInit=1;obInit()}
   document.body.classList.toggle('onb',!!ob);
