@@ -811,7 +811,7 @@ function importData(txt){
   return add||upd?`Restored ${add} new and ${upd} updated album${add+upd===1?'':'s'}.`:'Nothing new in that backup. Your collection already has it all.';
 }
 function dataCard(){
-  return `<h2>Your data</h2><div class="card"><div class="mu small" style="margin-bottom:10px">Save a copy of your whole collection to your phone, or restore one. Worth doing now and then, since Safari can clear app storage.</div><div class="row" style="gap:8px"><button class="sm" data-act="bkexport">Back up</button><button class="sm" data-act="bkimport">Restore</button><button class="sm ghost" data-act="tourstart">Replay tour</button><button class="sm ghost" data-act="privacy">Privacy</button></div><input type="file" id="impf" accept=".json,application/json" style="display:none">${bmsg?`<div class="msg">${esc(bmsg)}</div>`:''}</div>`;
+  return `<h2>Your data</h2><div class="card"><div class="mu small" style="margin-bottom:10px">Save a copy of your whole collection to your phone, or restore one. Worth doing now and then, since Safari can clear app storage.</div><div class="row" style="gap:8px"><button class="sm" data-act="bkexport">Back up</button><button class="sm" data-act="bkimport">Restore</button><button class="sm ghost" data-act="tourstart">Replay tour</button><button class="sm ghost" data-act="snowtoggle">${snowOn()?'Snow: on':'Snow: off'}</button><button class="sm ghost" data-act="privacy">Privacy</button></div><input type="file" id="impf" accept=".json,application/json" style="display:none">${bmsg?`<div class="msg">${esc(bmsg)}</div>`:''}</div>`;
 }
 function privacyView(){
   return `<div class="row" style="margin-bottom:10px"><button class="sm ghost" data-act="privback">‹ Back</button></div><div class="pvt"><h1>Privacy</h1>
@@ -1316,7 +1316,7 @@ function profileView(){
   let s=`<div class="phero">${vizMode()==='off'?'':'<canvas id="hbg" aria-hidden="true"></canvas>'}<div class="phead"><span data-act="avpick" style="position:relative;cursor:pointer;flex:none">${avatar(name,'var(--or)',104,p.pic||avUrl(p.avatar))}<span class="avcam">＋</span></span><input type="file" id="avfile" accept="image/*" hidden><h1 class="ell">${esc(name)}</h1><div class="mu small ell" style="max-width:100%">${me&&me.username?'@'+esc(me.username):'On this device · sign in under Friends to sync'}</div>${songPill(p.song,true,profEdit||t5Edit)}</div></div>
   <div class="pact"><button class="sm pri" data-act="top5card" style="display:inline-flex;align-items:center;gap:6px"><svg class="bi" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M12 3v12M8 7l4-4 4 4M5 12v8h14v-8"/></svg>Share Top 5</button><button class="accbtn" data-act="acctoggle" aria-label="App color" aria-expanded="${accOpen}"><i style="background:${accHex()}"></i></button><button class="sm ${profEdit?'pri':''}" data-act="profedit">${profEdit?'Done':'Edit'}</button></div>
   ${accOpen?`<div class="card pedit"><div class="mu small" style="margin-bottom:10px">App color</div><div class="swz">${ACCS.map(c=>`<button class="sw2${accHex().toLowerCase()===c?' on':''}" data-act="accset" data-c="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')}<label class="sw2 cust" title="Custom"><input type="color" id="accpick" value="${accHex()}"></label></div></div>`:''}
-  ${pmsg?`<div class="msg">${esc(pmsg)}</div>`:''}${profEdit?`<div class="card pedit"><div class="mu small" style="margin-bottom:6px">Your name</div><input type="text" id="me" placeholder="Your name" value="${esc(db.me||'')}" maxlength="40"><div class="mu small" style="margin:14px 0 8px">Profile photo</div><div class="row" style="gap:8px"><button class="sm" data-act="avpick">${p.pic||p.avatar?'Change photo':'Upload photo'}</button>${p.pic||p.avatar?'<button class="sm ghost" data-act="avrm">Remove</button>':''}</div><div class="mu small" style="margin:14px 0 8px">Header animation</div><div class="seg">${[['lively','Lively'],['calm','Calm'],['off','Off']].map(([v,l])=>`<button data-act="vizset" data-v="${v}" class="${vizMode()===v?'on':''}">${l}</button>`).join('')}</div>${me&&me.username?`<div class="mu small" style="margin:14px 0 8px">Who can open your profile</div><div class="seg">${[['public','Public'],['friends','Friends'],['private','Only me']].map(([v,l])=>`<button data-act="pvis" data-v="${v}" class="${(p.vis||'friends')===v?'on':''}">${l}</button>`).join('')}</div>${(p.vis||'friends')==='public'?`<button class="sm" data-act="plink" style="margin-top:12px;display:inline-flex;align-items:center;gap:6px"><svg class="bi" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Copy profile link</button>`:''}`:''}</div>`:''}`;
+  ${pmsg?`<div class="msg">${esc(pmsg)}</div>`:''}${profEdit?`<div class="card pedit"><div class="mu small" style="margin-bottom:6px">Your name</div><input type="text" id="me" placeholder="Your name" value="${esc(db.me||'')}" maxlength="40"><div class="mu small" style="margin:14px 0 8px">Profile photo</div><div class="row" style="gap:8px"><button class="sm" data-act="avpick">${p.pic||p.avatar?'Change photo':'Upload photo'}</button>${p.pic||p.avatar?'<button class="sm ghost" data-act="avrm">Remove</button>':''}</div><div class="mu small" style="margin:14px 0 8px">Snow</div><div class="seg">${[[true,'On'],[false,'Off']].map(([v,l])=>`<button data-act="snowset" data-v="${v}" class="${(db.snow!==false)===v?'on':''}">${l}</button>`).join('')}</div><div class="mu small" style="margin:14px 0 8px">Header animation</div><div class="seg">${[['lively','Lively'],['calm','Calm'],['off','Off']].map(([v,l])=>`<button data-act="vizset" data-v="${v}" class="${vizMode()===v?'on':''}">${l}</button>`).join('')}</div>${me&&me.username?`<div class="mu small" style="margin:14px 0 8px">Who can open your profile</div><div class="seg">${[['public','Public'],['friends','Friends'],['private','Only me']].map(([v,l])=>`<button data-act="pvis" data-v="${v}" class="${(p.vis||'friends')===v?'on':''}">${l}</button>`).join('')}</div>${(p.vis||'friends')==='public'?`<button class="sm" data-act="plink" style="margin-top:12px;display:inline-flex;align-items:center;gap:6px"><svg class="bi" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Copy profile link</button>`:''}`:''}</div>`:''}`;
   const te=profEdit||t5Edit,t5h=t=>`<div class="t5h"><h2>${t}</h2><button class="sm ${te?'pri':''}" data-act="t5edit">${te?'Done':'Edit'}</button></div>`;
   s+=`${t5h('Top 5 albums')}<div class="top5">${p.albums.map((id,i)=>{const a=id&&db.albums[id];
     return a?`<div class="ptile" data-act="${te?'ppick':'album'}" data-k="albums" data-s="${i}" data-id="${esc(a.id)}">${artHTML(a)}${albumScore(a.tracks)!=null?`<span class="pbadge">${sc(albumScore(a.tracks))}</span>`:''}${te?`<span class="pdel" data-act="ppdel" data-k="albums" data-s="${i}">✕</span>`:''}</div>`
@@ -2098,6 +2098,31 @@ function pvSync(){let id=null;if(view==='album'&&db.albums[curId])id=curId;else 
 const pvBig=(t,sub)=>{const u=pvUrl(t);if(!u)return '';const on=pk===String(t.id);return `<button class="pvbig" data-act="pvp" data-t="${esc(String(t.id))}" style="margin:12px 0 0"><span class="pvic">${on?'■':'▶'}</span><span class="sp" style="text-align:left;min-width:0"><b>${on?'Stop preview':'Play 30s preview'}</b><small class="ell">${esc(sub||t.name)}</small></span></button>`};
 const pvMini=t=>{if(!pvUrl(t))return '';const on=pk===String(t.id);return `<button class="pvmini" data-act="pvp" data-t="${esc(String(t.id))}" aria-label="${on?'Stop':'Play'} preview">${on?'■':'▶'}</button>`};
 function stopAudio(){stopPreview();if(MK.inst&&MK.cur){try{MK.inst.pause()}catch(e){}MK.cur=null}}
+/* ---------- holiday snow: drifts down, flick it with your finger ---------- */
+(()=>{
+  const c=document.createElement('canvas');c.id='snow';c.setAttribute('aria-hidden','true');
+  c.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:12';
+  document.body.appendChild(c);const x=c.getContext('2d');
+  let W=0,H=0,D=1,F=[],last=performance.now(),px=null,py=null,pvx=0,pvy=0;
+  const mk=(top)=>({x:Math.random()*W,y:top?-10:Math.random()*H,r:1+Math.random()*2.2,vy:.25+Math.random()*.55,ph:Math.random()*6.28,sp:.4+Math.random()*.8,vx:0,a:.35+Math.random()*.5});
+  const size=()=>{D=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;c.width=W*D;c.height=H*D;x.setTransform(D,0,0,D,0,0);const n=Math.round(Math.min(90,W*H/9000));while(F.length<n)F.push(mk(false));F.length=n};
+  size();addEventListener('resize',size);
+  const mv=(cx,cy)=>{if(px!=null){pvx=cx-px;pvy=cy-py;
+    for(const f of F){const dx=f.x-cx,dy=f.y-cy,d=Math.hypot(dx,dy);if(d<80){const k=(1-d/80);f.vx+=(dx/(d||1))*k*2.2+pvx*k*.12;f.y+=pvy*k*.15}}}
+    px=cx;py=cy};
+  addEventListener('pointermove',e=>mv(e.clientX,e.clientY),{passive:true});
+  addEventListener('touchmove',e=>{const t=e.touches[0];if(t)mv(t.clientX,t.clientY)},{passive:true});
+  const end=()=>{px=py=null};addEventListener('pointerup',end);addEventListener('touchend',end);addEventListener('pointercancel',end);
+  const loop=now=>{requestAnimationFrame(loop);
+    const dt=Math.min(2,(now-last)/16.7);last=now;
+    if(document.hidden||db.snow===false){if(c.style.display!=='none'){x.clearRect(0,0,W,H);c.style.display='none'}return}
+    c.style.display='block';x.clearRect(0,0,W,H);
+    for(const f of F){f.ph+=.012*f.sp*dt;f.x+=(Math.sin(f.ph)*.3+f.vx)*dt;f.y+=f.vy*dt;f.vx*=Math.pow(.95,dt);
+      if(f.y>H+6||f.x<-20||f.x>W+20){Object.assign(f,mk(true))}
+      x.globalAlpha=f.a;x.fillStyle='#fff';x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill()}
+    x.globalAlpha=1};
+  requestAnimationFrame(loop);
+})();
 /* hold a Top 5 tile, then drag onto another to reorder */
 (()=>{let st=null;
   const tiles=k=>[...document.querySelectorAll('.ptile[data-k="'+k+'"][data-id],.ptile.rnd[data-k="'+k+'"]')].filter(t=>!t.classList.contains('slot'));
@@ -2171,6 +2196,7 @@ document.addEventListener('click',async e=>{
   else if(act==='t5edit'){if(profEdit||t5Edit){profEdit=false;t5Edit=false}else t5Edit=true;render()}
   else if(act==='ppick'){pp={k:el.dataset.k,s:+el.dataset.s};profQ='';pWeb={q:'',list:[],busy:false};psg={list:[],busy:false,q:''};window.scrollTo(0,0);render()}
   else if(act==='ppback'){pp=null;render()}
+  else if(act==='snowset'){db.snow=el.dataset.v==='true';save();render()}
   else if(act==='vizset'){db.viz=el.dataset.v;save();render()}
   else if(act==='pvis'){const pr=prof();pr.vis=el.dataset.v;pr.u=Date.now();save();render()}
   else if(act==='fprofile'){openFProfile(el.dataset.uid,el.dataset.n)}
