@@ -2105,7 +2105,7 @@ const snowOn=()=>db.snow!==false;
   const c=document.createElement('canvas');c.id='snow';c.setAttribute('aria-hidden','true');
   c.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:12';
   document.body.appendChild(c);const x=c.getContext('2d');
-  let W=0,H=0,D=1,F=[],last=performance.now(),px=null,py=null,pvx=0,pvy=0;
+  let W=0,H=0,D=1,F=[],last=performance.now(),px=null,py=null,pvx=0,pvy=0,tabTop=null,tabT=0,extra=[];
   const mk=(top)=>({x:Math.random()*W,y:top?-10:Math.random()*H,r:1+Math.random()*2.2,vy:.25+Math.random()*.55,ph:Math.random()*6.28,sp:.4+Math.random()*.8,vx:0,a:.35+Math.random()*.5});
   const size=()=>{D=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;c.width=W*D;c.height=H*D;x.setTransform(D,0,0,D,0,0);const n=Math.round(Math.min(90,W*H/9000));while(F.length<n)F.push(mk(false));F.length=n};
   size();addEventListener('resize',size);
@@ -2119,10 +2119,18 @@ const snowOn=()=>db.snow!==false;
     const dt=Math.min(2,(now-last)/16.7);last=now;
     if(document.hidden||db.snow===false){if(c.style.display!=='none'){x.clearRect(0,0,W,H);c.style.display='none'}return}
     c.style.display='block';x.clearRect(0,0,W,H);
+    if(now-tabT>500){tabT=now;const tb=document.querySelector('.tabs');const r=tb&&tb.getBoundingClientRect();tabTop=r&&r.height>0&&r.top<H?r.top:null}
+    const CS=7,NC=Math.ceil(W/CS)+1;if(extra.length!==NC)extra=new Array(NC).fill(0);
+    const base=i=>{const u=i/(NC-1),e=Math.pow(Math.abs(u*2-1),2.4);return 2+12*e};
+    const hAt=i=>base(i)+extra[i];
     for(const f of F){f.ph+=.012*f.sp*dt;f.x+=(Math.sin(f.ph)*.3+f.vx)*dt;f.y+=f.vy*dt;f.vx*=Math.pow(.95,dt);
+      if(tabTop!=null&&f.y>=tabTop-hAt(Math.max(0,Math.min(NC-1,Math.round(f.x/CS))))-1&&f.y<tabTop+6){const i=Math.max(0,Math.min(NC-1,Math.round(f.x/CS)));for(let k=-2;k<=2;k++){const j=i+k;if(j>=0&&j<NC)extra[j]=Math.min(5,extra[j]+.12/(1+Math.abs(k)))}Object.assign(f,mk(true));continue}
       if(f.y>H+6||f.x<-20||f.x>W+20){Object.assign(f,mk(true))}
       x.globalAlpha=f.a;x.fillStyle='#fff';x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill()}
-    x.globalAlpha=1};
+    x.globalAlpha=1;
+    if(tabTop!=null){for(let i=0;i<NC;i++)if(extra[i]>0)extra[i]=Math.max(0,extra[i]-.004*dt);
+      x.beginPath();x.moveTo(0,tabTop+1);for(let i=0;i<NC;i++){const wob=Math.sin(i*.9)*.8+Math.sin(i*2.3)*.5;x.lineTo(i*CS,tabTop-hAt(i)-wob*(hAt(i)>3?1:.3))}x.lineTo(W,tabTop+1);x.closePath();
+      const g=x.createLinearGradient(0,tabTop-18,0,tabTop+2);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(1,'rgba(214,226,245,.85)');x.fillStyle=g;x.fill()}};
   requestAnimationFrame(loop);
 })();
 /* hold a Top 5 tile, then drag onto another to reorder */
